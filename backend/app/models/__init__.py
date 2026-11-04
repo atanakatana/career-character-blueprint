@@ -11,6 +11,10 @@ from app.models.payment import Payment
 from app.models.user import User
 from app.models.habit_tracker import HabitTracker
 from app.models.habit_quest import HabitQuest
+from app.models.game import (
+    QuestCompletion, RewardTransaction, InventoryItem, UserSkill, UserAchievement,
+    BossBattle, RestDay, JournalEntry, CalendarEvent, JobApplication,
+)
 
 __all__ = [
     "AdminUser",
@@ -24,4 +28,14 @@ __all__ = [
     "User",
     "HabitTracker",
     "HabitQuest",
+    "QuestCompletion",
+    "RewardTransaction",
+    "InventoryItem",
+    "UserSkill",
+    "UserAchievement",
+    "BossBattle",
+    "RestDay",
+    "JournalEntry",
+    "CalendarEvent",
+    "JobApplication",
 ]

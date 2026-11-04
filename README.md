@@ -71,6 +71,13 @@ docker compose down
 docker compose down -v
 ```
 
+## Habit Tracker (LifeQuest, Pro)
+
+Gamified habit tracker for tier2 accounts: evidence-backed daily quests, XP/levels/gold/streaks, weekly boss battles,
+skill tree, shop, companion, journal, calendar, analytics and a job-hunt pipeline, personalised from the user's Career
+Blueprint. App at `/dashboard/tracker`, API at `/api/game`. Run `alembic upgrade head` (migration `005`).
+Full documentation: [docs/GAMIFICATION.md](docs/GAMIFICATION.md).
+
 ## Sprint Status
 
 | Sprint | Status | Description |

@@ -1,6 +1,6 @@
 from uuid import uuid4
 from datetime import datetime, date
-from sqlalchemy import String, Integer, Date, TIMESTAMP, ForeignKey, func
+from sqlalchemy import String, Integer, Date, Boolean, TIMESTAMP, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from app.database import Base
@@ -39,6 +39,26 @@ class HabitTracker(Base):
     current_streak:      Mapped[int]       = mapped_column(Integer, nullable=False, default=0)
     longest_streak:       Mapped[int]       = mapped_column(Integer, nullable=False, default=0)
     last_completed_date: Mapped[date|None] = mapped_column(Date, nullable=True)
+
+    # ── Economy & career progression (server-computed only) ───────────────────
+    gold:           Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    career_xp:      Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    streak_shields: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+    # ── Character (cosmetic, but server-validated against content tables) ─────
+    character_name:       Mapped[str|None] = mapped_column(String(40), nullable=True)
+    gender:               Mapped[str]      = mapped_column(String(10), nullable=False, default="male")
+    hair_style:           Mapped[str]      = mapped_column(String(20), nullable=False, default="short")
+    hair_color:           Mapped[str]      = mapped_column(String(9),  nullable=False, default="#3a2a1a")
+    skin_tone:            Mapped[str]      = mapped_column(String(9),  nullable=False, default="#e0ac69")
+    preferred_categories: Mapped[list]     = mapped_column(JSONB, nullable=False, default=list)
+    onboarded:            Mapped[bool]     = mapped_column(Boolean, nullable=False, default=False)
+
+    # The player's local day drives the daily reset, so it is stored. Changes
+    # are rate-limited (see service.set_timezone) to prevent day-hopping.
+    timezone:      Mapped[str]            = mapped_column(String(64), nullable=False, default="Asia/Jakarta")
+    tz_changed_at: Mapped[datetime|None]  = mapped_column(TIMESTAMP(timezone=True), nullable=True)
+    last_companion_date: Mapped[date|None] = mapped_column(Date, nullable=True)
 
     # ── Non-authoritative cosmetic/world state ────────────────────────────────
     state: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)

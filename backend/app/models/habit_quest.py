@@ -27,9 +27,20 @@ class HabitQuest(Base):
     xp_reward:     Mapped[int]      = mapped_column(Integer, nullable=False, default=20)
 
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
-    # status values: active | completed
+    # status values: active | completed | archived
+    # Recurring habits stay "active"; per-day completions live in
+    # quest_completions. Only recurrence="once" rows ever become "completed".
     source: Mapped[str] = mapped_column(String(20), nullable=False, default="example")
-    # source values: example | generated
+    # source values: example | generated | custom
+
+    # ── Habit definition (added with the gamification system) ────────────────
+    category:   Mapped[str]      = mapped_column(String(20), nullable=False, default="productivity")
+    difficulty: Mapped[str]      = mapped_column(String(10), nullable=False, default="normal")
+    minutes:    Mapped[int|None] = mapped_column(Integer, nullable=True)
+    recurrence: Mapped[str]      = mapped_column(String(10), nullable=False, default="once")
+    # recurrence values: once | daily | weekdays | weekly
+    weekdays:   Mapped[str|None] = mapped_column(String(20), nullable=True)  # "0,2,4" (Mon=0) for recurrence=weekdays
+    archived_at: Mapped[datetime|None] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
 
     completed_at: Mapped[datetime|None] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
     created_at:    Mapped[datetime]     = mapped_column(TIMESTAMP(timezone=True), server_default=func.now(), nullable=False)

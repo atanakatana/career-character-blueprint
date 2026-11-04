@@ -184,32 +184,3 @@ export interface UserProfile {
   last_login_at: string | null
   created_at:    string
 }
-
-// ─── HABIT TRACKER ───────────────────────────────────────────────────────────
-export interface TrackerQuest {
-  id:            string
-  title:         string
-  description:   string
-  time_estimate: string | null
-  xp_reward:     number
-  status:        'active' | 'completed'
-  source:        'example' | 'generated'
-  completed_at:  string | null
-}
-
-export interface TrackerState {
-  id:                  string
-  target_job:          string | null
-  xp:                  number
-  level:               number
-  current_streak:      number
-  longest_streak:      number
-  last_completed_date: string | null
-  quests:              TrackerQuest[]
-}
-
-export interface CompleteQuestResponse {
-  tracker:    TrackerState
-  xp_gained:  number
-  leveled_up: boolean
-}

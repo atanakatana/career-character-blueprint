@@ -14,6 +14,8 @@ pydantic-settings==2.6.1
 
 # ─── TASK QUEUE ───────────────────────────────
 celery[redis]==5.4.0
+# kombu >=5.5 requires redis-py >=6.1; stay on the 5.4 line that matches redis==5.2.1
+kombu==5.4.2
 redis==5.2.1
 
 # ─── AUTH ─────────────────────────────────────
