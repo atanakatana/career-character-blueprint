@@ -65,3 +65,5 @@ ssl/
 
 # ─── ASSETS AND DOCS ─────────────────────
 ReLuma/
+_design-ref/
+_reports/

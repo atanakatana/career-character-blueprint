@@ -21,6 +21,20 @@ const config: Config = {
         'pixel-muted':        '#8892A4',
         'pixel-border':       '#2E3B52',
         'pixel-error':        '#FF6B6B',
+
+        // LifeQuest Mk42 neutrals (tracker only; source: _design-ref reluma-theme/mk40 css)
+        'lq-side':            '#0D1220',
+        'lq-inner':           '#141C2B',
+        'lq-track':           '#0B111C',
+        'lq-line':            '#40536F',
+        'lq-alt':             '#172235',
+        'lq-alt-line':        '#4D6380',
+        'lq-input-line':      '#3C4D67',
+        'lq-body':            '#B7C3D6',
+        'lq-meta':            '#C4D0DF',
+        'lq-nav':             '#C9D4E3',
+        'lq-label':           '#7F8BA0',
+        'lq-tab':             '#A6B5C9',
       },
 
       // ── FONTS ───────────────────────────────────────────────────────────
@@ -57,6 +71,16 @@ const config: Config = {
         'pixel-blue':     '4px 4px 0px rgba(77,166,255,0.4)',
         'pixel-green':    '4px 4px 0px rgba(92,226,122,0.4)',
         'pixel-inset':    'inset 2px 2px 0px rgba(255,255,255,0.08), inset -2px -2px 0px rgba(0,0,0,0.3)',
+
+        // LifeQuest Mk42 (tracker only)
+        'lq':             '4px 4px 0 #0008, inset 2px 2px 0 #ffffff05',
+        'lq-sm':          '3px 3px 0 #0008',
+        'lq-gold':        '4px 4px 0 #C4A03340',
+        'lq-btn':         '3px 3px 0 #C4A033',
+        'lq-btn-sm':      '2px 2px 0 #C4A033',
+        'lq-btn-alt':     '3px 3px 0 #080D17',
+        'lq-btn-alt-sm':  '2px 2px 0 #080D17',
+        'lq-btn-danger':  '3px 3px 0 #7F1D1D',
       },
 
       // ── ANIMATIONS ───────────────────────────────────────────────────────

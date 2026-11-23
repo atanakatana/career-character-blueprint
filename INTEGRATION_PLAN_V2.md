@@ -1,0 +1,201 @@
+# INTEGRATION_PLAN v2: scope, temuan, dan daftar kerja
+
+> Diperbarui 23 November 2026 · Branch: `feat/lifequest-mk42-reskin`
+> Dokumen ini melanjutkan [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) (v1). Rincian teknis (mapping per komponen, daftar aset, risiko) tetap ada di v1. Dokumen ini berisi **keputusan scope**, **temuan selama analisis**, dan **daftar kerja** yang disusun berdasarkan perlu/tidaknya konfirmasi.
+
+## 1. Tujuan & keputusan scope
+
+- **Tujuan:** menyamakan tampilan LifeQuest dengan desain **Mk42 buatan Tantus** (`_design-ref/`). Aturan main dan sistem buatan Ata (backend, API, rumus reward) **tidak diubah**.
+- **Urutan kerja:**
+  1. **Fase 1 (✅):** semua yang murni tampilan dan datanya sudah ada. Tidak perlu konfirmasi siapa pun.
+  2. **Fase 2 (🟡):** bentuk dari Mk42, isi dari sistem Ata. Juga tanpa konfirmasi Ata/Tantus; cukup Alex yang menentukan detail UX-nya.
+  3. **Fase ❌:** menunggu konfirmasi, karena butuh perubahan aturan main atau fitur baru di backend.
+- **Pertanyaan besar yang belum dijawab:** apakah "nyamain" berarti *reskin saja* (✅ + 🟡), atau juga *membawa fitur Mk42* (❌)? Yang kedua adalah proyek fitur baru yang menyentuh backend.
+
+## 2. Temuan selama analisis
+
+### 2.1 Isi `_design-ref`
+| Isi | Apa itu |
+|---|---|
+| `LifeQuest-Reluma-Mk42-Source/` | "Dapur"-nya: CSS/JS, aset, dokumentasi handoff, dan script build (`build.py`) |
+| `LifeQuest-Reluma-Mk42-Documentation/` | Dokumentasi saja (sama dengan isi `handoff/` di Source) |
+| `LifeQuest-Reluma-Mk42.html` (dari drive Tantus) | "Masakan jadi"-nya: hasil build Source Kit, ±9 MB, bisa dibuka langsung di browser |
+
+- HTML itu **persis** hasil build Source Kit: SHA-256-nya `2d2b23d0…f81f`, sama dengan yang tercatat di `Source/build-info.json`. Jadi HTML dan Source **bukan dua desain berbeda**.
+- Prototype Mk42 bukan React. Kodenya vanilla JS yang merender string HTML, jadi yang dibawa ke repo adalah **tampilannya**, bukan kodenya.
+- Palet warna Mk42 **sudah sama** dengan repo, karena Mk42 dulu mengambil palet dari landing page repo ini. Perbedaannya ada di layout, ukuran dan jenis font, gaya panel/tombol, dan aset.
+
+### 2.2 Menjalankan dan membandingkan
+- **Versi Ata (lokal):** Docker Compose. Status di laptop Alex per 23 Nov:
+  - semua container jalan
+  - migrasi di `005 (head)`
+  - `.env` sudah berisi `DEV_UNLOCK_HABIT_TRACKER=true` dan `MAYAR_API_KEY` kosong
+
+  Langkah lengkap ada di v1 §1. Buka `localhost:3000` → register → `/dashboard/tracker`.
+- **Database:** akun yang didaftarkan masuk ke Postgres **lokal** (container `ccb_postgres`, database `ccblueprint`, Docker volume `postgres_data`). Register **tidak mengirim email** (`backend/app/api/routes/auth.py:27-49`). Data baru hilang kalau menjalankan `docker compose down -v`.
+- **Versi Tantus:** buka `LifeQuest-Reluma-Mk42.html` langsung. Progres disimpan di localStorage browser, tanpa akun.
+- **Alur awal Mk42** sebelum masuk tampilan "Ringkas" (sidebar), yang jadi target desain:
+  1. bikin karakter
+  2. tempel bacaan atau pilih quest contoh
+  3. selesaikan 3 quest tutorial
+  4. Serang 3× sampai Murkroot kalah
+  5. masuk camp dan ikuti panduan Poro
+- **Padanan layar** untuk membandingkan:
+
+  | Localhost (tab) | Mk42 (sidebar) | Catatan |
+  |---|---|---|
+  | Quest | Utama → Misi | |
+  | Boss | Utama → Boss | |
+  | Karakter | Dunia → Karakter | |
+  | Jurnal | Utama → Jurnal → Diary | |
+  | Kalender | Utama → Jurnal → Kalender | |
+  | Toko | Dunia → Toko Poro | 🔒 24 jam di Mk42 |
+  | Skill | Dunia → Skill tree | 🔒 24 jam |
+  | Lamaran | Karier → Tracker lamaran | 🔒 24 jam |
+  | Statistik | Karier → Rekap perkembangan | 🔒 24 jam |
+
+  - Gembok Mk42 terbuka **24 jam penuh** setelah tiba di camp. Mengganti tanggal di laptop tidak membukanya.
+  - Tampilan HP: DevTools → `Ctrl+Shift+M`.
+
+### 2.3 Perbedaan yang ternyata bukan sekadar tampilan
+1. **Pembuatan karakter (onboarding).**
+   - Ata: 3 langkah (nama + tujuan karier → rupa → kategori favorit, "Apa yang ingin kamu asah?").
+   - Mk42: karakter → tempel bacaan ReLuma → tinjau 3 quest → prolog Murkroot.
+   - Fitur "tempel bacaan → AI bikin quest" **sudah ada** di versi Ata (`POST /api/game/quests/generate`, form di papan quest), hanya letaknya beda.
+   - Di app Ata, laporan karier user juga **otomatis terbaca dari akun** (`backend/app/game/career.py`). Mk42 harus menempel manual karena tidak punya akun.
+2. **Camp / peta dunia** beserta NPC, Poro, Liora, dan camp yang tumbuh selama 90 hari adalah **fitur yang tidak pernah dibangun** di backend Ata, bukan tampilan yang hilang.
+3. **Atribut 5 vs 7.** Ini **aturan main**, bukan tampilan.
+
+   | | Mk42 (`source/legacy-base.html:3217-3224`) | Ata (`backend/app/game/content.py:13-27`) |
+   |---|---|---|
+   | Atribut | 5: Fisik, Ilmu, Sosial, Karya, Mental | 7: Fokus, Disiplin, Ilmu, Kreativitas, Raga, Sosial, Produktivitas |
+   | Kategori quest | 6 stat (ilmu, karya, disiplin, raga, fokus, sosial) yang dipetakan ke 5 atribut | Kategori quest = atribut (kunci sama) |
+   | Efek | — | Tiap atribut punya efek ke rumus (contoh: Fokus → damage boss, Sosial → gold, Produktivitas → ATK) |
+
+4. **Mekanik lain yang berbeda:**
+   - Mk42 punya tombol **Serang** dengan antrean muatan. Di Ata, damage masuk otomatis saat quest diklaim, ditambah Serangan Pamungkas sekali sehari.
+   - Mk42 membatasi **3 quest/hari**. Ata memakai jumlah dari server.
+   - Mk42 punya **Energi/HP player**, mata uang **Pecahan ◆**, dan **fase Elite** / minggu istirahat boss. Ata tidak punya ketiganya.
+
+### 2.4 Aset
+- **79/79 PNG** di `frontend/public/game/` byte-identik dengan `_design-ref/.../assets/legacy/`. Pet, ikon senjata, layer LPC, dan strip boss lama sudah ada di repo.
+- Aset yang benar-benar baru dan relevan:
+  - 6 sprite boss 96px (`assets/bosses/*-sheet.png`)
+  - atlas 6 latar arena (`assets/optimized/arena-atlas.webp`, perlu di-crop)
+  - logo lentera (`assets/brand/lifequest-lantern-icon.webp`)
+  - potret/sprite Poro
+  - set ikon garis 16px (berupa kode SVG)
+
+  Rinciannya di v1 §4.
+- Mapping boss ke sprite baru: `procrastination→kabut`, `distraction→sirene`, `burnout→bara`, `impostor→ragu`, `comfort-zone→rutinitas`, `overthinking→hidra`. Boss ke-7 **`blank-canvas` (Kanvas Kosong) tidak punya sprite baru.**
+
+## 3. Daftar kerja
+
+### ✅ Fase 1: bisa langsung (tampilan saja, data sudah ada)
+- [x] **Fondasi visual** (23 Nov): token `lq-*` (Tailwind), background aurora + grid + twinkle, dan komponen `components/game/ui/` (`GamePanel`, `GameButton`, `GameMeter`, `Kicker`, `GameIcon`), plus logo lentera. **Tidak** mengubah `components/ui/*` atau kelas `.pixel-*` global
+- [x] **Navigasi** (23 Nov): `components/game/shell/` berisi sidebar (desktop ≥1024px), top bar, tab bar bawah (HP), dan sheet "Lainnya". Menggantikan `Hud` dan tab horizontal (`Hud.tsx` dihapus). Kredit pindah ke menu Bantuan
+- [ ] **Pembuatan karakter:** gaya Mk42 untuk 3 langkah yang ada (preview karakter, swatch, pilihan kategori). Alurnya tetap
+- [ ] **Papan quest:** kartu misi, detail quest (tetap modal), form "tambah quest sendiri" (`HabitManager`), form "rencana dari bacaan"
+- [ ] **Boss:** sprite 96px untuk 6 boss, latar arena per boss, layout arena + panel info + log serangan + riwayat. Hanya tombol Pamungkas
+- [ ] **Popup hadiah quest:** gaya kotak dialog Mk42
+- [ ] **Karakter:** profil, equipment, pet, pencapaian
+- [ ] **Toko:** bar kategori, kartu item (grid HP)
+- [x] **Perbaikan HP + penamaan** (23 Nov, masukan Alex):
+  - Halaman tracker dikunci supaya hanya bisa di-scroll vertikal (`overflow-x: clip`, seperti `.r-app` di Mk42). Pinch-zoom sengaja tetap aktif demi aksesibilitas.
+  - Input/textarea minimal 16px di HP, supaya iPhone tidak auto-zoom saat mengetik (penyebab halaman jadi bisa digeser dan tab bar "hilang").
+  - Judul top bar dan label menu memakai Title Case ("Gerbang Tantangan", "Skill Tree", …).
+- [ ] **Skill tree, Jurnal, Kalender, Statistik (chart), Lamaran**
+  - **Jurnal, pilihan mood (disetujui Alex):** ganti 5 tombol emoji jadi **dropdown berisi kata + emoji**, mengikuti gaya `<select>` "Suasana hati" Tantus (`reluma-mk36.js:124`). Isinya tetap 5 tingkat skala Ata: 😞 Berat, 😕 Kurang baik, 😐 Biasa, 🙂 Baik, 😄 Sangat baik, plus "Tidak dipilih". Server tetap menyimpan angka 1–5, jadi ini murni UI
+  - **Jurnal, riwayat aktivitas, keterbacaan:** ganti teks 5,4–5,8px (Press Start) dengan Inter minimal 12px, tambah jarak antar item, dan beri ikon per jenis. Lihat juga D4 di §8 untuk perubahan struktur yang perlu didiskusikan
+- [ ] **Layar pendukung:** Upgrade (non-Pro), loading/error, halaman Kredit + entri aset baru
+- [ ] **Polish:** target sentuh 40/44px, reduced motion, cek lebar 320/390/768/1440
+
+- [ ] **Setelah Fase 1 selesai: laporan perbandingan (opsi A, disetujui Alex).** Satu file HTML offline dengan screenshot per layar dalam 3 kolom: Ata (`main`, diambil dari `git worktree` terpisah), hasil reskin, dan Tantus (`LifeQuest-Reluma-Mk42.html`). Ukuran desktop dan HP. Untuk dibagikan ke Ata/Tantus
+  - Tidak membuat HTML offline interaktif versi Ata, karena aturan game Ata ada di server Python. Menjalankannya offline berarti menulis ulang backend di JavaScript, dan hasilnya jadi versi tiruan
+
+### 🟡 Fase 2: bentuk Mk42, isi dari sistem Ata
+- [ ] **Beranda "HARI INI":** progres quest (`board.done/total`), streak, gold, kartu boss. **Tanpa** Energi, Pecahan, dan tombol Serang
+- [ ] **Langkah opsional "tempel bacaan"** di pembuatan karakter, memakai endpoint `quests/generate` yang sudah ada
+- [ ] **Gambar camp sebagai latar hiasan statis** (tidak tumbuh, tanpa NPC)
+- [ ] **Kartu atribut gaya Mk42**, tetap 7 atribut
+
+### ❌ Menunggu konfirmasi (butuh perubahan sistem atau fitur baru)
+| Item | Alasan | Konfirmasi ke |
+|---|---|---|
+| Atribut jadi 5 | Mengubah aturan main, rumus efek, data pemain lama, dan tes backend | Ata + Tantus |
+| Camp/peta yang tumbuh, NPC, Poro/Liora, gembok 24 jam | Fitur baru, butuh backend | Ata + Tantus |
+| Prolog Murkroot, Serang + muatan, batas 3 quest/hari, Energi, Pecahan, fase Elite | Mekanik game berbeda dari sistem Ata | Ata + Tantus |
+| Keuangan, Arsip & portofolio, Prestige, Perjalanan 90 hari, Ritme & Tarot, Pindai CV + kredit, musik/SFX | Fitur baru | Alex (scope) |
+| Pilihan mood versi Tantus (Tenang, Semangat, Letih, Ragu, Bersyukur) | Itu *kategori* perasaan, sedangkan Ata menyimpan *skala* 1–5 (dipakai di data jurnal). Mengganti isinya berarti mengubah data di backend | Ata + Tantus |
+| Sprite boss ke-7 "Kanvas Kosong" | Belum dibuat | Tantus |
+| Izin pakai/komersial aset ImageGen (boss, Poro, arena) | Belum ada izin tercatat; blocker **rilis**, bukan blocker development | Tantus |
+
+## 4. Default yang dipakai di Fase 1 (koreksi kalau tidak setuju)
+| Hal | Default | Alasan |
+|---|---|---|
+| Tempat navigasi baru | Di dalam layout dashboard yang ada. `dashboard/layout.tsx` tidak diubah | Tetap di area game, risiko kecil |
+| Detail quest | Tetap modal, gayanya diganti | Fokus keyboard dan validasi sudah teruji |
+| Boss ke-7 | Tetap pakai sprite lama + tint dari server | Tidak mengarang aset |
+| Poro | Belum dipakai di Fase 1. Slot potret di popup hadiah diisi sprite karakter player | Poro tokoh cerita yang belum ada narasinya di repo |
+| Lokasi aset baru | `frontend/public/game/mk42/…` (boss, arena, brand) | Aset lama tidak tertimpa, gampang dilacak |
+| Copy/teks | Tetap Bahasa Indonesia. Teks boleh dirapikan, angka aturan tidak | Lihat guardrail #4 |
+
+## 5. Guardrail implementasi (ringkas; lengkapnya v1 §5)
+1. **Boleh diubah:**
+   - `frontend/src/app/dashboard/tracker/**`
+   - `frontend/src/components/game/**`
+   - `frontend/src/lib/game/ui.ts` (konstanta tampilan)
+   - `frontend/tailwind.config.ts` / `globals.css` (tambahan scoped)
+   - `frontend/public/game/**`
+2. **Tidak boleh diubah:**
+   - `backend/**`
+   - `frontend/src/lib/game/{api,types,lpc,useAsync}.ts`
+   - `frontend/src/components/ui/**`
+3. Di komponen yang mencampur logika dan JSX, hanya JSX/className/teks yang diubah. Panggilan `gameApi`, `setState(r.state)`, `celebrate`, urutan alur reward, dan fase layout (`loading/upgrade/error/onboard/ready`) tetap.
+4. Angka aturan di UI tetap:
+   - evidence ≥ 15 karakter
+   - bacaan ≥ 30 karakter
+   - judul habit ≥ 3 karakter, menit 1–240
+   - teks "×1,8"
+   - max 3 reward lamaran per hari
+5. Tidak ada perhitungan XP/gold/damage/level di browser. Tidak menampilkan mekanik yang tidak ada di server.
+6. "Hari ini" diambil dari `state.today` server, bukan `new Date()`.
+7. Pertahankan `role`/`aria-*`, focus trap modal, dan `usePrefersReducedMotion` untuk semua animasi baru.
+8. Aset tidak dirujuk dari `_design-ref/` (folder itu di-gitignore). Semua aset dicopy ke `frontend/public/game/`.
+
+## 6. Verifikasi setiap tahap
+- `cd frontend && npx tsc --noEmit && npm run lint`
+- `git diff --stat main -- backend frontend/src/lib/game/api.ts frontend/src/lib/game/types.ts frontend/src/lib/game/lpc.ts frontend/src/components/ui` harus **kosong**
+- Manual di `localhost:3000` untuk alur per tab (daftar lengkap di v1 §6), di lebar 320/390/768/1440, dengan reduced motion dan navigasi keyboard
+- Bandingkan berdampingan dengan `LifeQuest-Reluma-Mk42.html`
+
+## 7. Temuan sampingan (di luar scope; detail di lampiran v1)
+- `.env.example` berisi nilai `MAYAR_API_KEY` yang terlihat asli (sandbox). Sebaiknya dikosongkan dan key-nya dirotasi.
+- `CLAUDE.md` masih menyebut folder `ReLuma/` yang sudah dihapus.
+- Font Pixelify Sans punya ligatur "fi"/"fl" yang tampil seperti huruf "A" ("fitur" terbaca "Atur"). Di halaman tracker sudah dimatikan (`globals.css`, `body:has(.lq-app)`), tapi halaman lain situs yang memakai `font-pixel` belum.
+- Navbar situs (`PixelNavbar`) melebar 2px di layar 320px, di semua halaman termasuk `/dashboard`. Ini masalah lama di luar area game.
+- `frontend/tsconfig.tsbuildinfo` (cache TypeScript) ter-commit di repo dan berubah setiap kali `tsc` dijalankan. Sebaiknya masuk `.gitignore`.
+- Lint belum dikonfigurasi: `npm run lint` malah menawarkan setup ESLint.
+- Tabel "Sprint Status" di `README.md` sudah usang: sprint 2–10 masih tertulis "⏳", padahal git log `main` menunjukkan sprint 7–15 sudah di-commit, dan halamannya (admin, blueprint, create, pricing, tracker) ada di kode. Keterbatasan yang memang masih ada tercatat di `docs/GAMIFICATION.md` §11.
+- `RewardModal` meng-hard-code "+25 gold" untuk pencapaian. Ini akan **tetap** di Fase 1 karena mengubahnya berarti mengubah perilaku; akan ditanyakan ke Ata.
+
+## 8. List yang perlu didiskusikan (masukan Alex, 23 Nov)
+Hal-hal di bawah ini **belum dikerjakan**. Sebagian murni UI tapi menyangkut selera atau area di luar game, jadi perlu disepakati dulu.
+
+| # | Topik | Kondisi sekarang (sudah dicek) | Opsi / catatan |
+|---|---|---|---|
+| D1 | **Isi pilihan mood jurnal** | Sementara mengikuti Ata (skala 1–5) dalam bentuk dropdown kata + emoji. Tantus memakai kategori perasaan (Tenang, Semangat, Letih, Ragu, Bersyukur) | Memakai versi Tantus berarti mengubah data backend → perlu Ata + Tantus |
+| D2 | **Header sticky** (judul halaman + XP + streak tetap terlihat saat scroll) | Top bar ikut ter-scroll. Navbar situs (56px) sudah sticky. Di Mk42 top bar juga **tidak** sticky | Bisa dikerjakan tanpa menyentuh logika. Pertimbangan di HP: navbar 56px + top bar ±95px + tab bar 66px ≈ 26% layar 844px tertutup permanen. Opsi: top bar versi ringkas saat di-scroll (judul + XP satu baris), atau sembunyikan navbar situs di tracker |
+| D3 | **Posisi bar "Dashboard / Log out"** | Bar ini ada di `app/dashboard/layout.tsx` (di luar area game), muncul di antara navbar situs dan top bar tracker, dengan teks pixel kecil. Rasanya janggal | Opsi: (a) di halaman tracker, pindahkan "Dashboard" dan "Log out" ke sidebar/sheet "Lainnya" dan sembunyikan bar-nya; (b) restyle bar-nya saja. Keduanya menyentuh layout dashboard → disepakati dengan Ata (lihat default §4) |
+| D4 | **Layout riwayat aktivitas di Jurnal** | Terkonfirmasi sulit dibaca di PC maupun HP (tampilan sama): baris jenis + waktu 5,8px, label kategori ±5,4px (font pixel), antar item rapat, dan bukti quest ditampilkan penuh di setiap item. Saat dicek, angka "18.09" sempat terbaca "15.09" karena hurufnya terlalu kecil | Keterbacaan (font ≥12px, jarak, ikon) masuk ✅ tahap Jurnal. Yang perlu didiskusikan: dikelompokkan per hari? Bukti quest dilipat (klik untuk buka)? Di desktop dibuat dua kolom (editor kiri, riwayat kanan) seperti `.r35-diary-layout` Mk42? |
+
+## 9. Daftar pertanyaan
+**Untuk Ata**
+1. Setuju reskin dilakukan di branch ini dengan guardrail §5?
+2. Atribut 5 vs 7: ada rencana menyamakan dengan Mk42?
+3. "+25 gold" di popup pencapaian: sengaja, atau seharusnya memakai `achievement_gold` dari response?
+
+**Untuk Tantus**
+1. Izin pakai (dan komersial) aset ImageGen: boss, Poro, latar arena, logo.
+2. Bisa buatkan sprite untuk boss ke-7 "Kanvas Kosong"?
+3. Fitur Mk42 mana yang memang diharapkan ikut ke app (camp, Serang/muatan, Pecahan, Keuangan, dst.)?

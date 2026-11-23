@@ -1,58 +1,22 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { GameProvider, useGame } from '@/components/game/GameProvider'
-import { Hud } from '@/components/game/Hud'
+import { GameProvider } from '@/components/game/GameProvider'
 import { Onboarding } from '@/components/game/Onboarding'
 import { RewardModal } from '@/components/game/RewardModal'
 import { UpgradeScreen } from '@/components/game/UpgradeScreen'
+import { TrackerShell } from '@/components/game/shell/TrackerShell'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { gameApi, UpgradeRequiredError } from '@/lib/game/api'
-import { cn } from '@/lib/utils'
 import type { GameContent, GameState } from '@/lib/game/types'
 
-const TABS = [
-  { href: '/dashboard/tracker', label: 'Quest' },
-  { href: '/dashboard/tracker/boss', label: 'Boss' },
-  { href: '/dashboard/tracker/character', label: 'Karakter' },
-  { href: '/dashboard/tracker/skills', label: 'Skill' },
-  { href: '/dashboard/tracker/shop', label: 'Toko' },
-  { href: '/dashboard/tracker/journal', label: 'Jurnal' },
-  { href: '/dashboard/tracker/calendar', label: 'Kalender' },
-  { href: '/dashboard/tracker/stats', label: 'Statistik' },
-  { href: '/dashboard/tracker/jobs', label: 'Lamaran' },
-]
-
+/** Mk42 "Ringkas" shell (sidebar / top bar / phone tab bar). Credits moved into the nav (Bantuan). */
 function Shell({ children }: { children: React.ReactNode }) {
-  const { state } = useGame()
-  const path = usePathname()
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <Hud state={state} />
-      <nav aria-label="Menu LifeQuest" className="-mx-4 sm:mx-0 overflow-x-auto">
-        <ul className="flex gap-1 px-4 sm:px-0 min-w-max">
-          {TABS.map((t) => {
-            const on = path === t.href
-            return (
-              <li key={t.href}>
-                <Link href={t.href} aria-current={on ? 'page' : undefined}
-                  className={cn('block px-3 py-2.5 border-2 font-press text-[0.42rem] uppercase tracking-wider whitespace-nowrap',
-                    on ? 'border-pixel-gold text-pixel-gold bg-pixel-panel' : 'border-pixel-border text-pixel-muted hover:text-pixel-text')}>
-                  {t.label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
-      <div id="tracker-main">{children}</div>
-      <p className="text-center font-body text-xs text-pixel-muted">
-        <Link href="/dashboard/tracker/credits" className="underline">Kredit &amp; lisensi aset</Link>
-      </p>
+    <>
+      <TrackerShell>{children}</TrackerShell>
       <RewardModal />
-    </div>
+    </>
   )
 }
 
