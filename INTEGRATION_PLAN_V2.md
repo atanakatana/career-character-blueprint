@@ -95,18 +95,26 @@
 - [x] **Fondasi visual** (23 Nov): token `lq-*` (Tailwind), background aurora + grid + twinkle, dan komponen `components/game/ui/` (`GamePanel`, `GameButton`, `GameMeter`, `Kicker`, `GameIcon`), plus logo lentera. **Tidak** mengubah `components/ui/*` atau kelas `.pixel-*` global
 - [x] **Navigasi** (23 Nov): `components/game/shell/` berisi sidebar (desktop ≥1024px), top bar, tab bar bawah (HP), dan sheet "Lainnya". Menggantikan `Hud` dan tab horizontal (`Hud.tsx` dihapus). Kredit pindah ke menu Bantuan
 - [ ] **Pembuatan karakter:** gaya Mk42 untuk 3 langkah yang ada (preview karakter, swatch, pilihan kategori). Alurnya tetap
-- [ ] **Papan quest:** kartu misi, detail quest (tetap modal), form "tambah quest sendiri" (`HabitManager`), form "rencana dari bacaan"
+- [x] **Papan quest** (24 Nov): header + kotak progres (`board.done/total` dari server), catatan modifier mingguan, tombol hari istirahat, kartu misi gaya `.r37-mission`, detail quest (tetap modal), "Kebiasaan & quest buatanmu" (`HabitManager`), dan "Rencana personal dari bacaanmu". Komponen form game baru: `GameInput`/`GameTextarea`/`GameSelect` (`components/game/ui/GameField.tsx`). Bingkai `Modal` jadi gaya Mk42; perilaku focus trap/Esc tidak berubah
 - [ ] **Boss:** sprite 96px untuk 6 boss, latar arena per boss, layout arena + panel info + log serangan + riwayat. Hanya tombol Pamungkas
-- [ ] **Popup hadiah quest:** gaya kotak dialog Mk42
+- [x] **Popup hadiah quest** (24 Nov): kotak dialog Mk42 dengan sprite karakter player di slot potret, tile XP/Gold/Career XP. Isi dan "+25 gold" tetap persis seperti versi Ata
+  - Angka besar (progres, tile hadiah) memakai Inter tebal, bukan Pixelify, karena di Pixelify Sans "5"≈"S", "8"≈"B", "0"≈"D" (lihat §7). Judul tetap Pixelify
 - [ ] **Karakter:** profil, equipment, pet, pencapaian
 - [ ] **Toko:** bar kategori, kartu item (grid HP)
 - [x] **Perbaikan HP + penamaan** (23 Nov, masukan Alex):
   - Halaman tracker dikunci supaya hanya bisa di-scroll vertikal (`overflow-x: clip`, seperti `.r-app` di Mk42). Pinch-zoom sengaja tetap aktif demi aksesibilitas.
   - Input/textarea minimal 16px di HP, supaya iPhone tidak auto-zoom saat mengetik (penyebab halaman jadi bisa digeser dan tab bar "hilang").
   - Judul top bar dan label menu memakai Title Case ("Gerbang Tantangan", "Skill Tree", …).
-- [ ] **Skill tree, Jurnal, Kalender, Statistik (chart), Lamaran**
-  - **Jurnal, pilihan mood (disetujui Alex):** ganti 5 tombol emoji jadi **dropdown berisi kata + emoji**, mengikuti gaya `<select>` "Suasana hati" Tantus (`reluma-mk36.js:124`). Isinya tetap 5 tingkat skala Ata: 😞 Berat, 😕 Kurang baik, 😐 Biasa, 🙂 Baik, 😄 Sangat baik, plus "Tidak dipilih". Server tetap menyimpan angka 1–5, jadi ini murni UI
-  - **Jurnal, riwayat aktivitas, keterbacaan:** ganti teks 5,4–5,8px (Press Start) dengan Inter minimal 12px, tambah jarak antar item, dan beri ikon per jenis. Lihat juga D4 di §8 untuk perubahan struktur yang perlu didiskusikan
+- [x] **Jurnal** (24 Nov):
+  - Header + editor dan "Catatan terbaru" berdampingan di desktop (Mk42 `.r35-diary-layout`), plus empty state bergaris putus-putus saat belum ada catatan.
+  - **Mood:** dropdown kata + emoji (😞 Berat … 😄 Sangat baik, plus "Tidak dipilih"), tetap skala Ata 1–5. Diuji ke server: Berat=1, Baik=4, Sangat baik=5, Tidak dipilih=null. Lihat D1.
+  - **Riwayat aktivitas, versi aman:** jenis + waktu 12px (sebelumnya 5,8px), garis warna per jenis (quest kuning, jurnal biru, boss merah, pencapaian hijau, lamaran ungu), label kategori, jarak lebih lega. Strukturnya tidak diubah: tidak dikelompokkan per hari, dan bukti tetap tampil penuh (lihat D4).
+- [x] **Kalender** (24 Nov): grid bulan dengan angka 13–14px (sebelumnya ±6px), hari ini bertanda biru, tombol bulan berupa ikon, panel agenda, checkbox acara dengan area sentuh 40px, dan form tambah acara memakai `GameInput`/`GameSelect`. Aritmetika bulan, grid Senin-pertama, dan add/toggle/delete identik dengan versi Ata.
+  - **Revisi kolom tanggal/waktu (masukan Alex, 24 Nov):** ikon pemilih bawaan browser tadinya hitam di atas latar gelap, jadi tidak terlihat. Perbaikan di `GameInput` (berlaku untuk semua kolom `date`/`time`):
+    (1) `color-scheme: dark` membuat ikon terang dan window pemilih ikut tema gelap;
+    (2) klik di mana pun di kotak membuka pemilih (`showPicker()`), tidak hanya di ikon.
+    Ketik manual lewat keyboard (Tab ke kolom lalu ketik) tetap bisa, demi aksesibilitas. **Konsekuensi:** kalau diklik pakai mouse lalu langsung diketik, ketikan tidak masuk selama pemilih terbuka. Ini trade-off yang memang diterima di opsi Alex. Di HP, browser sudah membuka pemilih bawaan begitu kolom disentuh.
+- [ ] **Skill tree, Statistik (chart), Lamaran**
 - [ ] **Layar pendukung:** Upgrade (non-Pro), loading/error, halaman Kredit + entri aset baru
 - [ ] **Polish:** target sentuh 40/44px, reduced motion, cek lebar 320/390/768/1440
 
@@ -172,6 +180,7 @@
 ## 7. Temuan sampingan (di luar scope; detail di lampiran v1)
 - `.env.example` berisi nilai `MAYAR_API_KEY` yang terlihat asli (sandbox). Sebaiknya dikosongkan dan key-nya dirotasi.
 - `CLAUDE.md` masih menyebut folder `ReLuma/` yang sudah dihapus.
+- Di Pixelify Sans, **"5" dan "S", "8" dan "B", "0" dan "D" hampir identik**. Sudah dibandingkan dengan `PixelifySans.ttf` milik Tantus: sama, jadi ini desain font-nya, bukan versi Google. Mk42 juga memakai Pixelify untuk angka (misalnya "0 / 3"). Di versi kita, angka yang berdiri sendiri memakai Inter tebal.
 - Font Pixelify Sans punya ligatur "fi"/"fl" yang tampil seperti huruf "A" ("fitur" terbaca "Atur"). Di halaman tracker sudah dimatikan (`globals.css`, `body:has(.lq-app)`), tapi halaman lain situs yang memakai `font-pixel` belum.
 - Navbar situs (`PixelNavbar`) melebar 2px di layar 320px, di semua halaman termasuk `/dashboard`. Ini masalah lama di luar area game.
 - `frontend/tsconfig.tsbuildinfo` (cache TypeScript) ter-commit di repo dan berubah setiap kali `tsc` dijalankan. Sebaiknya masuk `.gitignore`.
@@ -184,7 +193,7 @@ Hal-hal di bawah ini **belum dikerjakan**. Sebagian murni UI tapi menyangkut sel
 
 | # | Topik | Kondisi sekarang (sudah dicek) | Opsi / catatan |
 |---|---|---|---|
-| D1 | **Isi pilihan mood jurnal** | Sementara mengikuti Ata (skala 1–5) dalam bentuk dropdown kata + emoji. Tantus memakai kategori perasaan (Tenang, Semangat, Letih, Ragu, Bersyukur) | Memakai versi Tantus berarti mengubah data backend → perlu Ata + Tantus |
+| D1 | **Isi pilihan mood jurnal** | **Keputusan Alex (24 Nov): ikut Ata (skala 1–5) dalam bentuk dropdown kata + emoji.** Tantus memakai kategori perasaan (Tenang, Semangat, Letih, Ragu, Bersyukur; `reluma-mk36.js:124`). Di backend Ata, mood disimpan sebagai angka: kolom `SmallInteger` `# 1..5` (`backend/app/models/game.py:179`), validasi `ge=1, le=5` (`schemas/game.py:77`, diuji di `tests/test_game_api.py:534-540`). Mood hanya disimpan dan ditampilkan (jurnal + riwayat, `game/journal.py:30,90`). Tidak dipakai di perhitungan XP, statistik, maupun mood pet (mood pet dihitung terpisah dari aktivitas) | Kategori Tantus *bisa* ditumpangkan ke angka 1–5 tanpa ubah backend, tapi **tidak disarankan**: arti data lama jadi rusak ("4 = Baik" terbaca "4 = Ragu"), dan rata-rata/tren mood jadi tidak bermakna. Cara yang benar: kolom baru (mis. teks `feeling`) + migrasi data → keputusan Ata. Alternatif: skala 1–5 tetap, plus tag perasaan opsional ala Tantus sebagai kolom baru (juga butuh Ata). Kelebihan versi Tantus: lebih ekspresif dan suportif (tidak ada pilihan negatif seperti "Berat") |
 | D2 | **Header sticky** (judul halaman + XP + streak tetap terlihat saat scroll) | Top bar ikut ter-scroll. Navbar situs (56px) sudah sticky. Di Mk42 top bar juga **tidak** sticky | Bisa dikerjakan tanpa menyentuh logika. Pertimbangan di HP: navbar 56px + top bar ±95px + tab bar 66px ≈ 26% layar 844px tertutup permanen. Opsi: top bar versi ringkas saat di-scroll (judul + XP satu baris), atau sembunyikan navbar situs di tracker |
 | D3 | **Posisi bar "Dashboard / Log out"** | Bar ini ada di `app/dashboard/layout.tsx` (di luar area game), muncul di antara navbar situs dan top bar tracker, dengan teks pixel kecil. Rasanya janggal | Opsi: (a) di halaman tracker, pindahkan "Dashboard" dan "Log out" ke sidebar/sheet "Lainnya" dan sembunyikan bar-nya; (b) restyle bar-nya saja. Keduanya menyentuh layout dashboard → disepakati dengan Ata (lihat default §4) |
 | D4 | **Layout riwayat aktivitas di Jurnal** | Terkonfirmasi sulit dibaca di PC maupun HP (tampilan sama): baris jenis + waktu 5,8px, label kategori ±5,4px (font pixel), antar item rapat, dan bukti quest ditampilkan penuh di setiap item. Saat dicek, angka "18.09" sempat terbaca "15.09" karena hurufnya terlalu kecil | Keterbacaan (font ≥12px, jarak, ikon) masuk ✅ tahap Jurnal. Yang perlu didiskusikan: dikelompokkan per hari? Bukti quest dilipat (klik untuk buka)? Di desktop dibuat dua kolom (editor kiri, riwayat kanan) seperti `.r35-diary-layout` Mk42? |

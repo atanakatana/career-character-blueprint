@@ -1,9 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { PixelPanel } from '@/components/ui/PixelPanel'
-import { PixelButton } from '@/components/ui/PixelButton'
-import { PixelTextarea } from '@/components/ui/PixelTextarea'
+import { cn } from '@/lib/utils'
+import { GameButton, GameIcon, GamePanel, GameTextarea, Kicker } from './ui'
 import { QuestCard } from './QuestCard'
 import { QuestDetailModal } from './QuestDetailModal'
 import { HabitManager } from './HabitManager'
@@ -55,44 +54,67 @@ export function QuestBoard() {
   const s = state.streak
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="font-press text-[0.4rem] text-pixel-gold uppercase tracking-widest">{b ? fmtDate(b.date, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Hari ini'}</p>
-          <h1 className="font-pixel text-xl text-pixel-text">Papan Quest</h1>
-          {b && <p className="font-body text-sm text-pixel-muted mt-1" aria-live="polite">{b.done} dari {b.total} quest selesai</p>}
+      {/* Heading + progress box: Mk42 reluma-quest.css .r37-heading / .r37-progress. Counts come from the server board. */}
+      <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="min-w-0">
+          <Kicker>Papan misi · {b ? fmtDate(b.date, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Hari ini'}</Kicker>
+          <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">Papan Quest</h1>
+          <p className="max-w-[60ch] font-body text-[15px] leading-relaxed text-lq-body">Kerjakan quest di dunia nyata, tulis buktinya, lalu klaim hadiahnya.</p>
         </div>
-        <div className="text-right">
-          <PixelButton size="sm" variant="secondary" disabled={restBusy} onClick={rest} aria-pressed={s.resting_today}>
-            {s.resting_today ? '☾ Batalkan hari istirahat' : '☾ Hari istirahat'}
-          </PixelButton>
-          <p className="font-body text-xs text-pixel-muted mt-1">Jatah minggu ini: {s.rest_days_used}/{s.rest_days_allowed} · menjaga streak</p>
-        </div>
+        {b && (
+          <div className="flex flex-none items-center gap-3.5 border-2 border-[#3D4B63] bg-[#162132] px-4 py-3.5">
+            <div className="flex max-w-[180px] flex-wrap gap-1.5" aria-hidden="true">
+              {Array.from({ length: b.total }, (_, i) => (
+                <span key={i} className={cn('grid h-[29px] w-[29px] place-items-center border-2 font-body text-sm font-bold leading-none',
+                  i < b.done ? 'border-pixel-green bg-pixel-green text-pixel-bg' : 'border-[#62728B] text-[#C3D0E0]')}>{i + 1}</span>
+              ))}
+            </div>
+            <div>
+              {/* Numbers in Inter: Pixelify Sans draws 5≈S, 8≈B, 0≈D (INTEGRATION_PLAN_V2 §7). */}
+              <strong className="block whitespace-nowrap font-body text-[22px] font-bold tabular-nums leading-tight text-white">{b.done} / {b.total}</strong>
+              <small className="block font-body text-xs text-[#B4C1D5]" aria-live="polite">{b.done} dari {b.total} quest selesai</small>
+            </div>
+          </div>
+        )}
       </header>
 
-      <PixelPanel variant="accent" padding="sm" role="note">
-        <p className="font-press text-[0.42rem] text-pixel-gold">{state.modifier.name.toUpperCase()}</p>
-        <p className="font-body text-sm text-pixel-text">{state.modifier.desc}</p>
-      </PixelPanel>
+      {/* Weekly modifier (Mk42 .r40-week) + rest day */}
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div role="note" className="flex items-start gap-2.5 border-2 border-pixel-border border-l-4 border-l-pixel-gold bg-pixel-panel px-3.5 py-2.5 font-body text-sm leading-relaxed text-lq-meta">
+          <GameIcon name="spark" className="mt-1 text-pixel-gold" />
+          <span><strong className="text-pixel-gold">{state.modifier.name}</strong> · {state.modifier.desc}</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <GameButton size="sm" variant="alt" disabled={restBusy} onClick={rest} aria-pressed={s.resting_today}>
+            {s.resting_today ? '☾ Batalkan hari istirahat' : '☾ Hari istirahat'}
+          </GameButton>
+          <p className="font-body text-xs text-lq-label">Jatah minggu ini: {s.rest_days_used}/{s.rest_days_allowed} · menjaga streak</p>
+        </div>
+      </div>
 
-      {board.error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{board.error}</p>}
-      {board.loading && !b && <p className="font-press text-[0.4rem] text-pixel-muted" role="status">Memuat quest…</p>}
+      {board.error && <p role="alert" className="font-body text-sm font-semibold text-pixel-error">{board.error}</p>}
+      {board.loading && !b && <p className="font-body text-sm text-lq-label" role="status">Memuat quest…</p>}
       {b && (
-        <ul className="grid gap-3 md:grid-cols-2" aria-label="Daftar quest hari ini">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3.5 md:grid-cols-2" aria-label="Daftar quest hari ini">
           {b.quests.map((q) => <QuestCard key={q.key} quest={q} onOpen={setActive} />)}
         </ul>
       )}
 
-      {notice && <p role="status" className="font-body text-sm text-pixel-gold">{notice}</p>}
+      {notice && <p role="status" className="border-2 border-[#40775B] bg-[#183129] px-4 py-3 font-body text-sm text-[#D3F5DF]">{notice}</p>}
 
       <HabitManager habits={habits.data?.habits ?? []} max={content.limits.max_active_habits}
         onChange={(h) => { habits.setData({ habits: h }); void board.reload() }} />
 
-      <PixelPanel padding="md" className="space-y-3">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Rencana personal dari bacaanmu</h2>
-        <PixelTextarea label="Ringkasan bacaan hari ini" rows={3} value={reading} maxLength={4000} maxCount={4000}
+      <GamePanel as="section" padding="lg" aria-labelledby="qb-plan-title" className="space-y-4">
+        <div>
+          <Kicker>Rencana personal</Kicker>
+          <h2 id="qb-plan-title" className="mt-1 font-pixel text-[24px] font-semibold leading-tight text-white sm:text-[27px]">Rencana personal dari bacaanmu</h2>
+          <p className="mt-1 font-body text-[13px] text-lq-body">Ceritakan apa yang kamu baca atau pelajari hari ini. Quest baru disusun dari situ.</p>
+        </div>
+        <GameTextarea label="Ringkasan bacaan hari ini" rows={3} value={reading} maxLength={4000} maxCount={4000}
           onChange={(e) => setReading(e.target.value)} placeholder="Apa yang kamu baca/pelajari hari ini terkait arah kariermu?" />
-        <PixelButton size="sm" variant="primary" disabled={planBusy} onClick={plan}>{planBusy ? 'Menyusun…' : 'Buat Quest Personal'}</PixelButton>
-      </PixelPanel>
+        <GameButton disabled={planBusy} onClick={plan}>{planBusy ? 'Menyusun…' : 'Buat Quest Personal'}</GameButton>
+      </GamePanel>
 
       {active && <QuestDetailModal quest={active} onClose={() => setActive(null)} onSubmit={claim} />}
     </div>
