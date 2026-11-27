@@ -7,7 +7,7 @@ export function ItemIcon({ item, size = 48 }: { item: Pick<ShopItem, 'icon' | 's
   const color = RARITY_META[item.rarity].color
   const glyph = ({ weapon: '⚔', armor: '🛡', boots: '👢', helm: '⛑', pet: '🐾' } as Record<string, string>)[item.slot ?? ''] ?? '◈'
   return (
-    <div className="flex items-center justify-center bg-pixel-bg border-2 flex-shrink-0" style={{ width: size, height: size, borderColor: color }} aria-hidden>
+    <div className="flex flex-shrink-0 items-center justify-center border-2 bg-lq-track" style={{ width: size, height: size, borderColor: color }} aria-hidden>
       {item.icon
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={item.icon} alt="" width={size - 8} height={size - 8} style={{ imageRendering: 'pixelated', objectFit: 'contain', maxHeight: size - 8 }} />
@@ -18,7 +18,7 @@ export function ItemIcon({ item, size = 48 }: { item: Pick<ShopItem, 'icon' | 's
 
 export function ItemStats({ item }: { item: ShopItem }) {
   return (
-    <p className="font-press text-[0.36rem] text-pixel-muted">
+    <p className="font-body text-xs font-semibold text-lq-label">
       {item.total_atk > 0 && <span className="text-pixel-gold">ATK +{item.total_atk} </span>}
       {item.total_guard > 0 && <span className="text-pixel-blue">GUARD +{item.total_guard} </span>}
       {item.forge_level > 0 && <span className="text-pixel-green">(+{item.forge_level}) </span>}
@@ -29,7 +29,7 @@ export function ItemStats({ item }: { item: ShopItem }) {
 
 export function RarityTag({ item }: { item: Pick<ShopItem, 'rarity'> }) {
   const r = RARITY_META[item.rarity]
-  return <span className="font-press text-[0.34rem]" style={{ color: r.color }}>{r.label.toUpperCase()}</span>
+  return <span className="font-body text-xs font-bold uppercase tracking-wide" style={{ color: r.color }}>{r.label}</span>
 }
 
 export const goldLabel = (n: number) => `◆ ${fmt(n)}`

@@ -3,6 +3,14 @@
 > Diperbarui 23 November 2026 · Branch: `feat/lifequest-mk42-reskin`
 > Dokumen ini melanjutkan [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) (v1). Rincian teknis (mapping per komponen, daftar aset, risiko) tetap ada di v1. Dokumen ini berisi **keputusan scope**, **temuan selama analisis**, dan **daftar kerja** yang disusun berdasarkan perlu/tidaknya konfirmasi.
 
+## 0. Status terakhir (27 Nov 2026)
+
+- **Selesai dan sudah di-commit/push:** kerangka + navigasi (`1a5932b`); papan quest, detail quest, popup hadiah, Jurnal, Kalender, revisi kolom tanggal/waktu (`41cce1a`).
+- **Selesai, belum di-commit (27 Nov):** halaman Karakter (lihat §3).
+- **Berikutnya:** Onboarding → Toko & Skill → Statistik & Lamaran → Boss (setelah 30 Nov, saat boss berganti ke Kabut Penunda yang punya sprite Mk42). Setelah itu Fase 2 (🟡).
+- **Laporan progres:** satu file `_reports/perbandingan-ui.html`, di-update tiap tahap. Alat, screenshot, dan tes E2E per tahap ada di `_reports/tools/` (lihat README di sana; folder ini tidak di-commit).
+- **Cara melanjutkan:** jalankan `docker compose up -d`, baca dokumen ini (§3 checklist, §5 guardrail, §8 diskusi), lalu lanjut dari "Berikutnya".
+
 ## 1. Tujuan & keputusan scope
 
 - **Tujuan:** menyamakan tampilan LifeQuest dengan desain **Mk42 buatan Tantus** (`_design-ref/`). Aturan main dan sistem buatan Ata (backend, API, rumus reward) **tidak diubah**.
@@ -99,7 +107,12 @@
 - [ ] **Boss:** sprite 96px untuk 6 boss, latar arena per boss, layout arena + panel info + log serangan + riwayat. Hanya tombol Pamungkas
 - [x] **Popup hadiah quest** (24 Nov): kotak dialog Mk42 dengan sprite karakter player di slot potret, tile XP/Gold/Career XP. Isi dan "+25 gold" tetap persis seperti versi Ata
   - Angka besar (progres, tile hadiah) memakai Inter tebal, bukan Pixelify, karena di Pixelify Sans "5"≈"S", "8"≈"B", "0"≈"D" (lihat §7). Judul tetap Pixelify
-- [ ] **Karakter:** profil, equipment, pet, pencapaian
+- [x] **Karakter** (27 Nov): layout Mk42 `renderKarakter` (kartu karakter dengan glow biru + panel "Ubah penampilan" berdampingan, ≥768px), kartu atribut gaya `attrCards` (tetap 7 atribut, isi `desc`/`effect` dari server), Companion + Career Blueprint, Perlengkapan, Pencapaian (yang belum terbuka diberi bar progres `progress/target`). Komponen baru `SectionTitle` (`components/game/ui/`).
+  - **Edit karakter, pola hybrid (keputusan Alex, 27 Nov):** panel rupa selalu terbuka seperti Mk42 dan sprite langsung jadi pratinjau, tapi **tidak auto-save**. Begitu ada perubahan, muncul bar "Perubahan belum disimpan · Batal · Simpan perubahan". Alasannya: di Mk42 auto-save gratis (localStorage), sedangkan di sini tiap simpan = request ke server, dan di HP swatch gampang tersentuh tidak sengaja. Nama, tujuan karier, dan kategori favorit tetap di balik tombol "Ubah profil" (pola Ata), sekarang dalam modal. Mk42 sendiri tidak punya edit nama/karier.
+  - Simpan rupa hanya mengirim 4 field rupa, simpan profil hanya nama/karier/kategori. Endpoint tetap `PUT /character` (partial update, tanpa efek samping; `backend/app/game/tracker.py` `apply_onboarding`).
+  - Di HP (<768px) ada pratinjau mini di panel rupa, karena sprite besar sudah ter-scroll ke atas saat memilih warna.
+  - **Beda dari Mk42:** daftar "Gear terpasang" tidak dipindah ke kartu karakter, karena nama item butuh data inventaris yang di-fetch terpisah (tetap di panel Perlengkapan). HP MAKS/DEF Mk42 diganti stat Ata (ATK, Guard, Crit, Tameng).
+  - **Ikut berubah di layar lain:** `AppearancePicker` (dipakai Onboarding langkah 2) dan `ItemStats`/`RarityTag`/`ItemIcon` (dipakai Toko) sudah bergaya Mk42, meski panel di sekitarnya belum.
 - [ ] **Toko:** bar kategori, kartu item (grid HP)
 - [x] **Perbaikan HP + penamaan** (23 Nov, masukan Alex):
   - Halaman tracker dikunci supaya hanya bisa di-scroll vertikal (`overflow-x: clip`, seperti `.r-app` di Mk42). Pinch-zoom sengaja tetap aktif demi aksesibilitas.
