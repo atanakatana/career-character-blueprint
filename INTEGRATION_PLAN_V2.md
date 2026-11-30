@@ -3,11 +3,12 @@
 > Diperbarui 23 November 2026 · Branch: `feat/lifequest-mk42-reskin`
 > Dokumen ini melanjutkan [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) (v1). Rincian teknis (mapping per komponen, daftar aset, risiko) tetap ada di v1. Dokumen ini berisi **keputusan scope**, **temuan selama analisis**, dan **daftar kerja** yang disusun berdasarkan perlu/tidaknya konfirmasi.
 
-## 0. Status terakhir (27 Nov 2026)
+## 0. Status terakhir (30 Nov 2026)
 
 - **Selesai dan sudah di-commit/push:** kerangka + navigasi (`1a5932b`); papan quest, detail quest, popup hadiah, Jurnal, Kalender, revisi kolom tanggal/waktu (`41cce1a`).
-- **Selesai, belum di-commit (27 Nov):** halaman Karakter (lihat §3).
-- **Berikutnya:** Onboarding → Toko & Skill → Statistik & Lamaran → Boss (setelah 30 Nov, saat boss berganti ke Kabut Penunda yang punya sprite Mk42). Setelah itu Fase 2 (🟡).
+- **Selesai, di-commit tapi belum di-push:** halaman Karakter (`89a0d47`).
+- **Selesai (30 Nov):** Onboarding, plus Pencapaian di halaman Karakter bisa dilipat (lihat §3). Pertanyaan baru untuk Ata soal kategori favorit (§9 no. 4).
+- **Berikutnya:** Toko & Skill → Statistik & Lamaran → Boss (mulai 30 Nov boss berganti ke Kabut Penunda yang punya sprite Mk42; cek dulu di server). Setelah itu Fase 2 (🟡).
 - **Laporan progres:** satu file `_reports/perbandingan-ui.html`, di-update tiap tahap. Alat, screenshot, dan tes E2E per tahap ada di `_reports/tools/` (lihat README di sana; folder ini tidak di-commit).
 - **Cara melanjutkan:** jalankan `docker compose up -d`, baca dokumen ini (§3 checklist, §5 guardrail, §8 diskusi), lalu lanjut dari "Berikutnya".
 
@@ -102,7 +103,12 @@
 ### ✅ Fase 1: bisa langsung (tampilan saja, data sudah ada)
 - [x] **Fondasi visual** (23 Nov): token `lq-*` (Tailwind), background aurora + grid + twinkle, dan komponen `components/game/ui/` (`GamePanel`, `GameButton`, `GameMeter`, `Kicker`, `GameIcon`), plus logo lentera. **Tidak** mengubah `components/ui/*` atau kelas `.pixel-*` global
 - [x] **Navigasi** (23 Nov): `components/game/shell/` berisi sidebar (desktop ≥1024px), top bar, tab bar bawah (HP), dan sheet "Lainnya". Menggantikan `Hud` dan tab horizontal (`Hud.tsx` dihapus). Kredit pindah ke menu Bantuan
-- [ ] **Pembuatan karakter:** gaya Mk42 untuk 3 langkah yang ada (preview karakter, swatch, pilihan kategori). Alurnya tetap
+- [x] **Pembuatan karakter / Onboarding** (30 Nov): layout Mk42 `rCreate` (`reluma-world.js`): header logo LifeQuest, strip langkah "01 Karakter · 02 Rupa · 03 Fokus" (langkah selesai bertanda ✓), kicker + judul besar, panggung avatar dengan glow di samping form. Alur, validasi, teks error, batas karakter, dan `finish()` (termasuk fallback timezone) **tidak berubah**.
+  - Sprite pratinjau tampil di **ketiga** langkah (di Ata hanya di langkah 2), dengan nama dan "Tujuan: …" yang ikut terisi saat mengetik. Di HP panggung avatar dibuat satu baris ringkas supaya kolom nama tetap terlihat tanpa scroll (dicek sampai 320×700).
+  - Kategori favorit jadi kartu berwarna dengan kotak centang. Zona waktu tampil sebagai catatan bergaris biru.
+  - Saat pindah langkah, fokus keyboard pindah ke judul langkah baru (sebelumnya hilang ke `<body>` karena tombolnya diganti).
+  - **Tidak dibawa dari Mk42:** kotak "Lanjutkan progres" (impor berkas; di sini progres ada di akun), langkah tempel bacaan dan prolog Murkroot (alur Mk42 berbeda; tempel bacaan masuk Fase 2 🟡).
+  - Onboarding hanya bisa dilihat sekali per akun. Tes `onboarding.test.cjs` membuat akun lokal sekali pakai `qa-onboard-<waktu>-a/b@example.com`.
 - [x] **Papan quest** (24 Nov): header + kotak progres (`board.done/total` dari server), catatan modifier mingguan, tombol hari istirahat, kartu misi gaya `.r37-mission`, detail quest (tetap modal), "Kebiasaan & quest buatanmu" (`HabitManager`), dan "Rencana personal dari bacaanmu". Komponen form game baru: `GameInput`/`GameTextarea`/`GameSelect` (`components/game/ui/GameField.tsx`). Bingkai `Modal` jadi gaya Mk42; perilaku focus trap/Esc tidak berubah
 - [ ] **Boss:** sprite 96px untuk 6 boss, latar arena per boss, layout arena + panel info + log serangan + riwayat. Hanya tombol Pamungkas
 - [x] **Popup hadiah quest** (24 Nov): kotak dialog Mk42 dengan sprite karakter player di slot potret, tile XP/Gold/Career XP. Isi dan "+25 gold" tetap persis seperti versi Ata
@@ -112,6 +118,7 @@
   - Simpan rupa hanya mengirim 4 field rupa, simpan profil hanya nama/karier/kategori. Endpoint tetap `PUT /character` (partial update, tanpa efek samping; `backend/app/game/tracker.py` `apply_onboarding`).
   - Di HP (<768px) ada pratinjau mini di panel rupa, karena sprite besar sudah ter-scroll ke atas saat memilih warna.
   - **Beda dari Mk42:** daftar "Gear terpasang" tidak dipindah ke kartu karakter, karena nama item butuh data inventaris yang di-fetch terpisah (tetap di panel Perlengkapan). HP MAKS/DEF Mk42 diganti stat Ata (ATK, Guard, Crit, Tameng).
+  - **Pencapaian dilipat (masukan Alex, 30 Nov):** awalnya 3 kartu di HP dan 6 di desktop (urutan server), tombol "Tampilkan semua (25)" / "Ringkas". Saat diringkas, halaman kembali ke judul Pencapaian.
   - **Ikut berubah di layar lain:** `AppearancePicker` (dipakai Onboarding langkah 2) dan `ItemStats`/`RarityTag`/`ItemIcon` (dipakai Toko) sudah bergaya Mk42, meski panel di sekitarnya belum.
 - [ ] **Toko:** bar kategori, kartu item (grid HP)
 - [x] **Perbaikan HP + penamaan** (23 Nov, masukan Alex):
@@ -216,6 +223,7 @@ Hal-hal di bawah ini **belum dikerjakan**. Sebagian murni UI tapi menyangkut sel
 1. Setuju reskin dilakukan di branch ini dengan guardrail §5?
 2. Atribut 5 vs 7: ada rencana menyamakan dengan Mk42?
 3. "+25 gold" di popup pencapaian: sengaja, atau seharusnya memakai `achievement_gold` dari response?
+4. **Kategori favorit (onboarding & Ubah profil): efeknya memang sengaja sekecil ini?** Dicek di `backend/app/game/quests.py:58-78` (`daily_pool`) dan `tests/test_game_rewards.py:232`: papan harian berisi 5 quest dari 5 kategori berbeda (dari 7); tiap hari 2 kategori "istirahat", dan yang istirahat dipilih dari kategori yang *tidak* difavoritkan. Jadi favorit hanya menentukan 2 kategori mana yang boleh hilang hari itu; tanpa favorit pun 5 dari 7 tetap muncul. Quest Blueprint dan habit tidak terpengaruh. Selain itu, kalau user memilih 6–7 favorit, jaminan "selalu muncul" tidak berlaku lagi (slotnya hanya 5), padahal teks onboarding berbunyi "kategori ini akan selalu muncul" tanpa batas. **Keputusan Alex (30 Nov): tampilan dibiarkan dulu, tanya Ata.** Opsi yang sempat dibahas: perjelas teks + peringatan kalau >5, atau batasi 5 di UI (menambah aturan yang tidak ada di server).
 
 **Untuk Tantus**
 1. Izin pakai (dan komersial) aset ImageGen: boss, Poro, latar arena, logo.
