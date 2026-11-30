@@ -88,6 +88,10 @@ const config: Config = {
         'pixel-blink': 'pixel-blink 1s step-end infinite',
         'pixel-float': 'pixel-float 3s ease-in-out infinite',
         'pixel-pulse': 'pixel-pulse 2s ease-in-out infinite',
+        // LifeQuest boss arena (Mk42 reluma-world.css r-pixel-strike / r-float, reluma-theme.css r35-twinkle)
+        'lq-strike':     'lq-strike .65s ease-in-out',
+        'lq-dmg':        'lq-dmg 1.1s ease-out .28s both',
+        'lq-mote':       'lq-mote 3.2s ease-in-out infinite',
       },
       keyframes: {
         'pixel-blink': {
@@ -101,6 +105,19 @@ const config: Config = {
         'pixel-pulse': {
           '0%, 100%': { opacity: '1' },
           '50%':      { opacity: '0.6' },
+        },
+        'lq-strike': {
+          '42%, 65%': { transform: 'translateX(var(--strike-distance, 90px))' },
+          '100%':     { transform: 'translateX(0)' },
+        },
+        'lq-dmg': {
+          '0%':   { transform: 'translateY(0)', opacity: '0' },
+          '12%':  { opacity: '1' },
+          '100%': { transform: 'translateY(-50px)', opacity: '0' },
+        },
+        'lq-mote': {
+          '0%, 100%': { opacity: '0.9' },
+          '50%':      { opacity: '0.28' },
         },
       },
     },

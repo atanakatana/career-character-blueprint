@@ -26,7 +26,20 @@ export const SLOT_LABEL: Record<string, string> = {
   weapon: 'Senjata', armor: 'Zirah', boots: 'Sepatu', helm: 'Helm', pet: 'Companion',
 }
 
-export const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
+/**
+ * Mk42 art per weekly boss, keyed by the server's boss.id (backend unchanged; same order as Mk42 R35_BOSSES
+ * and the arena atlas). Bosses not listed (blank-canvas) keep the old strip + server tint and a plain stage.
+ */
+export const BOSS_ART: Record<string, { sheet: string; arena: string }> = {
+  'procrastination': { sheet: '/game/mk42/bosses/kabut-sheet.png',     arena: '/game/mk42/arena/hutan-penundaan.webp' },
+  'distraction':     { sheet: '/game/mk42/bosses/sirene-sheet.png',    arena: '/game/mk42/arena/menara-sinyal.webp' },
+  'burnout':         { sheet: '/game/mk42/bosses/bara-sheet.png',      arena: '/game/mk42/arena/benteng-bara.webp' },
+  'impostor':        { sheet: '/game/mk42/bosses/ragu-sheet.png',      arena: '/game/mk42/arena/aula-bayangan.webp' },
+  'comfort-zone':    { sheet: '/game/mk42/bosses/rutinitas-sheet.png', arena: '/game/mk42/arena/reruntuhan-waktu.webp' },
+  'overthinking':    { sheet: '/game/mk42/bosses/hidra-sheet.png',     arena: '/game/mk42/arena/rawa-pikiran.webp' },
+}
+
+export const WEEKDAYS =['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 export const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 
 export const EVENT_KIND_LABEL: Record<string, string> = {
