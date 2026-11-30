@@ -8,8 +8,9 @@
 - **Selesai dan sudah di-commit/push:** kerangka + navigasi (`1a5932b`); papan quest, detail quest, popup hadiah, Jurnal, Kalender, revisi kolom tanggal/waktu (`41cce1a`).
 - **Selesai, di-commit tapi belum di-push:** halaman Karakter (`89a0d47`).
 - **Selesai, di-commit (`3535682`, 30 Nov):** Onboarding, plus Pencapaian di halaman Karakter bisa dilipat (lihat §3). Pertanyaan baru untuk Ata soal kategori favorit (§9 no. 4).
-- **Selesai, belum di-commit (30 Nov):** Boss (lihat §3).
-- **Berikutnya:** Toko & Skill → Statistik & Lamaran. Setelah itu Fase 2 (🟡).
+- **Selesai, di-commit (`867b921`, 30 Nov):** Boss (lihat §3).
+- **Selesai, belum di-commit (30 Nov):** Toko (lihat §3, keputusan lore di §8 D5).
+- **Berikutnya:** Skill Tree → Statistik & Lamaran → layar pendukung → polish. Setelah itu Fase 2 (🟡).
 - **Laporan progres:** satu file `_reports/perbandingan-ui.html`, di-update tiap tahap. Alat, screenshot, dan tes E2E per tahap ada di `_reports/tools/` (lihat README di sana; folder ini tidak di-commit).
 - **Cara melanjutkan:** jalankan `docker compose up -d`, baca dokumen ini (§3 checklist, §5 guardrail, §8 diskusi), lalu lanjut dari "Berikutnya".
 
@@ -128,7 +129,12 @@
   - **Beda dari Mk42:** daftar "Gear terpasang" tidak dipindah ke kartu karakter, karena nama item butuh data inventaris yang di-fetch terpisah (tetap di panel Perlengkapan). HP MAKS/DEF Mk42 diganti stat Ata (ATK, Guard, Crit, Tameng).
   - **Pencapaian dilipat (masukan Alex, 30 Nov):** awalnya 3 kartu di HP dan 6 di desktop (urutan server), tombol "Tampilkan semua (25)" / "Ringkas". Saat diringkas, halaman kembali ke judul Pencapaian.
   - **Ikut berubah di layar lain:** `AppearancePicker` (dipakai Onboarding langkah 2) dan `ItemStats`/`RarityTag`/`ItemIcon` (dipakai Toko) sudah bergaya Mk42, meski panel di sekitarnya belum.
-- [ ] **Toko:** bar kategori, kartu item (grid HP)
+- [x] **Toko** (30 Nov): layout Mk42 (`renderToko`): header + chip gold, tab kategori (Senjata · Zirah · Sepatu · Helm · Companion · Habis pakai · Semua; **tab awal Senjata** seperti Mk42, supaya halaman tidak panjang), satu panel per kategori ("⚔ Senjata · 12"), kartu 2 kolom di desktop dengan garis warna rarity, deskripsi `desc` server, chip selisih stat, dan tombol harga di kanan (di HP di bawah). Tameng Streak pindah ke tab **Habis pakai**. Riwayat belanja dilipat. Alur beli, cek gold, pesan, dan tombol Tameng tidak berubah.
+  - **Chip selisih stat** ("+1 ATK (slot kosong)", "−4 ATK (vs Tombak Baja +2)"): selisih `total_atk`/`total_guard` item dibanding item yang sedang dipakai di slot yang sama. Dicek: backend menjumlahkan stat gear yang dipakai termasuk level tempa (`game/tracker.py` `gear_totals`, `rewards.player_atk`), dengan aturan yang sama seperti `total_atk`/`total_guard` di respons toko (`game/character.py:85-86`), jadi angkanya persis. Tidak ada chip untuk Companion (tanpa stat) dan untuk item yang sedang dipakai.
+  - **Ikon zirah/sepatu/helm (16 item):** di Ata maupun Mk42 tidak ada file gambarnya (`content.py` `icon=None`; sebelumnya tampil emoji yang sama per jenis). Mk42 menggambarnya di browser dari layer LPC item itu sendiri (`legacy-base.html:2249-2300` `gearIcon`): layer frame 0 → warna item → potong ke piksel yang terisi → diperbesar kelipatan bulat. Versi kita sama: `gearIconUrl` di `CharacterSprite.tsx`, pemetaan item → layer/warna diambil dari `lpcAssetIds()` (`lpc.ts` tidak diubah), cache per item + gender, emoji tampil sampai gambar siap. Dipakai otomatis di Toko dan Karakter (Perlengkapan/Inventaris) lewat `ItemIcon`. 16 ikon dicek berbeda semua. **Keputusan Alex (30 Nov): cara ini (digambar browser) untuk sekarang.** Alternatif yang sempat dibahas: render sekali jadi 32 file PNG (16 item × 2 gender) di `public/game/mk42/gear-icons/`; hasil visual sama, tampil tanpa jeda, tapi harus dibuat ulang kalau warna/layer item berubah.
+  - **Tidak dibawa:** tier Mk42 (Perak/Emas; Ata tidak punya tier), tab Tempa (tempa ada di Karakter), tab Pecahan (sistemnya tidak ada), nama "Toko Poro Pengu", dan lore item (§8 D5).
+  - Tes `shop.test.cjs`: jumlah per tab sesuai server, chip dihitung ulang terpisah dari data server (termasuk skenario item dipakai + tempa, dicegat), pembelian dicegat; gold & item di server dicek tidak berubah.
+- [ ] **Skill tree**
 - [x] **Perbaikan HP + penamaan** (23 Nov, masukan Alex):
   - Halaman tracker dikunci supaya hanya bisa di-scroll vertikal (`overflow-x: clip`, seperti `.r-app` di Mk42). Pinch-zoom sengaja tetap aktif demi aksesibilitas.
   - Input/textarea minimal 16px di HP, supaya iPhone tidak auto-zoom saat mengetik (penyebab halaman jadi bisa digeser dan tab bar "hilang").
@@ -142,7 +148,7 @@
     (1) `color-scheme: dark` membuat ikon terang dan window pemilih ikut tema gelap;
     (2) klik di mana pun di kotak membuka pemilih (`showPicker()`), tidak hanya di ikon.
     Ketik manual lewat keyboard (Tab ke kolom lalu ketik) tetap bisa, demi aksesibilitas. **Konsekuensi:** kalau diklik pakai mouse lalu langsung diketik, ketikan tidak masuk selama pemilih terbuka. Ini trade-off yang memang diterima di opsi Alex. Di HP, browser sudah membuka pemilih bawaan begitu kolom disentuh.
-- [ ] **Skill tree, Statistik (chart), Lamaran**
+- [ ] **Statistik (chart), Lamaran**
 - [ ] **Layar pendukung:** Upgrade (non-Pro), loading/error, halaman Kredit + entri aset baru
 - [ ] **Polish:** target sentuh 40/44px, reduced motion, cek lebar 320/390/768/1440
 
@@ -225,6 +231,7 @@ Hal-hal di bawah ini **belum dikerjakan**. Sebagian murni UI tapi menyangkut sel
 | D2 | **Header sticky** (judul halaman + XP + streak tetap terlihat saat scroll) | Top bar ikut ter-scroll. Navbar situs (56px) sudah sticky. Di Mk42 top bar juga **tidak** sticky | Bisa dikerjakan tanpa menyentuh logika. Pertimbangan di HP: navbar 56px + top bar ±95px + tab bar 66px ≈ 26% layar 844px tertutup permanen. Opsi: top bar versi ringkas saat di-scroll (judul + XP satu baris), atau sembunyikan navbar situs di tracker |
 | D3 | **Posisi bar "Dashboard / Log out"** | Bar ini ada di `app/dashboard/layout.tsx` (di luar area game), muncul di antara navbar situs dan top bar tracker, dengan teks pixel kecil. Rasanya janggal | Opsi: (a) di halaman tracker, pindahkan "Dashboard" dan "Log out" ke sidebar/sheet "Lainnya" dan sembunyikan bar-nya; (b) restyle bar-nya saja. Keduanya menyentuh layout dashboard → disepakati dengan Ata (lihat default §4) |
 | D4 | **Layout riwayat aktivitas di Jurnal** | Terkonfirmasi sulit dibaca di PC maupun HP (tampilan sama): baris jenis + waktu 5,8px, label kategori ±5,4px (font pixel), antar item rapat, dan bukti quest ditampilkan penuh di setiap item. Saat dicek, angka "18.09" sempat terbaca "15.09" karena hurufnya terlalu kecil | Keterbacaan (font ≥12px, jarak, ikon) masuk ✅ tahap Jurnal. Yang perlu didiskusikan: dikelompokkan per hari? Bukti quest dilipat (klik untuk buka)? Di desktop dibuat dua kolom (editor kiri, riwayat kanan) seperti `.r35-diary-layout` Mk42? |
+| D5 | **Teks lore item di Toko** (masukan Alex, 30 Nov) | Mk42 menampilkan kalimat "lore" miring per item (objek `FLAVOR`, `source/legacy-base.html:1362-1386`), terpisah dari `desc`. `desc` Ata sudah sama persis dengan Mk42 dan sudah tampil. Dicocokkan per id dengan `SHOP_ITEMS` di `backend/app/game/content.py`: hanya **22 dari 34** item yang punya lore (12 senjata, 4 dari 5 zirah, 6 pet). **Tidak punya:** Zirah Emas, ketiga sepatu, kedelapan helm. Lore Tameng Streak ada, tapi dengan id `u-tameng` (di Ata `u-shield`). **Keputusan Alex: sementara lore tidak dibawa sama sekali**, karena tidak semua item punya lore; kalau sebagian saja, tab Sepatu dan Helm akan terlihat polos dibanding tab lain | Minta Tantus menulis lore untuk 12 item yang kosong. Kalau sudah lengkap, tempatnya sebaiknya di `content.py` bersama data item lain (keputusan Ata), bukan konstanta frontend |
 
 ## 9. Daftar pertanyaan
 **Untuk Ata**

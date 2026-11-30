@@ -94,6 +94,71 @@ function framesFor(look: Look, pose: SpritePose): Promise<HTMLCanvasElement[]> {
   return p
 }
 
+/**
+ * Shop/inventory icon for armour, boots and helms, which have no icon file (content.py icon=None). Drawn the Mk42
+ * way (legacy-base.html gearIcon): the item's own LPC layers (frame 0, facing the viewer), server-side tint as on
+ * the character, cropped to the opaque pixels and scaled up by a whole number. The item -> layer/tint mapping is
+ * lpcAssetIds() itself, so icons always match what the item looks like when worn. Cached per item + gender.
+ */
+export type GearSlot = 'armor' | 'boots' | 'helm'
+const gearCache = new Map<string, Promise<string | null>>()
+
+export function gearIconUrl(itemId: string, slot: GearSlot, gender: 'male' | 'female'): Promise<string | null> {
+  const key = `${itemId}|${gender}`
+  let p = gearCache.get(key)
+  if (!p) {
+    p = drawGearIcon(itemId, slot, gender)
+    p.catch(() => gearCache.delete(key))
+    gearCache.set(key, p)
+  }
+  return p
+}
+
+async function drawGearIcon(itemId: string, slot: GearSlot, gender: 'male' | 'female'): Promise<string | null> {
+  const s = gender === 'female' ? '_f' : '_m'
+  // Only the layers this item adds: drop the base clothes, and the default boots unless the item is boots.
+  const parts = lpcAssetIds({ gender, hairStyle: '', hairColor: '#000000', skinTone: '#000000', equipped: { [slot]: itemId } })
+    .filter((p) => p.kind === 'gear' && p.id !== `cloth_top${s}` && p.id !== `cloth_leg${s}` && (slot === 'boots' || p.id !== `boots${s}`))
+  if (!parts.length) return null
+  const manifest = await loadManifest('front')
+  const layers: { img: HTMLImageElement; z: number; size: number; tint?: [number, number, number] }[] = []
+  for (const p of parts) {
+    for (const l of manifest[p.id] ?? []) {
+      const img = await loadImage(l.url)
+      if (img) layers.push({ img, z: l.z, size: l.size, tint: p.tint })
+    }
+  }
+  if (!layers.length) return null
+  layers.sort((a, b) => a.z - b.z)
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  g.imageSmoothingEnabled = false
+  for (const l of layers) {
+    const one = document.createElement('canvas')
+    one.width = one.height = l.size
+    const og = one.getContext('2d', { willReadFrequently: true })!
+    og.imageSmoothingEnabled = false
+    og.drawImage(l.img, 0, 0, l.size, l.size, 0, 0, l.size, l.size)
+    if (l.tint) { const d = og.getImageData(0, 0, l.size, l.size); multiply(d.data, l.tint); og.putImageData(d, 0, 0) }
+    g.drawImage(one, (64 - l.size) / 2, (64 - l.size) / 2)
+  }
+  const px = g.getImageData(0, 0, 64, 64).data
+  let x0 = 64, y0 = 64, x1 = -1, y1 = -1
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+    if (px[(y * 64 + x) * 4 + 3] > 4) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+  }
+  if (x1 < 0) return null
+  const w = x1 - x0 + 1, h = y1 - y0 + 1
+  const k = Math.max(1, Math.min(Math.floor(60 / w), Math.floor(60 / h), 6))
+  const out = document.createElement('canvas')
+  out.width = out.height = 64
+  const o = out.getContext('2d')!
+  o.imageSmoothingEnabled = false
+  o.drawImage(c, x0, y0, w, h, Math.round((64 - w * k) / 2), Math.round((64 - h * k) / 2), w * k, h * k)
+  return out.toDataURL('image/png')
+}
+
 /** Warm the cache for a pose that will be shown later (the boss arena preloads the slash). */
 export function preloadCharacterSprite(look: Look, pose: SpritePose) {
   void framesFor(look, pose).catch(() => undefined)
