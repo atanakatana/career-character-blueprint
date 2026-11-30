@@ -9,8 +9,9 @@
 - **Selesai, di-commit tapi belum di-push:** halaman Karakter (`89a0d47`).
 - **Selesai, di-commit (`3535682`, 30 Nov):** Onboarding, plus Pencapaian di halaman Karakter bisa dilipat (lihat §3). Pertanyaan baru untuk Ata soal kategori favorit (§9 no. 4).
 - **Selesai, di-commit (`867b921`, 30 Nov):** Boss (lihat §3).
-- **Selesai, belum di-commit (30 Nov):** Toko (lihat §3, keputusan lore di §8 D5).
-- **Berikutnya:** Skill Tree → Statistik & Lamaran → layar pendukung → polish. Setelah itu Fase 2 (🟡).
+- **Selesai, di-commit (`4a48f1b`, 30 Nov):** Toko (lihat §3, keputusan lore di §8 D5).
+- **Selesai, belum di-commit (30 Nov):** Skill Tree (lihat §3). Pertanyaan baru untuk Ata soal cabang Raga (§9 no. 5).
+- **Berikutnya:** Statistik & Lamaran → layar pendukung → polish. Setelah itu Fase 2 (🟡).
 - **Laporan progres:** satu file `_reports/perbandingan-ui.html`, di-update tiap tahap. Alat, screenshot, dan tes E2E per tahap ada di `_reports/tools/` (lihat README di sana; folder ini tidak di-commit).
 - **Cara melanjutkan:** jalankan `docker compose up -d`, baca dokumen ini (§3 checklist, §5 guardrail, §8 diskusi), lalu lanjut dari "Berikutnya".
 
@@ -134,7 +135,11 @@
   - **Ikon zirah/sepatu/helm (16 item):** di Ata maupun Mk42 tidak ada file gambarnya (`content.py` `icon=None`; sebelumnya tampil emoji yang sama per jenis). Mk42 menggambarnya di browser dari layer LPC item itu sendiri (`legacy-base.html:2249-2300` `gearIcon`): layer frame 0 → warna item → potong ke piksel yang terisi → diperbesar kelipatan bulat. Versi kita sama: `gearIconUrl` di `CharacterSprite.tsx`, pemetaan item → layer/warna diambil dari `lpcAssetIds()` (`lpc.ts` tidak diubah), cache per item + gender, emoji tampil sampai gambar siap. Dipakai otomatis di Toko dan Karakter (Perlengkapan/Inventaris) lewat `ItemIcon`. 16 ikon dicek berbeda semua. **Keputusan Alex (30 Nov): cara ini (digambar browser) untuk sekarang.** Alternatif yang sempat dibahas: render sekali jadi 32 file PNG (16 item × 2 gender) di `public/game/mk42/gear-icons/`; hasil visual sama, tampil tanpa jeda, tapi harus dibuat ulang kalau warna/layer item berubah.
   - **Tidak dibawa:** tier Mk42 (Perak/Emas; Ata tidak punya tier), tab Tempa (tempa ada di Karakter), tab Pecahan (sistemnya tidak ada), nama "Toko Poro Pengu", dan lore item (§8 D5).
   - Tes `shop.test.cjs`: jumlah per tab sesuai server, chip dihitung ulang terpisah dari data server (termasuk skenario item dipakai + tempa, dicegat), pembelian dicegat; gold & item di server dicek tidak berubah.
-- [ ] **Skill tree**
+- [x] **Skill Tree** (30 Nov): layout pohon Mk42 (`legacy-base.html` `renderSkillTree`, `.lq-tree`): satu kolom per cabang dengan glyph + nama cabang berwarna dan "Atribut Ilmu · 4", node bertumpuk dengan garis penghubung (putus-putus; penuh berwarna cabang kalau node sebelumnya sudah diambil), kartu node "Tingkat N", nama, "+2 Ilmu · 1 SP", deskripsi server, tombol **Ambil · N SP** / **Butuh N SP** / **Terkunci** / "✓ Diambil". Header: chip "✦ N SP tersedia" + "didapat · dipakai" dari server. "★ Disarankan" (fitur Ata dari Blueprint) tetap: bingkai emas + alasan + catatan di atas. Alur ambil skill tidak berubah.
+  - **Lebar layar:** ≥1360px 6 kolom berjejer, 1024–1359px 3 per baris, tablet 2 per baris.
+  - **HP (keputusan Alex, 30 Nov):** chip cabang seperti tab Toko, satu cabang tampil sekaligus (awal: cabang ★ Disarankan, kalau tidak ada cabang pertama), plus chip **"Semua"** untuk menampilkan keenam cabang. Mk42 menumpuk semua cabang (±4.400px di HP).
+  - **Tidak dibawa:** 5 cabang atribut Mk42 dan nama node berbahasa Inggris (pohon Ata adalah aturan main: 6 cabang karier), lore per node (ditulis untuk node Mk42, tidak ada padanannya), saran Mk42 "pakai di cabang terlemah". Tidak ada cabang untuk Raga: lihat pertanyaan untuk Ata §9 no. 5.
+  - Tes `skill.test.cjs`: semua node dicek terhadap server, ambil skill & tampilan "★ Disarankan" dicegat; SP di server dicek tidak berubah.
 - [x] **Perbaikan HP + penamaan** (23 Nov, masukan Alex):
   - Halaman tracker dikunci supaya hanya bisa di-scroll vertikal (`overflow-x: clip`, seperti `.r-app` di Mk42). Pinch-zoom sengaja tetap aktif demi aksesibilitas.
   - Input/textarea minimal 16px di HP, supaya iPhone tidak auto-zoom saat mengetik (penyebab halaman jadi bisa digeser dan tab bar "hilang").
@@ -239,6 +244,8 @@ Hal-hal di bawah ini **belum dikerjakan**. Sebagian murni UI tapi menyangkut sel
 2. Atribut 5 vs 7: ada rencana menyamakan dengan Mk42?
 3. "+25 gold" di popup pencapaian: sengaja, atau seharusnya memakai `achievement_gold` dari response?
 4. **Kategori favorit (onboarding & Ubah profil): efeknya memang sengaja sekecil ini?** Dicek di `backend/app/game/quests.py:58-78` (`daily_pool`) dan `tests/test_game_rewards.py:232`: papan harian berisi 5 quest dari 5 kategori berbeda (dari 7); tiap hari 2 kategori "istirahat", dan yang istirahat dipilih dari kategori yang *tidak* difavoritkan. Jadi favorit hanya menentukan 2 kategori mana yang boleh hilang hari itu; tanpa favorit pun 5 dari 7 tetap muncul. Quest Blueprint dan habit tidak terpengaruh. Selain itu, kalau user memilih 6–7 favorit, jaminan "selalu muncul" tidak berlaku lagi (slotnya hanya 5), padahal teks onboarding berbunyi "kategori ini akan selalu muncul" tanpa batas. **Keputusan Alex (30 Nov): tampilan dibiarkan dulu, tanya Ata.** Opsi yang sempat dibahas: perjelas teks + peringatan kalau >5, atau batasi 5 di UI (menambah aturan yang tidak ada di server).
+
+5. **Skill Tree tanpa cabang Raga: sengaja?** (temuan 30 Nov) Ada 7 atribut tapi hanya 6 cabang skill (`backend/app/game/content.py:228-235`: Ilmu, Sosial, Kreativitas, Produktivitas, Disiplin, Fokus). **Raga** hanya naik dari quest kategori Raga, tanpa bonus Skill Tree, padahal teks atribut di Karakter berbunyi "Naik +1 setiap quest kategori terkait diselesaikan, plus bonus dari skill tree". Mk42 punya cabang **Fisik** (padanan terdekat Raga). Menambah cabang = mengubah aturan main dan backend, jadi tidak dilakukan di reskin.
 
 **Untuk Tantus**
 1. Izin pakai (dan komersial) aset ImageGen: boss, Poro, latar arena, logo.
