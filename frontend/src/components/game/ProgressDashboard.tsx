@@ -1,64 +1,66 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { PixelPanel } from '@/components/ui/PixelPanel'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { CATEGORY_META, fmt, fmtDate } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import type { Analytics } from '@/lib/game/types'
+import { GamePanel, Kicker, SectionTitle } from './ui'
+import { StatsChart } from './StatsChart'
 
+/*
+ * Rekap Perkembangan: Mk42 look (legacy-base.html renderRekap: .rk-blok panels of "LABEL ……… value" rows),
+ * filled with Ata's analytics (GET /analytics, 7/30/90 days). Ata's charts stay, now with axes and a tooltip.
+ * Not carried over from Mk42: the month picker and "Level 3 → 5" (Mk42 stores a monthly snapshot in the browser;
+ * the server has none), the Kalender / Keuangan blocks (not in this endpoint / no such feature) and the copy/CSV
+ * buttons. Every figure is shown as the server sends it; the only browser arithmetic is percentages for display.
+ */
 type Range = Analytics['range']
 const RANGES: [Range, string][] = [['week', '7 hari'], ['month', '30 hari'], ['quarter', '90 hari']]
+const TONE = { gold: 'text-pixel-gold', green: 'text-pixel-green', blue: 'text-pixel-blue', red: 'text-[#FF8B8B]', white: 'text-white' }
+const QUEST_COLOR = '#F5C542'
+const XP_COLOR = '#5CE27A'
+const JOURNAL_COLOR = '#4DA6FF'
 
-function Delta({ n }: { n: number }) {
-  if (n === 0) return <span className="text-pixel-muted">sama seperti periode lalu</span>
-  return <span className={n > 0 ? 'text-pixel-green' : 'text-pixel-muted'}>{n > 0 ? '▲' : '▼'} {fmt(Math.abs(n))} vs periode lalu</span>
-}
-
-function Kpi({ label, value, delta }: { label: string; value: string; delta?: number }) {
+/** One Mk42 .rk-row: small caps label, big value, optional note on its own line. */
+function Row({ label, value, tone = 'white', note }: { label: string; value: React.ReactNode; tone?: keyof typeof TONE; note?: React.ReactNode }) {
   return (
-    <div className="pixel-panel-subtle p-3">
-      <p className="font-press text-[0.36rem] text-pixel-muted">{label}</p>
-      <p className="font-press text-[0.8rem] text-pixel-text my-1">{value}</p>
-      {delta !== undefined && <p className="font-body text-xs"><Delta n={delta} /></p>}
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-dashed border-pixel-border py-2.5 last:border-0">
+      <dt className="min-w-[12ch] flex-1 font-body text-xs font-bold uppercase tracking-[1.2px] text-lq-label">{label}</dt>
+      <dd className={cn('font-body text-xl font-extrabold leading-tight tabular-nums', TONE[tone])}>{value}</dd>
+      {note && <dd className="basis-full font-body text-xs leading-relaxed text-lq-body">{note}</dd>}
     </div>
   )
 }
 
-function BarChart({ data }: { data: Analytics['series'] }) {
-  const W = 560, H = 140, pad = 18
-  const max = Math.max(1, ...data.map((d) => d.quests))
-  const bw = (W - pad * 2) / data.length
-  const summary = `Quest per hari, ${fmtDate(data[0].date)} sampai ${fmtDate(data[data.length - 1].date)}: total ${data.reduce((a, d) => a + d.quests, 0)}.`
-  return (
-    <figure>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} className="w-full h-auto">
-        <line x1={pad} y1={H - pad} x2={W - pad} y2={H - pad} stroke="#2E3B52" strokeWidth="2" />
-        {data.map((d, i) => {
-          const h = ((H - pad * 2) * d.quests) / max
-          return <g key={d.date}>
-            <rect x={pad + i * bw + bw * 0.15} y={H - pad - h} width={bw * 0.7} height={h} fill={d.quests ? '#F5C542' : '#2E3B52'}><title>{`${fmtDate(d.date)}: ${d.quests} quest, ${d.xp} XP`}</title></rect>
-            {d.journal && <rect x={pad + i * bw + bw * 0.35} y={H - pad + 4} width={bw * 0.3} height={4} fill="#4DA6FF" />}
-          </g>
-        })}
-        <text x={pad} y={12} fill="#8892A4" fontSize="10">maks {max} quest/hari</text>
-      </svg>
-      <table className="sr-only"><caption>Data quest per hari</caption><thead><tr><th>Tanggal</th><th>Quest</th><th>XP</th></tr></thead>
-        <tbody>{data.map((d) => <tr key={d.date}><td>{d.date}</td><td>{d.quests}</td><td>{d.xp}</td></tr>)}</tbody></table>
-    </figure>
-  )
+/** ISO date shifted by whole days (calendar arithmetic only, for labelling the comparison period). */
+function shiftIso(iso: string, days: number) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
 }
 
-function XpLine({ data }: { data: Analytics['series'] }) {
-  const W = 560, H = 120, pad = 18
-  const max = Math.max(1, data[data.length - 1].cumulative_xp)
-  const pts = data.map((d, i) => `${pad + (i * (W - pad * 2)) / Math.max(1, data.length - 1)},${H - pad - ((H - pad * 2) * d.cumulative_xp) / max}`).join(' ')
+/**
+ * Change versus the period right before this one, same length (analytics.py: prev_end = start − 1 day).
+ * `prev` is the server's previous-period figure; the dates only name that period.
+ */
+function Delta({ n, prev, period }: { n: number; prev: string; period: string }) {
+  if (n === 0) return <>sama seperti {period} ({prev})</>
+  return <span className={n > 0 ? 'font-semibold text-pixel-green' : undefined}>{n > 0 ? '▲' : '▼'} {fmt(Math.abs(n))} vs {period} ({prev})</span>
+}
+
+/** Thin labelled share bar; the label stays in text colour, the category colour rides on the glyph and the fill. */
+function ShareBar({ glyph, color, label, right, pct }: { glyph: string; color: string; label: string; right: string; pct: number }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`XP kumulatif dari quest: ${fmt(max === 1 ? 0 : max)} XP dalam periode ini`} className="w-full h-auto">
-      <line x1={pad} y1={H - pad} x2={W - pad} y2={H - pad} stroke="#2E3B52" strokeWidth="2" />
-      <polyline points={pts} fill="none" stroke="#5CE27A" strokeWidth="3" />
-    </svg>
+    <li>
+      <div className="flex items-baseline justify-between gap-2 font-body text-[13px]">
+        <span className="flex min-w-0 items-center gap-1.5 font-semibold text-white"><span aria-hidden="true" style={{ color }}>{glyph}</span>{label}</span>
+        <span className="flex-none tabular-nums text-lq-meta">{right}</span>
+      </div>
+      <div aria-hidden="true" className="mt-1 h-2 border border-lq-line bg-lq-track">
+        <div className="h-full" style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: color }} />
+      </div>
+    </li>
   )
 }
 
@@ -67,74 +69,173 @@ export function ProgressDashboard() {
   const a = useAsync<Analytics>(() => gameApi.analytics(range))
   useEffect(() => { void a.reload() }, [range]) // eslint-disable-line react-hooks/exhaustive-deps
   const d = a.data
+  const span = RANGES.find(([r]) => r === range)?.[1] ?? ''
+  const prevPeriod = d ? `${fmtDate(shiftIso(d.start, -d.days))} – ${fmtDate(shiftIso(d.start, -1))}` : ''
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-pixel text-xl text-pixel-text">Statistik</h1>
-          <p className="font-body text-sm text-pixel-muted">Dihitung dari catatan nyata quest, jurnal, dan boss-mu — tidak ada angka yang diperkirakan.</p>
-        </div>
-        <div role="group" aria-label="Rentang waktu" className="flex gap-1">
+    <div className="space-y-6">
+      <header className="min-w-0">
+        <Kicker>Karier · Rekap</Kicker>
+        <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">Rekap Perkembangan</h1>
+        <p className="max-w-[60ch] font-body text-[15px] leading-relaxed text-lq-body">Dihitung dari catatan nyata quest, jurnal, dan boss-mu — tidak ada angka yang diperkirakan.</p>
+      </header>
+
+      {/* Range filter: one row above everything it scopes */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div role="group" aria-label="Rentang waktu" className="flex flex-wrap gap-2">
           {RANGES.map(([r, label]) => (
             <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}
-              className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', range === r ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{label}</button>
+              className={cn('min-h-10 border-2 px-3.5 py-2 font-body text-sm font-bold',
+                range === r ? 'border-pixel-gold-dark bg-pixel-gold text-pixel-bg shadow-lq-btn-sm' : 'border-lq-alt-line bg-lq-alt text-[#EDF1F7] shadow-lq-btn-alt-sm hover:border-lq-line')}>
+              {label}
+            </button>
           ))}
         </div>
-      </header>
-      {a.error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{a.error}</p>}
-      {a.loading && !d && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
+        {d && (
+          <p className="font-body text-xs font-bold uppercase tracking-[1.2px] text-lq-label">
+            ▸ {fmtDate(d.start)} – {fmtDate(d.end, { day: 'numeric', month: 'short', year: 'numeric' })} · {d.days} hari terakhir
+          </p>
+        )}
+      </div>
+
+      {a.error && <p role="alert" className="font-body text-sm font-semibold text-pixel-error">{a.error}</p>}
+      {a.loading && !d && <p role="status" className="font-body text-sm text-lq-label">Memuat rekap…</p>}
+
       {d && (
-        <>
-          {!d.has_data && <PixelPanel variant="accent" padding="sm" role="status"><p className="font-body text-sm">Belum ada quest selesai di periode ini. Grafik akan terisi setelah kamu mengklaim quest pertamamu.</p></PixelPanel>}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Kpi label="QUEST SELESAI" value={fmt(d.totals.quests)} delta={d.delta.quests} />
-            <Kpi label="XP DARI QUEST" value={fmt(d.totals.xp)} delta={d.delta.xp} />
-            <Kpi label="HARI AKTIF" value={`${d.totals.active_days}/${d.days}`} delta={d.delta.active_days} />
-            <Kpi label="CAPAIAN TARGET" value={`${Math.round(d.totals.target_adherence * 100)}%`} />
+        <div aria-busy={a.loading} className={cn('space-y-6 motion-safe:transition-opacity', a.loading && 'opacity-60')}>
+          {!d.has_data && (
+            <p role="status" className="border-2 border-dashed border-pixel-border px-4 py-4 font-body text-sm leading-relaxed text-lq-body">
+              Belum ada quest selesai di periode ini. Grafik akan terisi setelah kamu mengklaim quest pertamamu.
+            </p>
+          )}
+
+          {/* Mk42 .rk-grid: two blocks side by side on desktop */}
+          <div className="grid gap-4 md:grid-cols-2">
+            <GamePanel as="section" padding="lg" aria-labelledby="rk-quest" className="space-y-2">
+              <SectionTitle id="rk-quest">⚔ Quest · {span} terakhir</SectionTitle>
+              <dl>
+                <Row label="Quest selesai" value={fmt(d.totals.quests)} tone="gold" note={<Delta n={d.delta.quests} prev={`${fmt(d.previous.quests)} quest`} period={prevPeriod} />} />
+                <Row label="XP dari quest" value={fmt(d.totals.xp)} tone="green" note={<Delta n={d.delta.xp} prev={`${fmt(d.previous.xp)} XP`} period={prevPeriod} />} />
+                <Row label="Gold dari quest" value={<>◆ {fmt(d.totals.gold)}</>} tone="gold" note={<Delta n={d.delta.gold} prev={`◆ ${fmt(d.previous.gold)}`} period={prevPeriod} />} />
+                <Row label="Hari aktif" value={`${d.totals.active_days} dari ${d.days}`} tone="green" note={<Delta n={d.delta.active_days} prev={`${d.previous.active_days} hari`} period={prevPeriod} />} />
+                <Row label="Hari dengan jurnal" value={`${d.totals.journal_days} dari ${d.days}`} tone="blue" />
+                <Row label="Capaian target" value={`${Math.round(d.totals.target_adherence * 100)}%`} tone="white"
+                  note={`Rata-rata porsi target harian (${d.totals.daily_target} quest/hari) yang tercapai.`} />
+              </dl>
+            </GamePanel>
+
+            <GamePanel as="section" padding="lg" aria-labelledby="rk-char" className="space-y-2">
+              <SectionTitle id="rk-char">● Karakter · saat ini</SectionTitle>
+              <dl>
+                <Row label="Level" value={d.level.level} tone="gold" note={`${fmt(d.level.xp_into_level)} / ${fmt(d.level.xp_for_next)} XP menuju level berikutnya`} />
+                <Row label="Streak saat ini" value={`${d.streak.current} hari`} tone="red" />
+                <Row label="Rekor streak" value={`${d.streak.longest} hari`} tone="red" />
+                <Row label="Boss tumbang" value={`${d.bosses.defeated} dari ${d.bosses.fought}`} tone="red" note="Sepanjang waktu, termasuk boss minggu ini." />
+              </dl>
+            </GamePanel>
           </div>
-          <p className="font-body text-xs text-pixel-muted">Capaian target = rata-rata porsi target harian ({d.totals.daily_target} quest/hari) yang tercapai. Streak saat ini {d.streak.current} hari · rekor {d.streak.longest} hari · boss tumbang {d.bosses.defeated}/{d.bosses.fought}.</p>
 
-          <PixelPanel padding="md" className="space-y-2"><h2 className="font-press text-[0.55rem] text-pixel-text">Quest per hari</h2><BarChart data={d.series} /><p className="font-body text-xs text-pixel-muted">Garis biru kecil = ada catatan jurnal.</p></PixelPanel>
-          <PixelPanel padding="md" className="space-y-2"><h2 className="font-press text-[0.55rem] text-pixel-text">XP kumulatif</h2><XpLine data={d.series} /></PixelPanel>
+          <GamePanel as="section" padding="lg" aria-labelledby="rk-chart-quest" className="space-y-3">
+            <SectionTitle id="rk-chart-quest">⚔ Quest per hari</SectionTitle>
+            <StatsChart
+              kind="bar" integer color={QUEST_COLOR} markerColor={JOURNAL_COLOR}
+              points={d.series.map((s) => ({ date: s.date, value: s.quests, marker: s.journal }))}
+              label={`Quest per hari, ${fmtDate(d.start)} sampai ${fmtDate(d.end)}: total ${fmt(d.totals.quests)} quest.`}
+              rows={(i) => {
+                const s = d.series[i]
+                return [
+                  { value: fmt(s.quests), label: 'quest', color: QUEST_COLOR },
+                  { value: fmt(s.xp), label: 'XP' },
+                  { value: `◆ ${fmt(s.gold)}`, label: 'gold' },
+                  { value: s.journal ? '✓' : '—', label: 'catatan jurnal', color: s.journal ? JOURNAL_COLOR : undefined },
+                ]
+              }}
+            />
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-xs text-lq-body">
+              <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-t-sm" style={{ background: QUEST_COLOR }} />quest selesai</span>
+              <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-[3px] w-2.5" style={{ background: JOURNAL_COLOR }} />ada catatan jurnal</span>
+              <span className="text-lq-label">Arahkan kursor atau ketuk batang untuk melihat angkanya.</span>
+            </p>
+          </GamePanel>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            <PixelPanel padding="md" className="space-y-3">
-              <h2 className="font-press text-[0.55rem] text-pixel-text">Sebaran kategori</h2>
-              {d.categories.length === 0 ? <p className="font-body text-sm text-pixel-muted">Belum ada data.</p> : (
-                <ul className="space-y-2">
+          <GamePanel as="section" padding="lg" aria-labelledby="rk-chart-xp" className="space-y-3">
+            <SectionTitle id="rk-chart-xp">✦ XP kumulatif</SectionTitle>
+            <StatsChart
+              kind="line" unit="XP" color={XP_COLOR} height={180}
+              points={d.series.map((s) => ({ date: s.date, value: s.cumulative_xp }))}
+              label={`XP kumulatif dari quest: ${fmt(d.totals.xp)} XP dalam periode ini.`}
+              rows={(i) => {
+                const s = d.series[i]
+                return [
+                  { value: fmt(s.cumulative_xp), label: 'XP kumulatif', color: XP_COLOR },
+                  { value: `+${fmt(s.xp)}`, label: 'XP hari itu' },
+                ]
+              }}
+            />
+            <p className="font-body text-xs text-lq-label">Dihitung dari awal periode, hanya XP dari quest.</p>
+          </GamePanel>
+
+          {/* Table view of both charts for screen readers. Wrapped in a div: a table ignores width:1px and would stick out */}
+          <div className="sr-only">
+            <table>
+              <caption>Data quest per hari</caption>
+              <thead><tr><th>Tanggal</th><th>Quest</th><th>XP</th><th>XP kumulatif</th><th>Jurnal</th></tr></thead>
+              <tbody>{d.series.map((s) => <tr key={s.date}><td>{s.date}</td><td>{s.quests}</td><td>{s.xp}</td><td>{s.cumulative_xp}</td><td>{s.journal ? 'ya' : 'tidak'}</td></tr>)}</tbody>
+            </table>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <GamePanel as="section" padding="lg" aria-labelledby="rk-cat" className="space-y-3">
+              <SectionTitle id="rk-cat">◆ Sebaran kategori</SectionTitle>
+              {d.categories.length === 0 ? <p className="font-body text-sm text-lq-body">Belum ada quest selesai di periode ini.</p> : (
+                <ul className="space-y-3">
                   {d.categories.map((c) => (
-                    <li key={c.category}>
-                      <div className="flex justify-between font-press text-[0.38rem]"><span style={{ color: CATEGORY_META[c.category].color }}>{c.label}</span><span>{c.count} · {Math.round(c.share * 100)}%</span></div>
-                      <div className="h-2 bg-pixel-panel border border-pixel-border"><div className="h-full" style={{ width: `${c.share * 100}%`, background: CATEGORY_META[c.category].color }} /></div>
-                    </li>
+                    <ShareBar key={c.category} glyph={CATEGORY_META[c.category].glyph} color={CATEGORY_META[c.category].color}
+                      label={c.label} right={`${c.count} quest · ${Math.round(c.share * 100)}%`} pct={c.share * 100} />
                   ))}
                 </ul>
               )}
-            </PixelPanel>
-            <PixelPanel padding="md" className="space-y-3">
-              <h2 className="font-press text-[0.55rem] text-pixel-text">Perkembangan atribut</h2>
-              <ul className="space-y-2">
+            </GamePanel>
+            <GamePanel as="section" padding="lg" aria-labelledby="rk-attr" className="space-y-3">
+              <SectionTitle id="rk-attr">▲ Atribut · saat ini</SectionTitle>
+              <ul className="space-y-3">
                 {d.attributes.map((c) => (
-                  <li key={c.key}>
-                    <div className="flex justify-between font-press text-[0.38rem]"><span style={{ color: CATEGORY_META[c.key].color }}>{c.label}</span><span>{c.value}/100</span></div>
-                    <div className="h-2 bg-pixel-panel border border-pixel-border"><div className="h-full" style={{ width: `${c.value}%`, background: CATEGORY_META[c.key].color }} /></div>
-                  </li>
+                  <ShareBar key={c.key} glyph={CATEGORY_META[c.key].glyph} color={CATEGORY_META[c.key].color}
+                    label={c.label} right={`${c.value}/100`} pct={c.value} />
                 ))}
               </ul>
-            </PixelPanel>
+            </GamePanel>
           </div>
 
-          <PixelPanel padding="md" className="space-y-3">
-            <h2 className="font-press text-[0.55rem] text-pixel-text">Perbandingan mingguan</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full font-body text-sm">
-                <thead><tr className="text-left font-press text-[0.36rem] text-pixel-muted"><th className="py-1">Minggu mulai</th><th>Quest</th><th>XP</th><th>Hari aktif</th></tr></thead>
-                <tbody>{d.weekly.map((w) => <tr key={w.week_start} className="border-t border-pixel-border"><td className="py-1.5">{fmtDate(w.week_start)}</td><td>{w.quests}</td><td>{fmt(w.xp)}</td><td>{w.active_days}/7</td></tr>)}</tbody>
-              </table>
-            </div>
-          </PixelPanel>
-        </>
+          <GamePanel as="section" padding="none" aria-label="Perbandingan mingguan">
+            <details className="group">
+              <summary className="flex min-h-[52px] cursor-pointer list-none items-center gap-2 px-4 py-3 font-body text-[15px] font-semibold text-white sm:px-[22px] [&::-webkit-details-marker]:hidden">
+                <span aria-hidden="true" className="text-pixel-gold transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
+                Perbandingan mingguan · {d.weekly.length} minggu
+              </summary>
+              <div className="overflow-x-auto border-t-2 border-pixel-border px-4 py-3 sm:px-[22px]">
+                <table className="w-full font-body text-sm tabular-nums">
+                  <thead>
+                    <tr className="text-left text-xs font-bold uppercase tracking-[1.2px] text-lq-label">
+                      <th className="py-2 pr-3 font-bold">Minggu mulai</th><th className="py-2 pr-3 text-right font-bold">Quest</th>
+                      <th className="py-2 pr-3 text-right font-bold">XP</th><th className="py-2 text-right font-bold">Hari aktif</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.weekly.map((w) => (
+                      <tr key={w.week_start} className="border-t border-pixel-border text-lq-body">
+                        <td className="py-2.5 pr-3 font-semibold text-white">{fmtDate(w.week_start)}</td>
+                        <td className="py-2.5 pr-3 text-right">{w.quests}</td>
+                        <td className="py-2.5 pr-3 text-right">{fmt(w.xp)}</td>
+                        <td className="py-2.5 text-right">{w.active_days}/7</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </GamePanel>
+        </div>
       )}
     </div>
   )

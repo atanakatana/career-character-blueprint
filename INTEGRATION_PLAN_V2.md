@@ -3,15 +3,11 @@
 > Diperbarui 23 November 2026 · Branch: `feat/lifequest-mk42-reskin`
 > Dokumen ini melanjutkan [INTEGRATION_PLAN.md](INTEGRATION_PLAN.md) (v1). Rincian teknis (mapping per komponen, daftar aset, risiko) tetap ada di v1. Dokumen ini berisi **keputusan scope**, **temuan selama analisis**, dan **daftar kerja** yang disusun berdasarkan perlu/tidaknya konfirmasi.
 
-## 0. Status terakhir (30 Nov 2026)
+## 0. Status terakhir (3 Des 2026)
 
-- **Selesai dan sudah di-commit/push:** kerangka + navigasi (`1a5932b`); papan quest, detail quest, popup hadiah, Jurnal, Kalender, revisi kolom tanggal/waktu (`41cce1a`).
-- **Selesai, di-commit tapi belum di-push:** halaman Karakter (`89a0d47`).
-- **Selesai, di-commit (`3535682`, 30 Nov):** Onboarding, plus Pencapaian di halaman Karakter bisa dilipat (lihat §3). Pertanyaan baru untuk Ata soal kategori favorit (§9 no. 4).
-- **Selesai, di-commit (`867b921`, 30 Nov):** Boss (lihat §3).
-- **Selesai, di-commit (`4a48f1b`, 30 Nov):** Toko (lihat §3, keputusan lore di §8 D5).
-- **Selesai, belum di-commit (30 Nov):** Skill Tree (lihat §3). Pertanyaan baru untuk Ata soal cabang Raga (§9 no. 5).
-- **Berikutnya:** Statistik & Lamaran → layar pendukung → polish. Setelah itu Fase 2 (🟡).
+- **Selesai, di-commit dan di-push (s.d. `bca1835`):** kerangka + navigasi (`1a5932b`); papan quest, detail quest, popup hadiah, Jurnal, Kalender, revisi kolom tanggal/waktu (`41cce1a`); Karakter (`89a0d47`); Onboarding + Pencapaian dilipat (`3535682`); Boss (`867b921`); Toko (`4a48f1b`, lore di §8 D5); Skill Tree (`bca1835`, pertanyaan cabang Raga di §9 no. 5).
+- **Selesai, belum di-commit (3 Des):** Tracker Lamaran + Rekap Perkembangan, grup Karier (lihat §3).
+- **Berikutnya:** layar pendukung → polish. Setelah itu Fase 2 (🟡).
 - **Laporan progres:** satu file `_reports/perbandingan-ui.html`, di-update tiap tahap. Alat, screenshot, dan tes E2E per tahap ada di `_reports/tools/` (lihat README di sana; folder ini tidak di-commit).
 - **Cara melanjutkan:** jalankan `docker compose up -d`, baca dokumen ini (§3 checklist, §5 guardrail, §8 diskusi), lalu lanjut dari "Berikutnya".
 
@@ -153,7 +149,15 @@
     (1) `color-scheme: dark` membuat ikon terang dan window pemilih ikut tema gelap;
     (2) klik di mana pun di kotak membuka pemilih (`showPicker()`), tidak hanya di ikon.
     Ketik manual lewat keyboard (Tab ke kolom lalu ketik) tetap bisa, demi aksesibilitas. **Konsekuensi:** kalau diklik pakai mouse lalu langsung diketik, ketikan tidak masuk selama pemilih terbuka. Ini trade-off yang memang diterima di opsi Alex. Di HP, browser sudah membuka pemilih bawaan begitu kolom disentuh.
-- [ ] **Statistik (chart), Lamaran**
+- [x] **Tracker Lamaran** (3 Des): layout Mk42 `renderJobHunt`: 4 kotak status (corong), banner emas "N lamaran belum ada kabar lebih dari seminggu" (dihitung dari `needs_follow_up` server: status Dilamar dan > 7 hari), satu panel "Daftar lamaran · N" dengan tombol + Tambah dan form di dalamnya, kartu per lamaran (kotak inisial, perusahaan/posisi/tanggal, garis kiri warna status, tag "Perlu follow up", tombol CV/Lowongan). Hadiah XP per tahap ditampilkan dari `rewards` server (Dilamar +10 · Interview +30 · Offer +100). Panggilan create/update/delete, `window.confirm` hapus, dan teks "maks 3 hadiah lamaran per hari" tidak berubah.
+  - **Beda dari Mk42:** status tetap berupa pilihan (select), bukan badge yang diklik berputar (berputar bisa melewati tahap dan memicu hadiah tidak sengaja). Catatan dan riwayat status versi Ata tetap ada (riwayat dilipat). Tombol ✕ hapus ada di samping status.
+  - Tes `karier.test.cjs`: corong/kartu/hadiah dicek terhadap server; tambah, ganti status, dan hapus dicegat; data contoh (dicegat) untuk banner, tag, link; 390/320/768. Lamaran & state server dicek tidak berubah.
+- [x] **Rekap Perkembangan** (3 Des): bentuk blok Mk42 `renderRekap` (`.rk-blok`, baris "LABEL ……… angka berwarna"), isi dari `GET /analytics` Ata, pilihan 7/30/90 hari tetap.
+  - Blok **"Quest · N hari terakhir"** (per periode: quest, XP, gold, hari aktif, hari dengan jurnal, capaian target). Quest, XP, gold, dan hari aktif diberi pembanding dengan periode sepanjang yang sama tepat sebelumnya (`analytics.py`: `prev_end = start − 1 hari`), ditulis dengan tanggal dan angka periode itu, misalnya "▲ 4 vs 5 Okt – 3 Nov (13 quest)". Ini pilihan Alex (3 Des), menggantikan "vs 30 hari sebelumnya" yang ambigu. Jurnal dan capaian target tanpa pembanding karena server tidak mengirim angka periode sebelumnya untuk keduanya. dan **"Karakter · saat ini"** (level + XP menuju level berikutnya, streak, rekor streak, boss tumbang). Dipisah karena di backend boss/streak/level/atribut dihitung **sepanjang waktu**, bukan per periode (`backend/app/game/analytics.py`).
+  - **Grafik (masukan Alex, 3 Des: "grafiknya nggak ada angkanya"):** komponen baru `StatsChart.tsx`. Sumbu kiri berisi angka bulat, sumbu bawah tanggal (hari ini selalu berlabel, jumlah label menyesuaikan lebar), garis grid tipis, dan tooltip tanggal + quest/XP/gold/jurnal saat batang/titik di-hover, di-ketuk (HP), atau difokus keyboard (← → Home End Esc, dibacakan lewat `aria-live`). Grafik digambar dalam piksel asli, jadi teks sumbu tetap 12px di HP. Garis XP kumulatif memberi angka akhir di ujung garis. Tabel data tersembunyi untuk pembaca layar tetap ada.
+  - Sebaran kategori + atribut gaya Mk42 (label teks putih, warna kategori di glyph dan bar); Perbandingan mingguan dilipat.
+  - **Tidak dibawa dari Mk42:** pilihan per bulan dan "Level 3 → 5" (Mk42 menyimpan potret bulanan di browser; server Ata tidak punya), blok Kalender/Keuangan (tidak ada di endpoint ini / fiturnya tidak ada), "Peristiwa bulan ini", tombol salin teks/unduh CSV.
+  - Tes `karier.test.cjs`: semua angka blok dicek terhadap server untuk 7/30/90 hari, jumlah batang = hari dengan quest, tooltip hover/keyboard/ketuk = data server hari itu, sumbu berangka, 390/320/768.
 - [ ] **Layar pendukung:** Upgrade (non-Pro), loading/error, halaman Kredit + entri aset baru
 - [ ] **Polish:** target sentuh 40/44px, reduced motion, cek lebar 320/390/768/1440
 
