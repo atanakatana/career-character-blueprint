@@ -6,9 +6,11 @@ import { Onboarding } from '@/components/game/Onboarding'
 import { RewardModal } from '@/components/game/RewardModal'
 import { UpgradeScreen } from '@/components/game/UpgradeScreen'
 import { TrackerShell } from '@/components/game/shell/TrackerShell'
-import { PixelButton } from '@/components/ui/PixelButton'
+import { GameButton, GamePanel } from '@/components/game/ui'
 import { gameApi, UpgradeRequiredError } from '@/lib/game/api'
 import type { GameContent, GameState } from '@/lib/game/types'
+
+const LOGO = '/game/mk42/brand/lifequest-lantern-icon.webp'
 
 /** Mk42 "Ringkas" shell (sidebar / top bar / phone tab bar). Credits moved into the nav (Bantuan). */
 function Shell({ children }: { children: React.ReactNode }) {
@@ -37,14 +39,31 @@ export default function TrackerLayout({ children }: { children: React.ReactNode 
   }, [])
 
   if (phase.kind === 'loading') {
-    return <div className="max-w-3xl mx-auto px-4 py-16 text-center font-press text-xs text-pixel-muted" role="status">Memuat…</div>
+    return (
+      <div className="lq-app">
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 py-16" role="status">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={LOGO} alt="" width={56} height={56} className="motion-safe:animate-pulse" />
+          <p className="font-body text-sm font-semibold text-lq-meta">Memuat LifeQuest…</p>
+        </div>
+      </div>
+    )
   }
   if (phase.kind === 'upgrade') return <UpgradeScreen />
   if (phase.kind === 'error' || !state || !content) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center space-y-3">
-        <p role="alert" className="font-press text-[0.45rem] text-pixel-error">{phase.kind === 'error' ? phase.message : 'Gagal memuat.'}</p>
-        <PixelButton variant="secondary" onClick={() => window.location.reload()}>Coba Lagi</PixelButton>
+      <div className="lq-app">
+        <div className="mx-auto max-w-[480px] px-4 py-16">
+          <GamePanel padding="lg" className="space-y-4 border-l-4 border-l-pixel-error">
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={LOGO} alt="" width={36} height={36} className="flex-none opacity-80" />
+              <h1 className="font-pixel text-[24px] font-semibold leading-tight text-white">LifeQuest gagal dimuat</h1>
+            </div>
+            <p role="alert" className="font-body text-[15px] leading-relaxed text-[#FF8B8B]">{phase.kind === 'error' ? phase.message : 'Gagal memuat.'}</p>
+            <GameButton variant="alt" onClick={() => window.location.reload()}>Coba Lagi</GameButton>
+          </GamePanel>
+        </div>
       </div>
     )
   }

@@ -6,8 +6,8 @@
 ## 0. Status terakhir (3 Des 2026)
 
 - **Selesai, di-commit dan di-push (s.d. `bca1835`):** kerangka + navigasi (`1a5932b`); papan quest, detail quest, popup hadiah, Jurnal, Kalender, revisi kolom tanggal/waktu (`41cce1a`); Karakter (`89a0d47`); Onboarding + Pencapaian dilipat (`3535682`); Boss (`867b921`); Toko (`4a48f1b`, lore di §8 D5); Skill Tree (`bca1835`, pertanyaan cabang Raga di §9 no. 5).
-- **Selesai, belum di-commit (3 Des):** Tracker Lamaran + Rekap Perkembangan, grup Karier (lihat §3).
-- **Berikutnya:** layar pendukung → polish. Setelah itu Fase 2 (🟡).
+- **Selesai, di-commit (3 Des):** Tracker Lamaran + Rekap Perkembangan, grup Karier (`d78d422`); layar pendukung: Upgrade, Memuat/Error, Kredit (lihat §3).
+- **Berikutnya:** polish (target sentuh, reduced motion, cek lebar). Setelah itu Fase 2 (🟡).
 - **Laporan progres:** satu file `_reports/perbandingan-ui.html`, di-update tiap tahap. Alat, screenshot, dan tes E2E per tahap ada di `_reports/tools/` (lihat README di sana; folder ini tidak di-commit).
 - **Cara melanjutkan:** jalankan `docker compose up -d`, baca dokumen ini (§3 checklist, §5 guardrail, §8 diskusi), lalu lanjut dari "Berikutnya".
 
@@ -158,7 +158,12 @@
   - Sebaran kategori + atribut gaya Mk42 (label teks putih, warna kategori di glyph dan bar); Perbandingan mingguan dilipat.
   - **Tidak dibawa dari Mk42:** pilihan per bulan dan "Level 3 → 5" (Mk42 menyimpan potret bulanan di browser; server Ata tidak punya), blok Kalender/Keuangan (tidak ada di endpoint ini / fiturnya tidak ada), "Peristiwa bulan ini", tombol salin teks/unduh CSV.
   - Tes `karier.test.cjs`: semua angka blok dicek terhadap server untuk 7/30/90 hari, jumlah batang = hari dengan quest, tooltip hover/keyboard/ketuk = data server hari itu, sumbu berangka, 390/320/768.
-- [ ] **Layar pendukung:** Upgrade (non-Pro), loading/error, halaman Kredit + entri aset baru
+- [x] **Layar pendukung** (3 Des):
+  - **Upgrade (non-Pro):** Mk42 tidak punya paywall, jadi dirakit dari komponen Mk42: logo lentera, panel emas, kicker "🔒 Fitur Pro", daftar 8 fitur berikon (isi sama dengan kalimat lama Ata), tombol emas "Lihat Paket" → `/pricing`. Tombol sekarang berupa link bergaya tombol; sebelumnya `<button>` di dalam `<a>`, yang tidak valid.
+  - **Memuat / Error** (`tracker/layout.tsx`, JSX saja; fase loading → upgrade/error → onboard → ready tidak berubah): logo lentera berdenyut + "Memuat LifeQuest…" (diam saat reduced motion), dan panel error bergaris merah dengan pesan server + "Coba Lagi". Keduanya memakai latar `lq-app`.
+  - **Kredit:** layout Mk42 `renderKredit` (panel LPC + tombol sumber, Penulis, Lisensi per aset yang bergulir di dalam panel ≤420px seperti Mk42, bisa difokus keyboard). Setiap file tetap tertulis dengan penulis + lisensinya. Panel baru **"Aset LifeQuest lainnya"**, isinya diambil dari halaman kredit Mk42 sendiri (`reluma-mk42.js:98`, `reluma-world.js:89`, `legacy-base.html:8765`): logo lentera (aset proyek ReLuma), 6 sprite boss 96px + 6 latar arena (OpenAI imagegen untuk ReLuma), ikon/antarmuka (SVG/CSS Mk42), karakter hadap kanan + ikon zirah/sepatu/helm (lapisan LPC yang sama), font Pixelify Sans + Inter (SIL OFL). Tidak menyebut nama orang.
+  - **Koreksi teks lama:** halaman Kredit Ata menulis sumber sprite boss/companion lama "tercatat di docs/GAMIFICATION.md", padahal §8 dokumen itu menyatakan sebaliknya (lisensinya *tidak* tercatat, perlu konfirmasi sebelum rilis). Diganti dengan catatan Mk42: "dari koleksi aset Career Hub" (`legacy-base.html:3746`). Lihat juga §7.
+  - Tes `support.test.cjs`: Upgrade (403 dicegat) + link /pricing, Memuat (respons ditahan) + reduced motion, Error (500 dicegat) + Coba Lagi, Kredit (jumlah penulis/item, 53 baris file vs `credits.json`, entri Mk42), 1440/390/320/768.
 - [ ] **Polish:** target sentuh 40/44px, reduced motion, cek lebar 320/390/768/1440
 
 - [ ] **Setelah Fase 1 selesai: laporan perbandingan (opsi A, disetujui Alex).** Satu file HTML offline dengan screenshot per layar dalam 3 kolom: Ata (`main`, diambil dari `git worktree` terpisah), hasil reskin, dan Tantus (`LifeQuest-Reluma-Mk42.html`). Ukuran desktop dan HP. Untuk dibagikan ke Ata/Tantus
@@ -229,6 +234,7 @@
 - `frontend/tsconfig.tsbuildinfo` (cache TypeScript) ter-commit di repo dan berubah setiap kali `tsc` dijalankan. Sebaiknya masuk `.gitignore`.
 - Lint belum dikonfigurasi: `npm run lint` malah menawarkan setup ESLint.
 - Tabel "Sprint Status" di `README.md` sudah usang: sprint 2–10 masih tertulis "⏳", padahal git log `main` menunjukkan sprint 7–15 sudah di-commit, dan halamannya (admin, blueprint, create, pricing, tracker) ada di kode. Keterbatasan yang memang masih ada tercatat di `docs/GAMIFICATION.md` §11.
+- **Asal aset lama dan aset Mk42 belum jelas lisensinya** (3 Des). `docs/GAMIFICATION.md` §8: lisensi pet, ikon senjata, dan sprite boss lama "not recorded", perlu konfirmasi sebelum rilis. Mk42 hanya menulis "koleksi aset Career Hub". Untuk boss 96px dan arena (imagegen), izin pakainya juga belum tercatat (§3 ❌, pertanyaan Tantus no. 1). Kalimat §8 di dokumen itu soal ikon zirah/sepatu/helm berupa emoji juga sudah usang: sekarang digambar dari lapisan LPC (tahap Toko).
 - `RewardModal` meng-hard-code "+25 gold" untuk pencapaian. Ini akan **tetap** di Fase 1 karena mengubahnya berarti mengubah perilaku; akan ditanyakan ke Ata.
 
 ## 8. List yang perlu didiskusikan (masukan Alex, 23 Nov)

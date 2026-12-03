@@ -1,20 +1,51 @@
 import Link from 'next/link'
-import { PixelPanel } from '@/components/ui/PixelPanel'
-import { PixelButton } from '@/components/ui/PixelButton'
+import { cn } from '@/lib/utils'
+import { Brand } from './shell/TrackerShell'
+import { GameIcon, GamePanel, Kicker, gameButtonVariants, type GameIconName } from './ui'
 
-/** Shown to non-Pro accounts. The real gate is the API (403 upgrade_required). */
+/*
+ * Shown to non-Pro accounts. The real gate is the API (403 upgrade_required). Mk42 has no paywall, so this
+ * reuses its pieces (lantern brand, gold panel, line icons, gold button). Same copy and the same /pricing link
+ * as before; the feature list is the old sentence split into items.
+ */
+const FEATURES: [GameIconName, string][] = [
+  ['quest', 'Quest harian dengan bukti'],
+  ['star', 'XP & level'],
+  ['boss', 'Boss mingguan'],
+  ['tree', 'Skill tree'],
+  ['coin', 'Toko & companion'],
+  ['journal', 'Jurnal & kalender'],
+  ['chart', 'Statistik'],
+  ['briefcase', 'Pelacak lamaran kerja'],
+]
+
 export function UpgradeScreen() {
   return (
-    <div className="max-w-md mx-auto px-4 py-16">
-      <PixelPanel padding="lg" className="text-center space-y-4">
-        <p className="font-press text-[0.45rem] text-pixel-gold uppercase tracking-widest">Fitur Pro</p>
-        <h1 className="font-pixel text-lg text-pixel-text">LifeQuest: Habit Tracker RPG</h1>
-        <p className="font-body text-sm text-pixel-muted">
-          Quest harian dengan bukti, XP &amp; level, boss mingguan, skill tree, toko, companion, jurnal, kalender,
-          statistik, dan pelacak lamaran kerja — tersedia di paket <b>Career Blueprint + Habit Tracker</b>.
-        </p>
-        <Link href="/pricing"><PixelButton variant="primary" className="w-full">Lihat Paket</PixelButton></Link>
-      </PixelPanel>
+    <div className="lq-app">
+      <div className="mx-auto max-w-[560px] px-4 pb-16 pt-8 sm:pt-12">
+        <Brand />
+        <GamePanel variant="highlight" padding="lg" className="mt-6 space-y-5">
+          <div>
+            <Kicker>
+              <span className="inline-flex items-center gap-1.5"><GameIcon name="lock" size={14} />Fitur Pro</span>
+            </Kicker>
+            <h1 className="my-2 font-pixel text-[28px] font-semibold leading-tight text-white sm:text-[34px]">LifeQuest: Habit Tracker RPG</h1>
+            <p className="font-body text-[15px] leading-relaxed text-lq-body">
+              Tersedia di paket <b className="text-white">Career Blueprint + Habit Tracker</b>.
+            </p>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Isi LifeQuest">
+            {FEATURES.map(([icon, label]) => (
+              <li key={label} className="flex items-center gap-2.5 border-2 border-pixel-border bg-lq-inner px-3 py-2.5 font-body text-sm font-semibold text-white">
+                <GameIcon name={icon} className="text-pixel-gold" />{label}
+              </li>
+            ))}
+          </ul>
+          <Link href="/pricing" className={cn(gameButtonVariants({ variant: 'primary', size: 'md' }), 'w-full no-underline')}>
+            Lihat Paket
+          </Link>
+        </GamePanel>
+      </div>
     </div>
   )
 }
