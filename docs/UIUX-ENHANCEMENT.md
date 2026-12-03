@@ -1,6 +1,6 @@
 # UI/UX Enhancement — LifeQuest (Reluma Mk42) integration
 
-Status: **UI-01 to UI-06 done except UI-03b (assessment step indicator/validation UI, landing hero hierarchy).** Frontend only. No API, schema, reward or business-rule change.
+Status: **UI-01 to UI-06 all done.** Remaining ideas are listed in §6. Frontend only. No API, schema, reward or business-rule change.
 
 Reference: `ReLuma/` archive and `LifeQuest-Reluma-Mk42.html` (design spec only; nothing imports it).
 Mk42 vs the Mk40 the tracker was built on (see [GAMIFICATION.md §12](GAMIFICATION.md)): adds an optional *Ritme & Tarot*
@@ -97,6 +97,16 @@ Quest titles use Pixelify at 18 px; big counters (`0 / 5`, stat tiles, KPI tiles
 | green `#5CE27A` | 11.1 | 9.3 | 8.0 |
 | error `#FF6B6B` | 6.6 | 5.6 | 4.8 |
 
+### UI-03b (assessment behaviour, landing hero)
+The assessment already had a progress bar and inline errors, so the work was the behaviour around them. **Questions, options, validators, scoring and the submit payload are unchanged**; the only rule touched is naming the existing 20-character minimum (`MIN_STORY_LENGTH`).
+- **Focus management:** a failed Next moves focus to the first invalid field; a step change moves focus to the labelled step container (`aria-label="Step N: …"`), and the "STEP n OF 5" line is `aria-live`.
+- **Error summary:** `role=alert` line above the buttons ("2 fields need your attention — fix them to continue"), in addition to the per-field messages.
+- **Enter advances** steps 1–4 (the wizard is one `<form noValidate>`; Next is the submit button; Back and the final "Generate" button are `type=button`, so nothing double-submits).
+- **Progress bar:** accessible name, `aria-valuemin`, and value text ("Step 2 of 5: MBTI").
+- **Live minimum:** step 4 textareas show "9/2000 · min 20" until the answer is long enough (display only).
+- Review step: "✎ Edit" buttons now meet the touch minimum.
+- **Hero:** value-proposition tagline is brighter than the body copy (clear headline → tagline → body → CTA order); CTAs are full-width on phones and never wrap their labels; **"Watch Demo" renamed "See How It Works"** (it never played a demo, it scrolls to that section); the sample card's pulsing **"LIVE" tag is now "SAMPLE"** (it is static example data).
+
 ## 3. Preserved
 Backend and all `/api/game` contracts; reward maths (server-authoritative); Pro gate; auth; onboarding flow and assessment form
 logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log out).
@@ -123,6 +133,9 @@ Level-up banner seen in the real modal at 390 px (95 → 135 XP, LV 2, 1 SP). Sk
 **UI-04b results (real stack, level-2 test account, 390 px; audits also at 768 and 1440 px: 0 / 0 / 0 for Boss and Character):** Ultimate strike produced the `-36` popup (`pixel-hit`), the `hurt` sprite then back to `idle` after ~1.1 s, and the toast with `pixel-slide-in` actually applied; boss HP bar updated. Editor: dirty hint, Batal reset (name back to the saved value, Save disabled), save → toast "Karakter disimpan", editor closed, name updated in the heading and HUD.
 **UI-05 results (real stack, 390 px, Pro test account):** journal save → toast, delete → dialog (focus on Batal), Escape keeps the entry, confirm deletes + toast; job add → toast, status → toast (XP/gold rose: 175 XP/181 gold after the interview step), delete dialog; calendar add → toast, tick done, delete dialog + toast; custom quest add → toast, archive dialog + toast. Free account: tracker shows the new premium screen (6 features, audit 0/0/0), `/dashboard` shows the upgrade panel, and the API still returns 403 for it.
 Audits (0 sub-12 px, 0 short targets, no overflow): journal, jobs, calendar, stats, today at 390 px; calendar, jobs, journal at 768 px; calendar, jobs, journal, stats at 1440 px. Premium screen audited at 390 px only.
+**UI-03b results:** wizard run through in the browser at 390 px while the pane was visible: empty step 1 → field error + summary + focus on the nickname field, progress text "Step 1 of 5: Identity"; Enter in the nickname field advanced to step 2 with focus on "Step 2: Personality Type"; empty step 2 → error, summary, focus on the select; step 4 with a 9-character answer → "9/2000 · min 20" and "2 fields need your attention"; valid answers → step 5 reached (audit: 0 sub-12 px text, no overflow, 4 short "Edit" targets, since fixed). Landing at 360/768/1440 px: 0 sub-12 px, 0 short targets, no horizontal scroll, one h1. `tsc`, lint and `next build` pass.
+**Not verified for UI-03b:** the review-step "Edit" fix and the final submit (the pane was hidden, which freezes the step transition, and submitting triggers real AI generation and email, so it was deliberately not clicked); mobile hero visual after the last CTA tweak was checked by DOM audit only.
+
 **UI-06 results:** `tsc` clean; `npm run lint` clean; `next build` OK; backend `pytest` 107 passed (re-run after all frontend work). Structural audit on `/dashboard`, 10 tracker routes and `/create` (exactly one h1 and one main, no unnamed buttons/links/fields, no duplicate ids, no `img` without alt, no positive tabindex): clean after the three fixes above. Shop purchase toast ("Pedang Latihan dibeli", gold 206 → 86), unequip ("dilepas") and equip ("dipakai") toasts verified in the browser.
 **Still not exercised:** the forge toast (needs 250 gold), the boss-defeat path (needs a week of damage), and `prefers-reduced-motion` in a real browser setting (verified statically from the CSS only); no screen-reader pass; the report's own palette (`V.*`) contrast was not measured; no automated visual-regression suite exists.
 
@@ -140,7 +153,7 @@ backend `pytest` (backend untouched), `next build`.
 - `/dashboard` and the top bar are English while the tracker is Indonesian.
 
 ## 6. Roadmap
-- **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy (the API now serves v3), landing hero hierarchy.
+- Report section hierarchy (the API now serves v3) was never restyled beyond the type scale; a visual pass is the main open design item.
 - **UI-04c (optional)** inventory grid layout and forge animation once an account owns items; boss-defeat celebration (the defeat path was not triggered).
 - **Decision needed: Ritme & Tarot.** Needs a stored birth date (schema change) and an approximate astrology engine; Mk42 makes it optional with no game effects. Not ported.
 - Confirm provenance/licence of the logo and reused sprites before public launch (see GAMIFICATION.md §8).

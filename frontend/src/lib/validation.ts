@@ -26,6 +26,9 @@ export const INITIAL_FORM_STATE: FormState = {
 
 export type FormErrors = Partial<Record<keyof FormState, string>>
 
+/** Minimum length for the two free-text answers on step 4 (rule unchanged; exported so the UI can show it live). */
+export const MIN_STORY_LENGTH = 20
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // ─── Per-step validators ──────────────────────────────────────────────────────
@@ -55,7 +58,7 @@ export function validateStep3(data: FormState): FormErrors {
 
 export function validateStep4(data: FormState): FormErrors {
   const e: FormErrors = {}
-  const MIN = 20
+  const MIN = MIN_STORY_LENGTH
 
   if (!data.current_occupation.trim())
     e.current_occupation = 'Please enter your current occupation.'

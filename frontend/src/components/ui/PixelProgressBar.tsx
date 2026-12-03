@@ -14,7 +14,9 @@ export function PixelProgressBar({
   className,
 }: PixelProgressBarProps) {
   return (
-    <div className={cn('w-full', className)} role="progressbar" aria-valuenow={currentStep} aria-valuemax={totalSteps}>
+    <div className={cn('w-full', className)} role="progressbar" aria-label="Form progress"
+      aria-valuenow={currentStep} aria-valuemin={1} aria-valuemax={totalSteps}
+      aria-valuetext={`Step ${currentStep} of ${totalSteps}${labels?.[currentStep - 1] ? `: ${labels[currentStep - 1]}` : ''}`}>
       <div className="flex items-start">
         {Array.from({ length: totalSteps }).map((_, index) => {
           const stepNum   = index + 1

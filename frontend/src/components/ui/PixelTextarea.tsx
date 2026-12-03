@@ -8,10 +8,12 @@ interface PixelTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>
   error?:    string
   hint?:     string
   maxCount?: number
+  /** Shows "min N" until the text is long enough (display only; validation lives in the form). */
+  minCount?: number
 }
 
 const PixelTextarea = forwardRef<HTMLTextAreaElement, PixelTextareaProps>(
-  ({ label, error, hint, maxCount, className, id: idProp, value, ...props }, ref) => {
+  ({ label, error, hint, maxCount, minCount, className, id: idProp, value, ...props }, ref) => {
     const autoId = useId()
     const id     = idProp ?? autoId
     const count  = typeof value === 'string' ? value.length : 0
@@ -31,6 +33,9 @@ const PixelTextarea = forwardRef<HTMLTextAreaElement, PixelTextareaProps>(
               count > maxCount ? 'text-pixel-error' : 'text-pixel-muted',
             )}>
               {count}/{maxCount}
+              {minCount != null && count < minCount && (
+                <span className="text-pixel-gold"> · min {minCount}</span>
+              )}
             </span>
           )}
         </div>

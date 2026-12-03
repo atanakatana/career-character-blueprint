@@ -34,7 +34,7 @@ export function HeroSection() {
     reduced ? {} : { transform: `translate3d(${mx * depth}px, ${my * depth}px, 0)` }
 
   const goCreate = () => router.push('/create')
-  const watchDemo = () =>
+  const scrollToHowItWorks = () =>
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
 
   return (
@@ -133,7 +133,7 @@ export function HeroSection() {
 
             {/* VT tagline */}
             <motion.p
-              className="mt-5 font-vt text-vt-xl leading-tight tracking-wide text-pixel-muted"
+              className="mt-5 font-vt text-vt-xl leading-tight tracking-wide text-[#d5dee9]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.7 }}
@@ -143,7 +143,7 @@ export function HeroSection() {
 
             {/* Body */}
             <motion.p
-              className="mt-5 max-w-md font-body text-base leading-relaxed text-pixel-muted"
+              className="mt-4 max-w-lg font-body text-base leading-relaxed text-pixel-muted"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE_OUT_EXPO, delay: 0.85 }}
@@ -156,7 +156,7 @@ export function HeroSection() {
 
             {/* CTAs */}
             <motion.div
-              className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center"
+              className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE_OUT_EXPO, delay: 1 }}
@@ -164,27 +164,27 @@ export function HeroSection() {
               <MagneticButton
                 onClick={goCreate}
                 aria-label="Start your journey"
-                className="pixel-btn-primary px-7 py-3.5 text-press-base min-h-touch"
+                className="pixel-btn-primary justify-center whitespace-nowrap px-7 py-3.5 text-press-base min-h-touch"
                 glow="rgba(245,197,66,0.6)"
               >
                 <span className="inline-flex items-center gap-2">▶ Start Your Journey</span>
               </MagneticButton>
 
               <MagneticButton
-                onClick={watchDemo}
-                aria-label="Watch demo"
-                className="pixel-btn-secondary px-6 py-3.5 text-press-base min-h-touch"
+                onClick={scrollToHowItWorks}
+                aria-label="See how it works"
+                className="pixel-btn-secondary justify-center whitespace-nowrap px-6 py-3.5 text-press-base min-h-touch"
                 glow="rgba(77,166,255,0.5)"
                 strength={0.25}
               >
                 <span className="inline-flex items-center gap-2">
-                  <Play className="h-3 w-3" /> Watch Demo
+                  <Play className="h-3 w-3" /> See How It Works
                 </span>
               </MagneticButton>
             </motion.div>
 
             <motion.p
-              className="mt-5 font-body font-semibold text-label text-pixel-muted"
+              className="mt-4 font-body font-semibold text-label text-pixel-muted"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}
             >
               9 questions · Delivered by email · Built around you
@@ -211,7 +211,7 @@ export function HeroSection() {
       {/* Scroll indicator */}
       {!reduced && (
         <motion.button
-          onClick={watchDemo}
+          onClick={scrollToHowItWorks}
           aria-label="Scroll to explore"
           className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 flex-col items-center gap-1.5 text-pixel-muted hidden sm:flex"
           initial={{ opacity: 0 }}
@@ -244,7 +244,7 @@ function HeroCodex({ reduced }: { reduced: boolean }) {
         {/* Header */}
         <div className="mb-3 flex items-center justify-between">
           <span className="font-body font-semibold text-label tracking-wider text-pixel-gold">◆ CAREER CODEX</span>
-          <span className="pixel-tag-muted animate-pixel-pulse">LIVE</span>
+          <span className="pixel-tag-muted">SAMPLE</span>
         </div>
         <div className="pixel-divider my-0" />
 

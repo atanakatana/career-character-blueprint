@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 
@@ -38,6 +38,22 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
   const [errors,       setErrors]       = useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError,  setSubmitError]  = useState<string | null>(null)
+  // Bumped on every failed "Next" so focus moves to the first invalid field even if the same errors repeat.
+  const [invalidTick,  setInvalidTick]  = useState(0)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const firstRender = useRef(true)
+
+  // New step: move focus to the step container so keyboard/screen-reader users start at its top.
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return }
+    panelRef.current?.focus({ preventScroll: true })
+  }, [step])
+
+  // Failed validation: focus the first invalid field (errors are rendered by then).
+  useEffect(() => {
+    if (!invalidTick) return
+    panelRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [invalidTick])
 
   // ── Field update ────────────────────────────────────────────────────────────
   const handleChange = useCallback((field: keyof FormState, value: string) => {
@@ -56,6 +72,7 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
     const stepErrors = validateStep(step, formData)
     if (Object.keys(stepErrors).length > 0) {
       setErrors(stepErrors)
+      setInvalidTick(t => t + 1)
       return
     }
     setErrors({})
@@ -122,13 +139,20 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
     exit:    (dir: number) => ({ opacity: 0, x: dir > 0 ? -32 :  32 }),
   }
 
+  const errorCount = Object.keys(errors).length
+
   return (
-    <div className="w-full space-y-6">
+    // One <form> for the whole wizard: Enter in a text field advances (steps 1-4). noValidate keeps our own messages.
+    <form
+      className="w-full space-y-6"
+      noValidate
+      onSubmit={e => { e.preventDefault(); if (!isLastStep) handleNext() }}
+    >
 
       {/* Header */}
       <div className="text-center space-y-1">
         <h1 className="font-pixel text-xl text-pixel-gold">Character Career Blueprint</h1>
-        <p className="font-body font-semibold text-label text-pixel-muted">
+        <p className="font-body font-semibold text-label text-pixel-muted" aria-live="polite">
           STEP {step} OF {FORM_STEPS.length} — {FORM_STEPS[step - 1].title.toUpperCase()}
         </p>
       </div>
@@ -141,7 +165,7 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
       />
 
       {/* Animated step panel */}
-      <PixelPanel>
+      <PixelPanel ref={panelRef} tabIndex={-1} aria-label={`Step ${step}: ${FORM_STEPS[step - 1].title}`} className="outline-none">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
             key={step}
@@ -157,6 +181,13 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
         </AnimatePresence>
       </PixelPanel>
 
+      {/* Validation summary: announced once per failed attempt, in addition to the per-field messages */}
+      {errorCount > 0 && (
+        <p role="alert" className="border-2 border-pixel-error bg-pixel-error/10 px-3 py-2 font-body font-semibold text-sm text-pixel-error">
+          {errorCount === 1 ? '1 field needs your attention' : `${errorCount} fields need your attention`} — fix {errorCount === 1 ? 'it' : 'them'} to continue.
+        </p>
+      )}
+
       {/* Navigation — hidden on Step 5 (has its own submit button) */}
       {!isLastStep && (
         <div className="flex items-center justify-between gap-4">
@@ -164,6 +195,7 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
             <div /> // spacer so Next stays right-aligned on step 1
           ) : (
             <PixelButton
+              type="button"
               variant="ghost"
               size="md"
               onClick={handleBack}
@@ -174,9 +206,9 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
           )}
 
           <PixelButton
+            type="submit"
             variant="primary"
             size="md"
-            onClick={handleNext}
           >
             {step === 4 ? 'Review ▶' : 'Next ▶'}
           </PixelButton>
@@ -187,6 +219,7 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
       {isLastStep && (
         <div className="flex">
           <PixelButton
+            type="button"
             variant="ghost"
             size="md"
             onClick={handleBack}
@@ -197,6 +230,6 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
         </div>
       )}
 
-    </div>
+    </form>
   )
 }

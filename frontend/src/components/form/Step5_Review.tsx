@@ -76,6 +76,7 @@ export function Step5_Review({ data, isSubmitting, submitError, onSubmit, onGoTo
       {/* Submit button */}
       <div className="pt-2">
         <PixelButton
+          type="button"
           variant="primary"
           size="lg"
           className="w-full justify-center"
@@ -110,7 +111,7 @@ function ReviewBlock({
         <button
           type="button"
           onClick={onEdit}
-          className="font-body font-semibold text-label text-pixel-blue hover:text-pixel-gold transition-colors"
+          className="inline-flex items-center px-2 min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-blue hover:text-pixel-gold transition-colors"
         >
           ✎ Edit
         </button>

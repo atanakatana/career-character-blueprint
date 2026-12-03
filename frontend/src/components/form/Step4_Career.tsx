@@ -2,7 +2,7 @@
 
 import { PixelInput }    from '@/components/ui/PixelInput'
 import { PixelTextarea } from '@/components/ui/PixelTextarea'
-import type { FormState, FormErrors } from '@/lib/validation'
+import { MIN_STORY_LENGTH, type FormState, type FormErrors } from '@/lib/validation'
 
 interface Props {
   data:     FormState
@@ -43,6 +43,7 @@ export function Step4_Career({ data, errors, onChange }: Props) {
           hint="Specific patterns, environments, or types of work that deplete you. The AI uses this to identify environments to avoid."
           rows={4}
           maxCount={2000}
+          minCount={MIN_STORY_LENGTH}
         />
 
         <PixelTextarea
@@ -54,6 +55,7 @@ export function Step4_Career({ data, errors, onChange }: Props) {
           hint="Describe the work, environment, impact, and lifestyle you're building toward. Be as specific as possible."
           rows={4}
           maxCount={2000}
+          minCount={MIN_STORY_LENGTH}
         />
       </div>
 
