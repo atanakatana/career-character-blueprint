@@ -26,7 +26,7 @@ export function FaqSection() {
     <section id="faq" className="relative px-4 py-28 sm:px-6" aria-label="Frequently asked questions">
       <div className="mx-auto max-w-3xl">
         <motion.div className="mb-12 text-center" variants={fadeUp} initial="hidden" whileInView="visible" viewport={VIEWPORT}>
-          <p className="mb-3 font-press text-[0.42rem] uppercase tracking-widest text-pixel-muted">Before you begin</p>
+          <p className="mb-3 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Before you begin</p>
           <h2 className="font-pixel text-3xl text-pixel-text sm:text-4xl">
             Frequently asked <span className="fx-gradient-text">questions</span>
           </h2>
@@ -49,7 +49,7 @@ export function FaqSection() {
                     aria-controls={`faq-panel-${i}`}
                     className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left"
                   >
-                    <span className={`font-press text-[0.46rem] leading-relaxed ${isOpen ? 'text-pixel-gold' : 'text-pixel-text'}`}>
+                    <span className={`font-body font-semibold text-label leading-relaxed ${isOpen ? 'text-pixel-gold' : 'text-pixel-text'}`}>
                       {item.q}
                     </span>
                     <motion.span
@@ -107,7 +107,7 @@ export function FaqSection() {
             <MagneticButton
               onClick={() => router.push('/create')}
               aria-label="Start your journey"
-              className="pixel-btn-primary px-7 py-3.5 text-press-sm"
+              className="pixel-btn-primary px-7 py-3.5 text-press-base min-h-touch"
             >
               <span className="inline-flex items-center gap-2">▶ Start Your Journey</span>
             </MagneticButton>

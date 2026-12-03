@@ -39,7 +39,7 @@ export function PredictionProcessSection() {
 
       <div className="relative mx-auto max-w-6xl">
         <motion.div className="mb-16 text-center" variants={fadeUp} initial="hidden" whileInView="visible" viewport={VIEWPORT}>
-          <p className="mb-3 font-press text-[0.42rem] uppercase tracking-widest text-pixel-muted">Behind the magic</p>
+          <p className="mb-3 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Behind the magic</p>
           <h2 className="font-pixel text-3xl text-pixel-text sm:text-4xl">
             How the <span className="fx-gradient-text">prediction</span> is forged
           </h2>
@@ -51,7 +51,7 @@ export function PredictionProcessSection() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
 
           {/* ── Timeline with animated spine ─────────────────────────── */}
-          <div ref={ref} className="relative pl-14">
+          <div ref={ref} className="relative min-w-0 pl-14">
             {/* spine track */}
             <div className="absolute left-[26px] top-2 bottom-2 w-0.5 bg-pixel-border" aria-hidden />
             {/* animated spine fill (scroll-driven) */}
@@ -86,8 +86,8 @@ export function PredictionProcessSection() {
                   </div>
 
                   <div className="pixel-panel-subtle p-4">
-                    <span className={`font-press text-[0.38rem] tracking-wider ${p.color}`}>{p.tag}</span>
-                    <h3 className="mt-1.5 font-press text-press-xs text-pixel-text">{p.title}</h3>
+                    <span className={`font-body font-semibold text-label tracking-wider ${p.color}`}>{p.tag}</span>
+                    <h3 className="mt-1.5 font-pixel text-base text-pixel-text">{p.title}</h3>
                     <p className="mt-2 font-body text-sm leading-relaxed text-pixel-muted">{p.desc}</p>
                   </div>
                 </motion.div>
@@ -97,16 +97,16 @@ export function PredictionProcessSection() {
 
           {/* ── Synthesis console ────────────────────────────────────── */}
           <motion.div
-            className="lg:sticky lg:top-24 lg:self-start"
+            className="min-w-0 lg:sticky lg:top-24 lg:self-start"
             variants={fadeUp} initial="hidden" whileInView="visible" viewport={VIEWPORT}
           >
             <div className="pixel-panel relative overflow-hidden p-5">
               {!reduced && <span className="fx-shimmer fx-shimmer-run" aria-hidden />}
               <div className="mb-3 flex items-center justify-between">
-                <span className="font-press text-[0.42rem] tracking-wider text-pixel-gold">◆ SYNTHESIS CONSOLE</span>
+                <span className="font-body font-semibold text-label tracking-wider text-pixel-gold">◆ SYNTHESIS CONSOLE</span>
                 <span className="flex items-center gap-1.5">
                   <span className={`h-1.5 w-1.5 rounded-full bg-pixel-green ${reduced ? '' : 'animate-pixel-pulse'}`} />
-                  <span className="font-press text-[0.36rem] text-pixel-green">RUNNING</span>
+                  <span className="font-body font-semibold text-label text-pixel-green">RUNNING</span>
                 </span>
               </div>
               <div className="pixel-divider my-0" />
@@ -118,7 +118,7 @@ export function PredictionProcessSection() {
                     <p className="font-pixel text-2xl text-pixel-gold">
                       <AnimatedCounter to={m.to} suffix={m.suffix} />
                     </p>
-                    <p className="mt-1 font-press text-[0.34rem] uppercase tracking-wide text-pixel-muted">{m.label}</p>
+                    <p className="mt-1 font-body font-semibold text-label uppercase tracking-wide text-pixel-muted">{m.label}</p>
                   </div>
                 ))}
               </div>
@@ -132,8 +132,8 @@ export function PredictionProcessSection() {
                 ].map((row, i) => (
                   <div key={row.label}>
                     <div className="mb-1 flex justify-between">
-                      <span className="font-press text-[0.36rem] text-pixel-muted">{row.label}</span>
-                      <span className="font-press text-[0.36rem] text-pixel-gold">{row.v}%</span>
+                      <span className="font-body font-semibold text-label text-pixel-muted">{row.label}</span>
+                      <span className="font-body font-semibold text-label text-pixel-gold">{row.v}%</span>
                     </div>
                     <div className="h-2 overflow-hidden border border-pixel-border bg-pixel-bg">
                       <motion.div
@@ -149,8 +149,8 @@ export function PredictionProcessSection() {
               </div>
 
               <div className="mt-4 border-t border-pixel-border pt-3">
-                <span className="font-press text-[0.36rem] text-pixel-muted">▸ Compiling career_blueprint.codex</span>
-                <span className="font-press text-[0.36rem] text-pixel-gold animate-pixel-blink">&nbsp;█</span>
+                <span className="font-body font-semibold text-label text-pixel-muted">▸ Compiling career_blueprint.codex</span>
+                <span className="font-body font-semibold text-label text-pixel-gold animate-pixel-blink">&nbsp;█</span>
               </div>
             </div>
           </motion.div>

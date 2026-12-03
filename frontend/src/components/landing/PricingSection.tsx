@@ -113,7 +113,7 @@ export function PricingSection() {
 
       <div className="relative mx-auto max-w-6xl">
         <motion.div className="mb-14 text-center" variants={fadeUp} initial="hidden" whileInView="visible" viewport={VIEWPORT}>
-          <p className="mb-3 font-press text-[0.42rem] uppercase tracking-widest text-pixel-muted">Choose your path</p>
+          <p className="mb-3 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Choose your path</p>
           <h2 className="font-pixel text-3xl text-pixel-text sm:text-4xl">
             Claim your <span className="fx-gradient-text">character card</span>
           </h2>
@@ -157,31 +157,31 @@ export function PricingSection() {
               className="mx-auto mt-10 max-w-md overflow-hidden"
             >
               <div className="pixel-panel p-5">
-                <p className="mb-4 text-center font-press text-[0.42rem] text-pixel-gold">
+                <p className="mb-4 text-center font-body font-semibold text-label text-pixel-gold">
                   ▶ CHECKOUT · {selectedTier.className.toUpperCase()} — {selectedTier.price}
                 </p>
-                <label htmlFor="pricing-email" className="mb-2 block font-press text-[0.4rem] text-pixel-muted">EMAIL ADDRESS</label>
+                <label htmlFor="pricing-email" className="mb-2 block font-body font-semibold text-label text-pixel-muted">EMAIL ADDRESS</label>
                 <input
                   id="pricing-email" type="email" value={email}
                   onChange={(e) => { setEmail(e.target.value); setError('') }}
                   placeholder="your@email.com"
                   className="pixel-input"
                 />
-                <p className="mt-2 font-press text-[0.34rem] leading-relaxed text-pixel-muted">
+                <p className="mt-2 font-body font-semibold text-label leading-relaxed text-pixel-muted">
                   Your blueprint is delivered to this email — make sure it&apos;s correct.
                 </p>
-                {error && <p className="mt-3 font-press text-[0.4rem] text-pixel-error">{error}</p>}
+                {error && <p className="mt-3 font-body font-semibold text-label text-pixel-error">{error}</p>}
                 <MagneticButton
                   onClick={handleProceed}
                   disabled={loading}
                   aria-label={`Pay ${selectedTier.price}`}
-                  className="pixel-btn-primary mt-4 w-full px-5 py-3 text-press-xs disabled:opacity-45"
+                  className="pixel-btn-primary mt-4 w-full px-5 py-3 text-press-base min-h-touch disabled:opacity-45"
                 >
                   <span className="inline-flex items-center gap-2">
                     {loading ? '…REDIRECTING TO PAYMENT' : `▶ PAY ${selectedTier.price}`}
                   </span>
                 </MagneticButton>
-                <p className="mt-3 text-center font-press text-[0.34rem] leading-relaxed text-pixel-muted">
+                <p className="mt-3 text-center font-body font-semibold text-label leading-relaxed text-pixel-muted">
                   Secure payment via Mayar.id · All major Indonesian methods
                 </p>
               </div>
@@ -222,7 +222,7 @@ function PricingCard({ tier, active, onSelect, reduced }: {
 
         {/* popular / rarity ribbon */}
         {tier.popular && (
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-pixel-blue px-3 py-1 font-press text-[0.4rem] text-white"
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-pixel-blue px-3 py-1 font-body font-semibold text-label text-white"
                style={{ boxShadow: '2px 2px 0 rgba(0,0,0,0.6)' }}>
             ★ MOST POPULAR
           </div>
@@ -230,14 +230,14 @@ function PricingCard({ tier, active, onSelect, reduced }: {
 
         {/* header */}
         <div className="flex items-center justify-between">
-          <span className={`font-press text-[0.36rem] tracking-widest ${tier.accent}`}>{tier.rarity}</span>
+          <span className={`font-body font-semibold text-label tracking-widest ${tier.accent}`}>{tier.rarity}</span>
           <div className={`flex h-10 w-10 items-center justify-center border-2 border-pixel-border bg-pixel-bg ${reduced ? '' : 'fx-drift'}`}>
             <tier.Icon className={`h-5 w-5 ${tier.accent}`} />
           </div>
         </div>
 
         <h3 className={`mt-3 font-pixel text-2xl ${tier.accent}`}>{tier.className}</h3>
-        <p className="font-press text-[0.4rem] text-pixel-muted">{tier.tagline}</p>
+        <p className="font-body font-semibold text-label text-pixel-muted">{tier.tagline}</p>
 
         <p className="mt-4 font-pixel text-3xl text-pixel-text">{tier.price}</p>
         <div className="my-4 h-px w-full bg-pixel-border" />
@@ -261,11 +261,11 @@ function PricingCard({ tier, active, onSelect, reduced }: {
         {/* CTA */}
         <div className="mt-5">
           {tier.comingSoon ? (
-            <div className="flex items-center justify-center gap-2 border-2 border-dashed border-pixel-border py-3 font-press text-[0.4rem] text-pixel-muted">
+            <div className="flex items-center justify-center gap-2 border-2 border-dashed border-pixel-border py-3 font-body font-semibold text-label text-pixel-muted">
               <Lock className="h-3 w-3" /> COMING SOON
             </div>
           ) : (
-            <div className={`flex items-center justify-center border-2 py-3 font-press text-[0.42rem] transition-colors
+            <div className={`flex items-center justify-center border-2 py-3 font-body font-semibold text-label transition-colors
               ${active ? `${tier.border} ${tier.accent} bg-pixel-bg` : 'border-pixel-border text-pixel-muted group-hover:border-pixel-gold group-hover:text-pixel-gold'}`}>
               {active ? '◆ SELECTED' : '▶ SELECT'}
             </div>

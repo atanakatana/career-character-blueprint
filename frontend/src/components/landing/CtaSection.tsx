@@ -57,7 +57,7 @@ export function CtaSection() {
           </div>
 
           {/* Trust line */}
-          <p className="font-press text-[0.4rem] text-pixel-muted mt-5">
+          <p className="font-body font-semibold text-label text-pixel-muted mt-5">
             For you&nbsp; · &nbsp;Less than 24 hours&nbsp; · &nbsp;Delivered to your inbox
           </p>
         </AnimatedSection>
@@ -92,11 +92,11 @@ export function CtaSection() {
                 key={item}
                 className="border border-pixel-border px-3 py-2 text-center"
               >
-                <span className="font-press text-[0.38rem] text-pixel-muted">{item}</span>
+                <span className="font-body font-semibold text-label text-pixel-muted">{item}</span>
               </div>
             ))}
           </div>
-          <p className="font-press text-[0.38rem] text-pixel-muted mt-3">
+          <p className="font-body font-semibold text-label text-pixel-muted mt-3">
             + 4 more sections in every blueprint
           </p>
         </AnimatedSection>

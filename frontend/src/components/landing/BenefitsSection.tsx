@@ -46,7 +46,7 @@ export function BenefitsSection() {
 
         {/* Section header */}
         <AnimatedSection className="mb-12 text-center">
-          <p className="font-press text-[0.42rem] text-pixel-muted mb-3 uppercase tracking-widest">
+          <p className="font-body font-semibold text-label text-pixel-muted mb-3 uppercase tracking-widest">
             Why It Works
           </p>
           <h2 className="font-pixel text-2xl sm:text-3xl text-pixel-text">
@@ -87,7 +87,7 @@ function BenefitCard({ symbol, symbolColor, variant, title, description }: Benef
 
       {/* Text column */}
       <div className="space-y-2">
-        <h3 className="font-press text-press-xs text-pixel-text leading-relaxed">{title}</h3>
+        <h3 className="font-pixel text-base text-pixel-text leading-relaxed">{title}</h3>
         <p className="font-body text-sm text-pixel-muted leading-relaxed">{description}</p>
       </div>
     </PixelPanel>

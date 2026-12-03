@@ -198,12 +198,13 @@ html { scroll-behavior: smooth; }
   /* ── TAGS / BADGES ──────────────────────────────── */
   .pixel-tag {
     display: inline-block;
-    font-family: var(--font-press), monospace;
-    font-size: 0.45rem;
+    font-family: var(--font-inter), sans-serif;
+    font-weight: 600;
+    font-size: var(--text-label);
     background-color: var(--color-gold);
     color: var(--color-bg);
-    padding: 3px 7px;
-    line-height: 1.8;
+    padding: 2px 8px;
+    line-height: 1.5;
     letter-spacing: 0.05em;
   }
   .pixel-tag-blue  { @apply pixel-tag; background-color: var(--color-blue); }

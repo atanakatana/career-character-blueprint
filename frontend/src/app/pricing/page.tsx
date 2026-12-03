@@ -98,7 +98,7 @@ export default function PricingPage() {
       {/* Header */}
       <div className="border-b border-pixel-border bg-pixel-panel/40 px-4 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link href="/" className="font-press text-xs text-pixel-gold hover:text-pixel-gold/80 transition-colors">
+          <Link href="/" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-press text-xs text-pixel-gold hover:text-pixel-gold/80 transition-colors">
             ◀ BACK
           </Link>
           <span className="font-press text-xs text-pixel-muted">◆ THE GREAT ARCHITECT</span>

@@ -128,7 +128,7 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
       {/* Header */}
       <div className="text-center space-y-1">
         <h1 className="font-pixel text-xl text-pixel-gold">Character Career Blueprint</h1>
-        <p className="font-press text-[0.4rem] text-pixel-muted">
+        <p className="font-body font-semibold text-label text-pixel-muted">
           STEP {step} OF {FORM_STEPS.length} — {FORM_STEPS[step - 1].title.toUpperCase()}
         </p>
       </div>

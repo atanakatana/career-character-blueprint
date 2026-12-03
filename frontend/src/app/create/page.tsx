@@ -266,7 +266,7 @@ function EmailGate({ value, onChange, onVerify, error }: {
         </PixelButton>
 
         <div className="text-center">
-          <Link href="/pricing" className="font-press text-xs text-pixel-muted hover:text-pixel-gold transition-colors">
+          <Link href="/pricing" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-press text-xs text-pixel-muted hover:text-pixel-gold transition-colors">
             Haven't paid yet? → Go to pricing
           </Link>
         </div>

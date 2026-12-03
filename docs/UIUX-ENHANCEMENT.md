@@ -1,6 +1,6 @@
 # UI/UX Enhancement — LifeQuest (Reluma Mk42) integration
 
-Status: **UI-01 and UI-02 done, UI-03 → UI-06 not started.** Frontend only. No API, schema, reward or business-rule change.
+Status: **UI-01, UI-02 and the legibility/touch part of UI-03 done; the rest of UI-03 and UI-04 → UI-06 not started.** Frontend only. No API, schema, reward or business-rule change.
 
 Reference: `ReLuma/` archive and `LifeQuest-Reluma-Mk42.html` (design spec only; nothing imports it).
 Mk42 vs the Mk40 the tracker was built on (see [GAMIFICATION.md §12](GAMIFICATION.md)): adds an optional *Ritme & Tarot*
@@ -16,8 +16,9 @@ module, a brand logo, a **12 px text floor**, **44 px touch targets** and a shop
 | `/dashboard` | A bare "Open Tracker" panel | Next action first | **Rebuilt** with real tracker data |
 | Digits | Pixelify Sans draws "5" like "S" (`0 / S`, `+2S XP`) | Inter for small labels | **Fixed** |
 | Tracker screens (Today, Boss, Skills, Shop, Journal, Calendar, Jobs, Stats) | Good structure, server-backed | Same | Kept; type and touch only |
-| Landing, Report, Create form, Pricing, Thank-you | ~80 tiny-text classes, heavy motion, 8 px landing overflow from decorative layers | — | **Not done (UI-03)** |
-| Character editor / Onboarding | Not restyled; no live preview beside the form | Large preview next to the form | **Not done (UI-04)** |
+| Landing, Report, Create form, Pricing, Thank-you, Login/Register | ~80 tiny-text classes, 128 sub-12 px elements on the landing at 390 px, 8 px panel overflow, truncated radar labels | 12 px floor, 44 px targets | **Fixed (UI-03a)**: 0 sub-12 px, 0 short targets, no panel overflow. Heavy motion untouched |
+| Character editor / Onboarding (LifeQuest) | Not restyled; no live preview beside the form | Large preview next to the form | **Not done (UI-04)** |
+| Report API | `GET /api/reports/{token}` validates against the v2 `ReportData` only, but the AI pipeline stores v3 (`system_message`, `career_arenas`, …). A v3 report returns **500 "Report data is malformed"** | — | **Backend bug, not changed here** (see §5) |
 | Language | Marketing and `/dashboard` in English, tracker in Indonesian | — | Open product decision |
 
 Tooling baseline: `tsc --noEmit` passes; `npm run lint` has **no ESLint config** (it prompts interactively);
@@ -50,6 +51,15 @@ Quest titles use Pixelify at 18 px; big counters (`0 / 5`, stat tiles, KPI tiles
 
 **Assets** — `public/brand/lifequest-logo.webp` (127×127, extracted from the Mk42 file; client's brand mark).
 
+### UI-03a (public pages, report)
+- Same codemod on `components/landing`, `components/form`, `components/report`, `components/auth`, `app/{thank-you,login,register,pricing,create}`; card titles use Pixelify 16 px, kickers Inter 12 px.
+- `BlueprintReport.tsx`: 29 inline `fontSize` 8–11 Press Start 2P values → Inter 600 at 12–13 px; the two footer buttons get `minHeight: 44`. The v3 body keeps its VT323 21 px base.
+- `.pixel-tag` (badges such as "LIVE") is now Inter 12 px instead of Press Start 2P 7 px.
+- Landing radar chart: labels were cut to 6 characters ("Strate", "Commun") at ~8 px; now full words at 12 px (viewBox widened to `-30 0 260 200`; all six labels measured inside it).
+- Marketing navbar: the Habit Tracker button is icon-only (with `aria-label`) below `sm`, "Start Quest" becomes "Start", so both buttons are ≥ 12 px with no overflow.
+- `min-w-0` on the Prediction section grid children removes the 8 px panel overflow at 390 px.
+- Tap targets: preview tabs, login/register/create/pricing links, thank-you and report "Home" links, navbar logo.
+
 ## 3. Preserved
 Backend and all `/api/game` contracts; reward maths (server-authoritative); Pro gate; auth; onboarding flow and assessment form
 logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log out).
@@ -66,18 +76,24 @@ logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log
 | Public pages `/login /register /pricing /create` at 390 px | no horizontal overflow |
 | Landing navbar at 390 px | regression from the button change found and fixed (compact CTAs) |
 
-**Not verified:** 1440 px full-route sweep (only the Today screen, quest flow and dashboard were viewed at 1440), Onboarding and the
+**UI-03a results (same audit script, 390 px unless stated):** `/`, `/thank-you`, `/create`, `/login`, `/register`, `/pricing` = 0 sub-12 px, 0 short targets, no horizontal scroll;
+`/` also at 360, 768 and 1440 px = 0 / 0; `/create` at 360, 768, 1440 = 0 / 0; `/pricing` at 360 and 1440 = 0 / 0. The v3 report was rendered from a temporary fixture
+(fetch mocked, page since deleted) and audited at 390 px only: 0 sub-12 px, 0 overflow, 0 short targets after the button fix.
+After that the Browser pane was hidden, which stops framer-motion transitions, so the report at 360/768/1440 px was **not** verified.
+
+**Not verified:** 1440 px full-route sweep of the tracker (only the Today screen, quest flow and dashboard were viewed at 1440), Onboarding and the
 Character editor after the text change (not re-opened), `prefers-reduced-motion` behaviour (no motion was added), screen-reader pass,
 backend `pytest` (backend untouched), `next build`.
 
 ## 5. Known limitations / exceptions
-- Marketing navbar CTAs are 10 px below `sm` (width constraint); everything signed-in is ≥ 12 px.
-- Landing page still has ~125 sub-12 px elements and 5 short tap targets at 390 px, plus decorative layers 8–160 px wider than the viewport (no horizontal scroll). UI-03.
+- Landing decorative layers (aurora, spinning rings) are wider than the viewport inside `overflow-hidden` sections; no horizontal scroll.
+- **Report API bug (backend, out of scope):** `reports.py` runs `ReportData(**report.report_data)` (v2 schema) on data written by `AIOutput.to_report_data()` (v3). Every v3 report 500s, so the v3 report UI is currently unreachable through the API. Fix = validate v3 or return the raw dict; needs a decision because it touches the API contract.
+- The `/create` flow (assessment) got legibility/touch fixes only: step logic, questions and scoring are untouched; no new progress/validation UI yet.
 - Disabled buttons ("SP KURANG", "TERKUNCI") are dimmed to 45 % opacity and read as low-contrast.
 - `/dashboard` and the top bar are English while the tracker is Indonesian.
 
 ## 6. Roadmap
-- **UI-03** Landing, assessment/onboarding polish, Career Blueprint report type scale, public-page tiny text.
+- **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy once the API bug is fixed, landing hero hierarchy.
 - **UI-04** Onboarding/Character with live sprite preview (Mk42 layout), shop category bar, toast notifications, level-up celebration.
 - **UI-05** Journal, Calendar, Jobs, Settings polish; empty/loading states.
 - **UI-06** Accessibility pass, reduced-motion audit, add an ESLint config.

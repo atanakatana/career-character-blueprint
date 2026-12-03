@@ -61,7 +61,7 @@ export default function LoginPage() {
           autoComplete="current-password"
         />
 
-        {error && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{error}</p>}
+        {error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{error}</p>}
 
         <PixelButton type="submit" variant="primary" disabled={loading} className="w-full">
           {loading ? 'Logging in…' : 'Log In'}
@@ -70,7 +70,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center font-body text-sm text-pixel-muted">
         New here?{' '}
-        <Link href="/register" className="text-pixel-gold hover:underline">
+        <Link href="/register" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-gold hover:underline">
           Create an account
         </Link>
       </p>

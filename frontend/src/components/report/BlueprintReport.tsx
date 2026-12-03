@@ -116,7 +116,7 @@ function Panel({
 function SectionHeader({ num, title }: { num: string; title: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
-      <span style={{ fontFamily: 'var(--font-press)', fontSize: 11, color: V.bg, background: V.gold, padding: '8px 11px', letterSpacing: '0.05em', flexShrink: 0 }}>
+      <span style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.bg, background: V.gold, padding: '8px 11px', letterSpacing: '0.05em', flexShrink: 0 }}>
         {num}
       </span>
       <span style={{ fontFamily: 'var(--font-press)', fontSize: 12, color: V.ink, letterSpacing: '0.04em', lineHeight: 1.4 }}>
@@ -132,7 +132,7 @@ function PanelNote({ icon = '⚙', label, children, border = V.cyan }: {
 }) {
   return (
     <Panel border={border} style={{ marginBottom: 22 }}>
-      <div style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: border, marginBottom: 12, letterSpacing: '0.05em' }}>
+      <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: border, marginBottom: 12, letterSpacing: '0.05em' }}>
         {icon} {label}
       </div>
       <div style={{ fontSize: 20, color: V.ink2, lineHeight: 1.55 }}>{children}</div>
@@ -162,7 +162,7 @@ function SectionCharacterData({ rd, report }: { rd: ReportDataV3; report: Bluepr
           { k: 'AUTHORITY',       v: sub.hd_authority !== 'UNKNOWN' ? sub.hd_authority : '—' },
         ].map(({ k, v }) => (
           <div key={k} style={{ display: 'flex', gap: 14, marginBottom: 14, alignItems: 'baseline' }}>
-            <span style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: V.cyan, minWidth: 180, flexShrink: 0, letterSpacing: '0.03em', lineHeight: 1.6 }}>{k}</span>
+            <span style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.cyan, minWidth: 180, flexShrink: 0, letterSpacing: '0.03em', lineHeight: 1.6 }}>{k}</span>
             <span style={{ fontSize: 20, color: V.ink, lineHeight: 1.5 }}>{v}</span>
           </div>
         ))}
@@ -186,13 +186,13 @@ function SectionConflict({ rd, mbtiType, hdType }: { rd: ReportDataV3; mbtiType:
       {/* VS battle screen */}
       {mbtiVs && hdVs && (
         <>
-          <div style={{ fontFamily: 'var(--font-press)', fontSize: 11, color: V.coral, textAlign: 'center', marginBottom: 18, letterSpacing: '0.04em' }}>
+          <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.coral, textAlign: 'center', marginBottom: 18, letterSpacing: '0.04em' }}>
             CRITICAL SYSTEM CONFLICT
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'stretch', marginBottom: 16 }}>
             {/* Left — MBTI */}
             <div style={{ padding: '18px 16px', border: `3px solid ${V.cyanD}`, borderRight: 'none', background: `rgba(79,227,208,0.05)` }}>
-              <div style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.cyan, marginBottom: 12, lineHeight: 1.5, letterSpacing: '0.03em' }}>
+              <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.cyan, marginBottom: 12, lineHeight: 1.5, letterSpacing: '0.03em' }}>
                 {mbtiVs.header}
               </div>
               {mbtiVs.items.map((item, i) => (
@@ -207,7 +207,7 @@ function SectionConflict({ rd, mbtiType, hdType }: { rd: ReportDataV3; mbtiType:
             </div>
             {/* Right — HD */}
             <div style={{ padding: '18px 16px', border: `3px solid ${V.coralD}`, borderLeft: 'none', background: `rgba(255,107,107,0.05)` }}>
-              <div style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.coral, marginBottom: 12, lineHeight: 1.5, letterSpacing: '0.03em' }}>
+              <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.coral, marginBottom: 12, lineHeight: 1.5, letterSpacing: '0.03em' }}>
                 {hdVs.header}
               </div>
               {hdVs.items.map((item, i) => (
@@ -236,10 +236,10 @@ function SectionProfileLines({ rd }: { rd: ReportDataV3 }) {
       <p style={{ fontSize: 21, color: V.ink2, lineHeight: 1.55, marginBottom: 18 }}>{rd.profile_intro}</p>
       {rd.profile_lines.map((line: ProfileLine, i: number) => (
         <Panel key={i} border={V.frame} style={{ marginBottom: 14 }}>
-          <span style={{ display: 'inline-block', fontFamily: 'var(--font-press)', fontSize: 8, padding: '6px 10px', color: V.bg, background: colors[i] ?? V.gold, marginBottom: 12, letterSpacing: '0.04em' }}>
+          <span style={{ display: 'inline-block', fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, padding: '6px 10px', color: V.bg, background: colors[i] ?? V.gold, marginBottom: 12, letterSpacing: '0.04em' }}>
             {line.line_name}
           </span>
-          <div style={{ fontFamily: 'var(--font-press)', fontSize: 11, color: V.ink, marginBottom: 12, lineHeight: 1.5 }}>
+          <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.ink, marginBottom: 12, lineHeight: 1.5 }}>
             {line.title}
           </div>
           <div style={{ fontSize: 20, color: V.ink2, lineHeight: 1.55 }}>{line.body}</div>
@@ -273,7 +273,7 @@ function SectionBlindSpots({ rd }: { rd: ReportDataV3 }) {
             { k: 'SCENARIO',  v: bs.scenario  },
           ].map(({ k, v }) => (
             <div key={k} style={{ display: 'flex', gap: 12, marginBottom: 8 }}>
-              <span style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.ink3, minWidth: 84, flexShrink: 0, paddingTop: 4, letterSpacing: '0.03em' }}>{k}</span>
+              <span style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.ink3, minWidth: 84, flexShrink: 0, paddingTop: 4, letterSpacing: '0.03em' }}>{k}</span>
               <span style={{ fontSize: 20, color: V.ink2, lineHeight: 1.5, flex: 1 }}>{v}</span>
             </div>
           ))}
@@ -295,45 +295,45 @@ function SectionCareerArenas({ rd }: { rd: ReportDataV3 }) {
       {rd.career_arenas.map((arena: CareerArena, i: number) => (
         <div key={i} style={{ padding: 22, marginBottom: 18, border: `3px solid ${arena.is_best_fit ? V.gold : V.frame}`, clipPath: NOTCH, position: 'relative' }}>
           {arena.is_best_fit && (
-            <span style={{ position: 'absolute', top: -3, right: 18, background: V.gold, color: V.bg, fontFamily: 'var(--font-press)', fontSize: 8, padding: '6px 10px', letterSpacing: '0.05em' }}>
+            <span style={{ position: 'absolute', top: -3, right: 18, background: V.gold, color: V.bg, fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, padding: '6px 10px', letterSpacing: '0.05em' }}>
               ★ BEST FIT
             </span>
           )}
-          <div style={{ fontFamily: 'var(--font-press)', fontSize: 10, color: V.cyan, marginBottom: 8 }}>ARENA {String(i + 1).padStart(2, '0')}</div>
+          <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.cyan, marginBottom: 8 }}>ARENA {String(i + 1).padStart(2, '0')}</div>
           <div style={{ fontFamily: 'var(--font-press)', fontSize: 13, color: V.gold, marginBottom: 4, lineHeight: 1.5, textShadow: `2px 2px 0 ${V.goldD}` }}>
             {arena.career_name}
           </div>
           {arena.career_subtitle && (
-            <div style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.ink3, marginBottom: 16 }}>{arena.career_subtitle}</div>
+            <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.ink3, marginBottom: 16 }}>{arena.career_subtitle}</div>
           )}
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.pink, letterSpacing: '0.05em', marginBottom: 6 }}>WHY IT FITS</div>
+            <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.pink, letterSpacing: '0.05em', marginBottom: 6 }}>WHY IT FITS</div>
             <div style={{ fontSize: 20, color: V.ink2, lineHeight: 1.55 }}>{arena.why_it_fits}</div>
           </div>
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.pink, letterSpacing: '0.05em', marginBottom: 6 }}>SKILLS YOU ALREADY HAVE</div>
+            <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.pink, letterSpacing: '0.05em', marginBottom: 6 }}>SKILLS YOU ALREADY HAVE</div>
             <ul style={{ listStyle: 'none', counterReset: 's', paddingLeft: 0 }}>
               {arena.existing_skills.map((sk, j) => (
                 <li key={j} style={{ display: 'flex', gap: 10, fontSize: 20, color: V.ink2, lineHeight: 1.4, padding: '7px 0', borderBottom: `2px dotted ${V.frame}` }}>
-                  <span style={{ width: 22, height: 22, background: V.cyan, color: V.bg, fontFamily: 'var(--font-press)', fontSize: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{j + 1}</span>
+                  <span style={{ width: 22, height: 22, background: V.cyan, color: V.bg, fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{j + 1}</span>
                   {sk}
                 </li>
               ))}
             </ul>
           </div>
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.pink, letterSpacing: '0.05em', marginBottom: 6 }}>SKILLS TO DEVELOP</div>
+            <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.pink, letterSpacing: '0.05em', marginBottom: 6 }}>SKILLS TO DEVELOP</div>
             <ul style={{ listStyle: 'none', counterReset: 's', paddingLeft: 0 }}>
               {arena.skills_to_develop.map((sk, j) => (
                 <li key={j} style={{ display: 'flex', gap: 10, fontSize: 20, color: V.ink2, lineHeight: 1.4, padding: '7px 0', borderBottom: `2px dotted ${V.frame}` }}>
-                  <span style={{ width: 22, height: 22, background: V.frameHi, color: V.ink2, fontFamily: 'var(--font-press)', fontSize: 9, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{j + 1}</span>
+                  <span style={{ width: 22, height: 22, background: V.frameHi, color: V.ink2, fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{j + 1}</span>
                   {sk}
                 </li>
               ))}
             </ul>
           </div>
           <div style={{ padding: '11px 14px', border: `2px solid ${V.cyanD}`, background: `rgba(79,227,208,0.05)`, fontSize: 19, color: V.ink2, lineHeight: 1.5 }}>
-            <span style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.cyan, marginRight: 8 }}>▶ FIRST ACTION</span>
+            <span style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.cyan, marginRight: 8 }}>▶ FIRST ACTION</span>
             {arena.first_action}
           </div>
         </div>
@@ -349,7 +349,7 @@ function SectionDecision({ rd, authority }: { rd: ReportDataV3; authority: strin
     <div style={{ marginBottom: 38 }}>
       <SectionHeader num="VI" title="DECISION PROTOCOL" />
       <Panel hi border={V.gold} style={{ marginBottom: 22 }}>
-        <div style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: V.gold, marginBottom: 12, letterSpacing: '0.05em' }}>
+        <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.gold, marginBottom: 12, letterSpacing: '0.05em' }}>
           ◆ NAVIGATION SYSTEM: {authority.toUpperCase()} AUTHORITY
         </div>
         <div style={{ fontSize: 20, color: V.ink2, lineHeight: 1.55 }}>{rd.decision_intro}</div>
@@ -374,7 +374,7 @@ function SectionDecision({ rd, authority }: { rd: ReportDataV3; authority: strin
       </Panel>
 
       <div style={{ padding: '16px 20px', border: `3px solid ${V.coral}`, background: `rgba(255,107,107,0.06)`, clipPath: NOTCH }}>
-        <div style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: V.coral, marginBottom: 10, letterSpacing: '0.03em' }}>
+        <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.coral, marginBottom: 10, letterSpacing: '0.03em' }}>
           ⚠ {rd.decision_trap_name}
         </div>
         <div style={{ fontSize: 20, color: V.ink2, lineHeight: 1.55 }}>{rd.decision_trap_body}</div>
@@ -395,9 +395,9 @@ function SectionDailyQuests({ rd }: { rd: ReportDataV3 }) {
             {i + 1}
           </div>
           <div>
-            <div style={{ fontFamily: 'var(--font-press)', fontSize: 11, color: V.ink, marginBottom: 8, lineHeight: 1.5 }}>{q.name}</div>
+            <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.ink, marginBottom: 8, lineHeight: 1.5 }}>{q.name}</div>
             <div style={{ fontSize: 20, color: V.ink2, lineHeight: 1.5, marginBottom: 6 }}>{q.description}</div>
-            <div style={{ fontFamily: 'var(--font-press)', fontSize: 8, color: V.cyan }}>⏱ {q.time_estimate}</div>
+            <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.cyan }}>⏱ {q.time_estimate}</div>
           </div>
         </div>
       ))}
@@ -427,7 +427,7 @@ function V3Report({ report }: { report: BlueprintReportResponse }) {
 
         {/* Cover */}
         <div style={{ padding: '48px 0 40px', textAlign: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: V.cyan, letterSpacing: '0.2em', marginBottom: 24 }}>
+          <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.cyan, letterSpacing: '0.2em', marginBottom: 24 }}>
             {'< CAREER BLUEPRINT // FILE FOUND >'}
           </div>
           <div style={{ fontFamily: 'var(--font-press)', fontSize: 22, lineHeight: 1.35, color: V.gold, letterSpacing: '0.02em', marginBottom: 22, textShadow: `4px 4px 0 ${V.goldD},0 0 24px rgba(255,203,71,0.35)` }}>
@@ -446,7 +446,7 @@ function V3Report({ report }: { report: BlueprintReportResponse }) {
               { label: sub.hd_profile !== 'UNKNOWN' ? sub.hd_profile.split('—')[0].trim() : null, bg: V.pink },
               { label: sub.hd_authority !== 'UNKNOWN' ? sub.hd_authority + ' AUTH.' : null, bg: V.gold },
             ].filter(t => t.label).map((tag, i) => (
-              <span key={i} style={{ fontFamily: 'var(--font-press)', fontSize: 9, padding: '9px 12px', letterSpacing: '0.05em', color: V.bg, background: tag.bg }}>
+              <span key={i} style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, padding: '9px 12px', letterSpacing: '0.05em', color: V.bg, background: tag.bg }}>
                 {tag.label}
               </span>
             ))}
@@ -455,7 +455,7 @@ function V3Report({ report }: { report: BlueprintReportResponse }) {
 
         {/* System message */}
         <Panel hi padding="20px 22px" style={{ marginBottom: 28 }}>
-          <div style={{ fontFamily: 'var(--font-press)', fontSize: 10, color: V.green, marginBottom: 14, letterSpacing: '0.05em' }}>▸ SYSTEM MESSAGE</div>
+          <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.green, marginBottom: 14, letterSpacing: '0.05em' }}>▸ SYSTEM MESSAGE</div>
           <div style={{ fontSize: 21, color: V.ink, lineHeight: 1.55 }}>{rd.system_message}</div>
         </Panel>
 
@@ -475,16 +475,16 @@ function V3Report({ report }: { report: BlueprintReportResponse }) {
 
         {/* Footer */}
         <div style={{ padding: '36px 0 48px', textAlign: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: V.gold, letterSpacing: '0.15em', marginBottom: 14 }}>
+          <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.gold, letterSpacing: '0.15em', marginBottom: 14 }}>
             ✦ THE GREAT ARCHITECT ✦
           </div>
-          <div style={{ fontFamily: 'var(--font-press)', fontSize: 11, color: V.ink2, marginBottom: 8 }}>CAREER BLUEPRINT</div>
+          <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.ink2, marginBottom: 8 }}>CAREER BLUEPRINT</div>
           <div style={{ fontSize: 19, color: V.ink3, letterSpacing: '0.05em' }}>
             {sub.nickname} // {sub.mbti_type} // {sub.hd_type} // {sub.hd_profile.split('—')[0].trim()} // {sub.hd_authority}
           </div>
           <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center', gap: 16 }}>
-            <Link href="/"><button style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: V.gold, background: 'transparent', border: `2px solid ${V.gold}`, padding: '10px 16px', cursor: 'pointer', letterSpacing: '0.05em' }}>◀ HOME</button></Link>
-            <Link href="/create"><button style={{ fontFamily: 'var(--font-press)', fontSize: 9, color: V.ink3, background: 'transparent', border: `2px solid ${V.frame}`, padding: '10px 16px', cursor: 'pointer', letterSpacing: '0.05em' }}>▶ NEW BLUEPRINT</button></Link>
+            <Link href="/"><button style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.gold, background: 'transparent', border: `2px solid ${V.gold}`, padding: '10px 16px', minHeight: 44, cursor: 'pointer', letterSpacing: '0.05em' }}>◀ HOME</button></Link>
+            <Link href="/create"><button style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.ink3, background: 'transparent', border: `2px solid ${V.frame}`, padding: '10px 16px', minHeight: 44, cursor: 'pointer', letterSpacing: '0.05em' }}>▶ NEW BLUEPRINT</button></Link>
           </div>
         </div>
       </div>
@@ -550,7 +550,7 @@ function NotFoundScreen() {
           <p className="font-body text-base text-pixel-muted leading-relaxed mb-6">
             This blueprint link is invalid or doesn&rsquo;t exist. Check your email for the correct link.
           </p>
-          <Link href="/"><PixelButton variant="secondary" size="md">◀ Back to Home</PixelButton></Link>
+          <Link href="/" className="inline-block"><PixelButton variant="secondary" size="md">◀ Back to Home</PixelButton></Link>
         </PixelPanel>
       </div>
     </motion.div>

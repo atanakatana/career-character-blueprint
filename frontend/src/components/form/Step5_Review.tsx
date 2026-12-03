@@ -67,7 +67,7 @@ export function Step5_Review({ data, isSubmitting, submitError, onSubmit, onGoTo
       {/* Submit error */}
       {submitError && (
         <div className="border border-pixel-error bg-pixel-error/10 p-3">
-          <p className="font-press text-[0.4rem] text-pixel-error">
+          <p className="font-body font-semibold text-label text-pixel-error">
             ✕ {submitError}
           </p>
         </div>
@@ -106,11 +106,11 @@ function ReviewBlock({
   return (
     <PixelPanel variant="subtle" padding="sm">
       <div className="flex items-center justify-between mb-3">
-        <span className="font-press text-[0.4rem] text-pixel-gold">{title}</span>
+        <span className="font-body font-semibold text-label text-pixel-gold">{title}</span>
         <button
           type="button"
           onClick={onEdit}
-          className="font-press text-[0.38rem] text-pixel-blue hover:text-pixel-gold transition-colors"
+          className="font-body font-semibold text-label text-pixel-blue hover:text-pixel-gold transition-colors"
         >
           ✎ Edit
         </button>
@@ -123,7 +123,7 @@ function ReviewBlock({
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2 items-start">
-      <span className="font-press text-[0.36rem] text-pixel-muted min-w-[80px] flex-shrink-0 mt-0.5">
+      <span className="font-body font-semibold text-label text-pixel-muted min-w-[80px] flex-shrink-0 mt-0.5">
         {label}
       </span>
       <span className="font-body text-sm text-pixel-text break-all">{value || '—'}</span>
@@ -136,7 +136,7 @@ function ReviewLong({ label, value }: { label: string; value: string }) {
   const display = value.length > PREVIEW ? value.slice(0, PREVIEW) + '…' : value
   return (
     <div className="space-y-0.5">
-      <span className="font-press text-[0.36rem] text-pixel-muted">{label}</span>
+      <span className="font-body font-semibold text-label text-pixel-muted">{label}</span>
       <p className="font-body text-sm text-pixel-muted leading-relaxed">{display || '—'}</p>
     </div>
   )

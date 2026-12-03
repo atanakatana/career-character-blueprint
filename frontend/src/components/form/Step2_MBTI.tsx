@@ -68,7 +68,7 @@ export function Step2_MBTI({ data, errors, onChange }: Props) {
       />
 
       <div className="border border-pixel-border bg-pixel-bg/30 p-3 space-y-1">
-        <p className="font-press text-[0.4rem] text-pixel-muted">ℹ About MBTI in this report</p>
+        <p className="font-body font-semibold text-label text-pixel-muted">ℹ About MBTI in this report</p>
         <p className="font-body text-xs text-pixel-muted leading-relaxed">
           MBTI is used as one of two inputs. The AI does not produce generic type descriptions — 
           it synthesises your type with your Human Design and career context to produce 

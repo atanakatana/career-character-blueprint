@@ -82,7 +82,7 @@ export default function RegisterPage() {
           autoComplete="new-password"
         />
 
-        {error && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{error}</p>}
+        {error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{error}</p>}
 
         <PixelButton type="submit" variant="primary" disabled={loading} className="w-full">
           {loading ? 'Creating account…' : 'Create Account'}
@@ -91,7 +91,7 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center font-body text-sm text-pixel-muted">
         Already have an account?{' '}
-        <Link href="/login" className="text-pixel-gold hover:underline">
+        <Link href="/login" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-gold hover:underline">
           Log in
         </Link>
       </p>
