@@ -12,7 +12,12 @@ import type { GameContent, GameState } from '@/lib/game/types'
 
 type Phase = { kind: 'loading' } | { kind: 'upgrade' } | { kind: 'error'; message: string } | { kind: 'onboard' } | { kind: 'ready' }
 
+/** The tracker UI is Indonesian while the document is declared `en`: mark it so screen readers pick the right voice. */
 export default function TrackerLayout({ children }: { children: React.ReactNode }) {
+  return <div lang="id"><TrackerGate>{children}</TrackerGate></div>
+}
+
+function TrackerGate({ children }: { children: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' })
   const [state, setState] = useState<GameState | null>(null)
   const [content, setContent] = useState<GameContent | null>(null)

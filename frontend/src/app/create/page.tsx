@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { Suspense, useState, useEffect, useCallback } from 'react'
 import { useSearchParams }                   from 'next/navigation'
 import Link                                  from 'next/link'
 
@@ -18,7 +18,20 @@ interface PaymentStatus {
   paid_at?: string
 }
 
+/**
+ * `useSearchParams()` opts the page out of static prerendering, so Next requires a Suspense
+ * boundary above it (otherwise `next build` fails on this route). The fallback is the same
+ * loading gate the page shows while it verifies payment.
+ */
 export default function CreatePage() {
+  return (
+    <Suspense fallback={<LoadingGate />}>
+      <CreateFlow />
+    </Suspense>
+  )
+}
+
+function CreateFlow() {
   const params = useSearchParams()
 
   const [gateState,    setGateState]   = useState<GateState>('checking')
@@ -150,9 +163,12 @@ export default function CreatePage() {
 
 function GateLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-pixel-bg flex items-center justify-center px-4">
-      <div className="w-full max-w-md">{children}</div>
-    </div>
+    <main id="main-content" className="min-h-screen bg-pixel-bg flex items-center justify-center px-4">
+      <div className="w-full max-w-md">
+        <h1 className="sr-only">Create your Career Blueprint</h1>
+        {children}
+      </div>
+    </main>
   )
 }
 
@@ -163,7 +179,7 @@ function LoadingGate() {
     <PixelPanel>
       <div className="text-center py-6 space-y-4">
         <div className="font-vt text-5xl text-pixel-gold animate-pixel-float">◆</div>
-        <p className="font-press text-xs text-pixel-muted uppercase tracking-widest">
+        <p role="status" className="font-press text-xs text-pixel-muted uppercase tracking-widest">
           Checking payment…
         </p>
       </div>
@@ -208,7 +224,7 @@ function NotPaidGate({ onRetry }: { onRetry: () => void }) {
         <div>
           <p className="font-press text-xs text-pixel-text mb-3">PAYMENT NOT CONFIRMED</p>
           <p className="font-body text-sm text-pixel-muted leading-relaxed">
-            We couldn't verify your payment. This can happen if the payment is still processing.
+            We couldn&apos;t verify your payment. This can happen if the payment is still processing.
             Wait a moment and try verifying with your email below.
           </p>
         </div>
@@ -240,7 +256,7 @@ function EmailGate({ value, onChange, onVerify, error }: {
           <div className="font-vt text-5xl text-pixel-gold mb-3">◆</div>
           <p className="font-press text-xs text-pixel-gold mb-2">ACCESS REQUIRED</p>
           <p className="font-body text-sm text-pixel-muted leading-relaxed">
-            Enter the email address you used to complete payment. We'll verify your access.
+            Enter the email address you used to complete payment. We&apos;ll verify your access.
           </p>
         </div>
 
@@ -267,7 +283,7 @@ function EmailGate({ value, onChange, onVerify, error }: {
 
         <div className="text-center">
           <Link href="/pricing" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-press text-xs text-pixel-muted hover:text-pixel-gold transition-colors">
-            Haven't paid yet? → Go to pricing
+            Haven&apos;t paid yet? → Go to pricing
           </Link>
         </div>
       </div>

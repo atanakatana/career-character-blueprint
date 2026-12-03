@@ -205,7 +205,7 @@ export default function PricingPage() {
                              disabled:opacity-40 disabled:cursor-not-allowed"
                 />
                 <p className="font-press text-xs text-pixel-muted mt-2 leading-relaxed">
-                  Your blueprint will be delivered to this email. Make sure it's correct.
+                  Your blueprint will be delivered to this email. Make sure it&apos;s correct.
                 </p>
               </div>
 

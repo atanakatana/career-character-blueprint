@@ -44,7 +44,7 @@ function BarChart({ data }: { data: Analytics['series'] }) {
             {d.journal && <rect x={pad + i * bw + bw * 0.35} y={H - pad + 4} width={bw * 0.3} height={4} fill="#4DA6FF" />}
           </g>
         })}
-        <text x={pad} y={12} fill="#8892A4" fontSize="12">maks {max} quest/hari</text>
+        <text x={pad} y={12} fill="#9AA5B8" fontSize="12">maks {max} quest/hari</text>
       </svg>
       <table className="sr-only"><caption>Data quest per hari</caption><thead><tr><th>Tanggal</th><th>Quest</th><th>XP</th></tr></thead>
         <tbody>{data.map((d) => <tr key={d.date}><td>{d.date}</td><td>{d.quests}</td><td>{d.xp}</td></tr>)}</tbody></table>

@@ -194,7 +194,7 @@ falls back to a fixed example plan), `DEV_UNLOCK_HABIT_TRACKER` (dev only).
 - Elite boss phases, recurring/ICS calendar events, prestige, finance tools, audio, and asset licence provenance (§8) are open.
 - Item sprites for armour/boots/helm in the shop are glyphs; quest/boss art is reused, not newly generated.
 - Frontend has no automated tests (none exist in the repo); verified manually in a browser (desktop + 375 px mobile).
-- `next build` currently fails on `/create` (pre-existing: `useSearchParams()` needs a `<Suspense>` boundary); unrelated to this feature.
+- `next build` previously failed on `/create` (missing Suspense boundary); fixed during the UI pass (see UIUX-ENHANCEMENT.md).
 
 ## 12. UI refresh (ReLuma Mk40 "Ringkas" reference)
 

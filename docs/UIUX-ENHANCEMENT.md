@@ -1,6 +1,6 @@
 # UI/UX Enhancement — LifeQuest (Reluma Mk42) integration
 
-Status: **UI-01, UI-02, UI-03a, UI-04 and UI-05 done; UI-03b and UI-06 not started.** Frontend only. No API, schema, reward or business-rule change.
+Status: **UI-01 to UI-06 done except UI-03b (assessment step indicator/validation UI, landing hero hierarchy).** Frontend only. No API, schema, reward or business-rule change.
 
 Reference: `ReLuma/` archive and `LifeQuest-Reluma-Mk42.html` (design spec only; nothing imports it).
 Mk42 vs the Mk40 the tracker was built on (see [GAMIFICATION.md §12](GAMIFICATION.md)): adds an optional *Ritme & Tarot*
@@ -21,8 +21,7 @@ module, a brand logo, a **12 px text floor**, **44 px touch targets** and a shop
 | Report API | `GET /api/reports/{token}` validated against the v2 `ReportData` only while the pipeline stores v3, so every v3 report returned **500** | — | **Fixed** (`parse_report_data`, `ReportDataV3`; tests in `tests/test_reports_api.py`) |
 | Language | Marketing and `/dashboard` in English, tracker in Indonesian | — | Open product decision |
 
-Tooling baseline: `tsc --noEmit` passes; `npm run lint` has **no ESLint config** (it prompts interactively);
-`next build` fails on `/create` (pre-existing, `useSearchParams` without Suspense).
+Tooling baseline (before this work): `tsc --noEmit` passed; `npm run lint` had **no ESLint config** (it prompted interactively); `next build` failed on `/create` (`useSearchParams` without Suspense). All three are fixed in UI-06.
 
 ## 2. What changed
 
@@ -83,6 +82,21 @@ Quest titles use Pixelify at 18 px; big counters (`0 / 5`, stat tiles, KPI tiles
 - Layers: `z-modal` is now 70 (above `z-toast` 60); a toast was previously drawn over open dialogs.
 - Not built because the app has no such feature: **Portfolio/document storage** (jobs only store a CV *link*) and a **Settings** page (character edits live in Karakter, timezone is set at onboarding). No placeholder screens were added.
 
+### UI-06 (validation and polish)
+- **Tooling:** added `frontend/.eslintrc.json` (`next/core-web-vitals`) so `npm run lint` runs non-interactively; fixed the 16 pre-existing errors it found (unescaped quotes, `//` text read as comments), rendering unchanged. `/create` is wrapped in `<Suspense>` so `next build` succeeds (31 pages; largest first-load JS: landing 166 kB, report 151 kB, tracker screens 102–119 kB, shared 87 kB).
+- **Accessibility fixes:** heading-level skip on Today (hidden `h2` before the quest list); tracker wrapped in `lang="id"` (document is `en`); `/create` gate screens now have a `<main>`, an `h1` and a status role on the loading text.
+- **Contrast (WCAG 2.1 AA), measured:** danger button was white on red = 2.8:1, now dark on red = 6.6:1; `--color-muted` raised `#8892A4` → `#9AA5B8` (4.2:1 → 5.3:1 on hover panels, token plus the few literals); form-field borders `#2E3B52` → `#5B7190` (≈1.4:1 → 3.7:1 on the input background, WCAG 1.4.11). All other text token pairs were already ≥ 4.5:1 on the surfaces they are used on (table below).
+- **Reduced motion:** all six `motion-safe:` utilities compile to `@media (prefers-reduced-motion: no-preference)`; every unconditional CSS animation has an `animation: none` override under `reduce` (checked by walking the live stylesheets). Boss sprite and landing effects use `usePrefersReducedMotion`.
+
+| Text on → | page `#10141F` | panel `#1C2434` | hover `#243045` |
+|---|---|---|---|
+| text `#F5F5F5` | 16.9 | 14.3 | 12.2 |
+| muted `#9AA5B8` | 7.4 | 6.3 | 5.3 |
+| gold `#F5C542` | 11.3 | 9.6 | 8.2 |
+| blue `#4DA6FF` | 7.2 | 6.1 | 5.2 |
+| green `#5CE27A` | 11.1 | 9.3 | 8.0 |
+| error `#FF6B6B` | 6.6 | 5.6 | 4.8 |
+
 ## 3. Preserved
 Backend and all `/api/game` contracts; reward maths (server-authoritative); Pro gate; auth; onboarding flow and assessment form
 logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log out).
@@ -109,7 +123,10 @@ Level-up banner seen in the real modal at 390 px (95 → 135 XP, LV 2, 1 SP). Sk
 **UI-04b results (real stack, level-2 test account, 390 px; audits also at 768 and 1440 px: 0 / 0 / 0 for Boss and Character):** Ultimate strike produced the `-36` popup (`pixel-hit`), the `hurt` sprite then back to `idle` after ~1.1 s, and the toast with `pixel-slide-in` actually applied; boss HP bar updated. Editor: dirty hint, Batal reset (name back to the saved value, Save disabled), save → toast "Karakter disimpan", editor closed, name updated in the heading and HUD.
 **UI-05 results (real stack, 390 px, Pro test account):** journal save → toast, delete → dialog (focus on Batal), Escape keeps the entry, confirm deletes + toast; job add → toast, status → toast (XP/gold rose: 175 XP/181 gold after the interview step), delete dialog; calendar add → toast, tick done, delete dialog + toast; custom quest add → toast, archive dialog + toast. Free account: tracker shows the new premium screen (6 features, audit 0/0/0), `/dashboard` shows the upgrade panel, and the API still returns 403 for it.
 Audits (0 sub-12 px, 0 short targets, no overflow): journal, jobs, calendar, stats, today at 390 px; calendar, jobs, journal at 768 px; calendar, jobs, journal, stats at 1440 px. Premium screen audited at 390 px only.
-**Not exercised in the browser:** shop-purchase and equip/forge toasts (no account had enough gold or items: cheapest item 120 gold) — same `toast()` call, but untested; error paths; `prefers-reduced-motion`.
+**UI-06 results:** `tsc` clean; `npm run lint` clean; `next build` OK; backend `pytest` 107 passed (re-run after all frontend work). Structural audit on `/dashboard`, 10 tracker routes and `/create` (exactly one h1 and one main, no unnamed buttons/links/fields, no duplicate ids, no `img` without alt, no positive tabindex): clean after the three fixes above. Shop purchase toast ("Pedang Latihan dibeli", gold 206 → 86), unequip ("dilepas") and equip ("dipakai") toasts verified in the browser.
+**Still not exercised:** the forge toast (needs 250 gold), the boss-defeat path (needs a week of damage), and `prefers-reduced-motion` in a real browser setting (verified statically from the CSS only); no screen-reader pass; the report's own palette (`V.*`) contrast was not measured; no automated visual-regression suite exists.
+
+**Previously not exercised in the browser:** shop-purchase and equip/forge toasts (no account had enough gold or items: cheapest item 120 gold) — same `toast()` call, but untested; error paths; `prefers-reduced-motion`.
 
 **Not verified:** 1440 px full-route sweep of the tracker (only the Today screen, quest flow and dashboard were viewed at 1440), Onboarding and the
 Character editor after the text change (not re-opened), `prefers-reduced-motion` behaviour (no motion was added), screen-reader pass,
@@ -125,6 +142,5 @@ backend `pytest` (backend untouched), `next build`.
 ## 6. Roadmap
 - **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy (the API now serves v3), landing hero hierarchy.
 - **UI-04c (optional)** inventory grid layout and forge animation once an account owns items; boss-defeat celebration (the defeat path was not triggered).
-- **UI-06** Accessibility pass, reduced-motion audit, add an ESLint config.
 - **Decision needed: Ritme & Tarot.** Needs a stored birth date (schema change) and an approximate astrology engine; Mk42 makes it optional with no game effects. Not ported.
 - Confirm provenance/licence of the logo and reused sprites before public launch (see GAMIFICATION.md §8).

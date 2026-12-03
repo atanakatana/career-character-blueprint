@@ -15,7 +15,7 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 }
 
 export const RARITY_META: Record<Rarity, { label: string; color: string }> = {
-  common:    { label: 'Umum',      color: '#8892A4' },
+  common:    { label: 'Umum',      color: '#9AA5B8' },
   uncommon:  { label: 'Baik',      color: '#5CE27A' },
   rare:      { label: 'Langka',    color: '#4DA6FF' },
   epic:      { label: 'Epik',      color: '#B98CFF' },

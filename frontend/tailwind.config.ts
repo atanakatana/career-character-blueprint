@@ -18,7 +18,7 @@ const config: Config = {
         'pixel-blue':         '#4DA6FF',
         'pixel-green':        '#5CE27A',
         'pixel-text':         '#F5F5F5',
-        'pixel-muted':        '#8892A4',
+        'pixel-muted':        '#9AA5B8',
         'pixel-border':       '#2E3B52',
         'pixel-error':        '#FF6B6B',
       },

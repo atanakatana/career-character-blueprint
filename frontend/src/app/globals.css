@@ -15,8 +15,9 @@
   --color-blue:         #4DA6FF;
   --color-green:        #5CE27A;
   --color-text:         #F5F5F5;
-  --color-muted:        #8892A4;
+  --color-muted:        #9AA5B8;   /* was #8892A4: 4.2:1 on hover panels, now 5.3:1 */
   --color-border:       #2E3B52;
+  --color-field-border: #5B7190;
   --color-error:        #FF6B6B;
 
   /* Type floor — nothing user-facing renders below this (see docs/UIUX-ENHANCEMENT.md) */
@@ -159,7 +160,7 @@ html { scroll-behavior: smooth; }
   .pixel-btn-danger {
     @apply pixel-btn;
     background-color: var(--color-error);
-    color: #fff;
+    color: var(--color-bg);   /* white on this red was 2.8:1; dark text is 6.6:1 */
     border: 2px solid #b91c1c;
     box-shadow: 4px 4px 0px #7f1d1d;
   }
@@ -178,7 +179,7 @@ html { scroll-behavior: smooth; }
     width: 100%;
     background-color: var(--color-bg);
     color: var(--color-text);
-    border: 2px solid var(--color-border);
+    border: 2px solid var(--color-field-border);   /* WCAG 1.4.11: field edge >= 3:1 */
     font-family: var(--font-inter), sans-serif;
     font-size: 0.9rem;
     padding: 0.6rem 0.8rem;

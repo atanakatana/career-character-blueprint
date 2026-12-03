@@ -104,6 +104,7 @@ export function QuestBoard() {
 
           {board.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{board.error}</p>}
           {board.loading && !b && <PixelLoader label="Memuat quest…" />}
+          {b && <h2 className="sr-only">Quest hari ini</h2>}
           {b && (
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2" aria-label="Daftar quest hari ini">
               {b.quests.map((q) => <QuestCard key={q.key} quest={q} onOpen={setActive} />)}

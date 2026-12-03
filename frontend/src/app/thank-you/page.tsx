@@ -88,7 +88,7 @@ export default function ThankYouPage() {
                 </p>
                 <p className="font-body text-sm text-pixel-muted leading-relaxed">
                   Your blueprint link will arrive by email. Check your spam folder 
-                  if it doesn't appear within 3 days.
+                  if it doesn&apos;t appear within 3 days.
                 </p>
               </div>
             </div>

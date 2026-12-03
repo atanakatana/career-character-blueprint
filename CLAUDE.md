@@ -15,7 +15,7 @@ docker compose exec backend pytest tests/test_game_rewards.py -k crit   # one fi
 ```
 
 - Dependencies are installed at image build time. After editing `backend/requirements.txt`, rebuild: `docker compose build --no-cache backend worker`.
-- Frontend (from `frontend/`): `npm run dev`, `npm run lint`, `npx tsc --noEmit`. There is no frontend test suite.
+- Frontend (from `frontend/`): `npm run dev`, `npm run lint`, `npx tsc --noEmit`. There is no frontend test suite (verification is `tsc`, `lint`, `next build` and manual/browser checks).
 - URLs: app `localhost:3000`, API `localhost:8000` (docs at `/docs`), nginx on `:80`.
 
 ## Backend (`backend/app`)
@@ -52,7 +52,7 @@ Full design in [docs/GAMIFICATION.md](docs/GAMIFICATION.md). The invariants to p
 - Game sprites and assets are static files in `frontend/public/game/`. LPC credits are in `public/game/lpc/credits.json` and surfaced on the credits page. Add credits when adding LPC layers.
 - Respect `usePrefersReducedMotion` for any new animation.
 - Type floor is 12px: use `text-label` / `text-label-lg` (with `font-body font-semibold`), never `text-[0.Xrem]` below `0.75rem`; Pixelify Sans mis-draws digits, so numbers use Inter or Press Start 2P. Interactive elements need `min-h-touch-sm max-lg:min-h-touch`. The signed-in shell is `components/layout/AppTopBar.tsx`. Details: [docs/UIUX-ENHANCEMENT.md](docs/UIUX-ENHANCEMENT.md).
-- `next build` currently fails on `/create` because `useSearchParams()` lacks a Suspense boundary. This predates the tracker work; don't mistake it for a regression.
+- `npm run lint` and `next build` both pass. `useSearchParams()` pages need a `<Suspense>` boundary (see `app/create/page.tsx`) or the build fails on that route.
 
 ## Misc
 

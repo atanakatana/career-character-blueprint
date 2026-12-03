@@ -153,7 +153,7 @@ function SectionCharacterData({ rd, report }: { rd: ReportDataV3; report: Bluepr
           {report.character_title}
         </div>
         <div style={{ textAlign: 'center', color: V.cyan, fontSize: 20, fontStyle: 'italic', marginBottom: 20, paddingBottom: 18, borderBottom: `2px dashed ${V.frame}` }}>
-          "{rd.character_tagline}"
+          &quot;{rd.character_tagline}&quot;
         </div>
         {[
           { k: 'CHARACTER CODE',  v: `${sub.mbti_type} × ${sub.hd_type}` },
@@ -435,7 +435,7 @@ function V3Report({ report }: { report: BlueprintReportResponse }) {
           </div>
           {rd.character_tagline && (
             <div style={{ fontSize: 22, color: V.ink2, marginBottom: 30, fontStyle: 'italic' }}>
-              "{rd.character_tagline}"
+              &quot;{rd.character_tagline}&quot;
             </div>
           )}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', maxWidth: 560, margin: '0 auto' }}>
@@ -480,7 +480,7 @@ function V3Report({ report }: { report: BlueprintReportResponse }) {
           </div>
           <div style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 13, color: V.ink2, marginBottom: 8 }}>CAREER BLUEPRINT</div>
           <div style={{ fontSize: 19, color: V.ink3, letterSpacing: '0.05em' }}>
-            {sub.nickname} // {sub.mbti_type} // {sub.hd_type} // {sub.hd_profile.split('—')[0].trim()} // {sub.hd_authority}
+            {sub.nickname} {'//'} {sub.mbti_type} {'//'} {sub.hd_type} {'//'} {sub.hd_profile.split('—')[0].trim()} {'//'} {sub.hd_authority}
           </div>
           <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center', gap: 16 }}>
             <Link href="/"><button style={{ fontFamily: 'var(--font-inter)', fontWeight: 600, fontSize: 12, color: V.gold, background: 'transparent', border: `2px solid ${V.gold}`, padding: '10px 16px', minHeight: 44, cursor: 'pointer', letterSpacing: '0.05em' }}>◀ HOME</button></Link>
