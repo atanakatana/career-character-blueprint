@@ -48,7 +48,7 @@ Full design in [docs/GAMIFICATION.md](docs/GAMIFICATION.md). The invariants to p
 ## Frontend (`frontend/src`)
 
 - Next.js 14 App Router + TypeScript + Tailwind. Pixel-art design system. Shared UI is in `components/ui`; API clients are `lib/api.ts` and `lib/adminApi.ts`.
-- The tracker lives at `app/dashboard/tracker/*`. Its `layout.tsx` handles the Pro gate, onboarding and HUD. Components are in `components/game/`, and its API client, types and sprite code are in `lib/game/`.
+- The tracker lives at `app/dashboard/tracker/*`. Its `layout.tsx` handles the Pro gate and onboarding, then renders `components/game/TrackerShell.tsx` (sidebar / tab bar / top HUD). Components are in `components/game/`, and its API client, types and sprite code are in `lib/game/`.
 - Game sprites and assets are static files in `frontend/public/game/`. LPC credits are in `public/game/lpc/credits.json` and surfaced on the credits page. Add credits when adding LPC layers.
 - Respect `usePrefersReducedMotion` for any new animation.
 - `next build` currently fails on `/create` because `useSearchParams()` lacks a Suspense boundary. This predates the tracker work; don't mistake it for a regression.

@@ -3,16 +3,18 @@
 import { cn } from '@/lib/utils'
 import { fmt } from '@/lib/game/ui'
 import type { GameState } from '@/lib/game/types'
+import { Icon } from './icons'
 
 export function LevelBadge({ level, className }: { level: number; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center justify-center min-w-[2.6rem] px-2 py-1 bg-pixel-gold text-pixel-bg font-press text-[0.5rem] border-2 border-pixel-gold-dark', className)}
+    <span className={cn('inline-flex items-center justify-center min-w-[2.6rem] px-2 py-1 bg-pixel-gold text-pixel-bg font-press text-[0.5rem] border-2 border-pixel-gold-dark shadow-pixel-sm', className)}
       aria-label={`Level ${level}`}>
       LV {level}
     </span>
   )
 }
 
+/** Segmented "pixel" bar: the fill is cut into ticks so progress reads in discrete steps. */
 export function XPProgressBar({ into, need, className }: { into: number; need: number; className?: string }) {
   const pct = Math.min(100, Math.round((into / Math.max(1, need)) * 100))
   return (
@@ -20,9 +22,11 @@ export function XPProgressBar({ into, need, className }: { into: number; need: n
       <div className="flex justify-between font-press text-[0.38rem] text-pixel-muted">
         <span>XP</span><span>{fmt(into)} / {fmt(need)}</span>
       </div>
-      <div className="h-3 w-full border-2 border-pixel-border bg-pixel-panel" role="progressbar"
+      <div className="relative h-3 w-full border-2 border-pixel-border bg-[#0b111c]" role="progressbar"
         aria-label="Progres XP level ini" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full bg-pixel-gold motion-safe:transition-[width] motion-safe:duration-500" style={{ width: `${pct}%` }} />
+        <div className="h-full bg-gradient-to-b from-[#ffe08a] to-pixel-gold motion-safe:transition-[width] motion-safe:duration-500" style={{ width: `${pct}%` }} />
+        <div aria-hidden className="absolute inset-0 pointer-events-none"
+          style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(11,17,28,.85) calc(5% - 2px) 5%)' }} />
       </div>
     </div>
   )
@@ -40,13 +44,15 @@ export function StreakIndicator({ streak, compact = false }: { streak: GameState
   const lit = streak.status === 'active' || streak.status === 'pending' || streak.status === 'protected'
   return (
     <div className="flex items-center gap-2" title={STREAK_COPY[streak.status]}>
-      <span className={cn('text-lg leading-none', lit ? '' : 'grayscale opacity-60')} aria-hidden>🔥</span>
+      <Icon name="flame" size={compact ? 18 : 22} className={lit ? 'text-[#ff9f43]' : 'text-pixel-muted opacity-60'} />
       <div className="leading-tight">
         <p className="font-press text-[0.5rem] text-pixel-text">{streak.current} hari</p>
         {!compact && <p className="font-body text-xs text-pixel-muted">{STREAK_COPY[streak.status]}</p>}
       </div>
       {streak.shields > 0 && (
-        <span className="font-press text-[0.4rem] text-pixel-blue" aria-label={`${streak.shields} tameng streak`}>🛡{streak.shields}</span>
+        <span className="inline-flex items-center gap-1 font-press text-[0.4rem] text-pixel-blue" aria-label={`${streak.shields} tameng streak`}>
+          <Icon name="shield" size={14} />{streak.shields}
+        </span>
       )}
     </div>
   )
@@ -54,27 +60,31 @@ export function StreakIndicator({ streak, compact = false }: { streak: GameState
 
 export function GoldCounter({ gold }: { gold: number }) {
   return (
-    <span className="font-press text-[0.5rem] text-pixel-gold" aria-label={`${gold} gold`}>◆ {fmt(gold)}</span>
+    <span className="inline-flex items-center gap-1.5 font-press text-[0.5rem] text-pixel-gold" aria-label={`${gold} gold`}>
+      <Icon name="coin" size={16} />{fmt(gold)}
+    </span>
   )
 }
 
+/** Top bar of the tracker: identity, XP meter and the three always-visible currencies. */
 export function Hud({ state }: { state: GameState }) {
   const p = state.progress
   return (
-    <section aria-label="Status karakter" className="pixel-panel p-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
-      <div className="space-y-2 min-w-0">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <LevelBadge level={p.level} />
-          <span className="font-pixel text-base text-pixel-text truncate">{state.character.name}</span>
-          <span className="font-press text-[0.4rem] text-pixel-muted uppercase">{p.rank.rank}</span>
-        </div>
-        <XPProgressBar into={p.xp_into_level} need={p.xp_for_next} />
+    <section aria-label="Status karakter"
+      className="pixel-panel p-3 sm:p-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(200px,320px)_auto] lg:items-center">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+        <LevelBadge level={p.level} />
+        <span className="font-pixel text-lg text-pixel-text truncate">{state.character.name}</span>
+        <span className="font-press text-[0.4rem] text-pixel-muted uppercase">{p.rank.rank}</span>
       </div>
+      <XPProgressBar into={p.xp_into_level} need={p.xp_for_next} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <GoldCounter gold={p.gold} />
         <StreakIndicator streak={state.streak} compact />
         {p.skill_points > 0 && (
-          <span className="font-press text-[0.4rem] text-pixel-green" aria-label={`${p.skill_points} poin skill`}>✦ {p.skill_points} SP</span>
+          <span className="inline-flex items-center gap-1 font-press text-[0.4rem] text-pixel-green" aria-label={`${p.skill_points} poin skill`}>
+            <Icon name="spark" size={14} />{p.skill_points} SP
+          </span>
         )}
       </div>
     </section>

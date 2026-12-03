@@ -6,6 +6,7 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelSelect } from '@/components/ui/PixelSelect'
 import { useGame } from './GameProvider'
+import { PageHeader } from './PageHeader'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { JOB_STATUS_META, fmtDate } from '@/lib/game/ui'
@@ -48,18 +49,14 @@ export function JobHunt() {
   const d = jobs.data
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-pixel text-xl text-pixel-text">Job Hunt</h1>
-          <p className="font-body text-sm text-pixel-muted">Catat tiap lamaran. XP kecil diberikan sekali per tahap (maks 3 hadiah lamaran per hari).</p>
-        </div>
+      <PageHeader icon="jobs" kicker="Karier" title="Job Hunt" subtitle="Catat tiap lamaran. XP kecil diberikan sekali per tahap (maks 3 hadiah lamaran per hari).">
         <PixelButton variant="primary" size="sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Tutup' : '+ Lamaran Baru'}</PixelButton>
-      </header>
+      </PageHeader>
 
       {d && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3" role="group" aria-label="Ringkasan pipeline">
           {ORDER.map((s) => (
-            <div key={s} className="pixel-panel-subtle p-3">
+            <div key={s} className="pixel-panel-subtle p-3 border-t-4" style={{ borderTopColor: JOB_STATUS_META[s].color }}>
               <p className="font-press text-[0.36rem]" style={{ color: JOB_STATUS_META[s].color }}>{JOB_STATUS_META[s].label.toUpperCase()}</p>
               <p className="font-pixel text-2xl text-pixel-text">{d.counts[s] ?? 0}</p>
             </div>
@@ -86,7 +83,7 @@ export function JobHunt() {
 
       <ul className="space-y-3">
         {(d?.jobs ?? []).map((j) => (
-          <li key={j.id} className="pixel-panel-subtle p-4 space-y-2">
+          <li key={j.id} className="relative pixel-panel-subtle p-4 pl-5 space-y-2 overflow-hidden"><span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: JOB_STATUS_META[j.status].color }} />
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-pixel text-base text-pixel-text">{j.company}</p>

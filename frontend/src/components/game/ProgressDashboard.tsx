@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { PixelPanel } from '@/components/ui/PixelPanel'
+import { PageHeader } from './PageHeader'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { CATEGORY_META, fmt, fmtDate } from '@/lib/game/ui'
@@ -18,9 +19,9 @@ function Delta({ n }: { n: number }) {
 
 function Kpi({ label, value, delta }: { label: string; value: string; delta?: number }) {
   return (
-    <div className="pixel-panel-subtle p-3">
+    <div className="pixel-panel-subtle p-3 border-t-4 border-t-pixel-gold">
       <p className="font-press text-[0.36rem] text-pixel-muted">{label}</p>
-      <p className="font-press text-[0.8rem] text-pixel-text my-1">{value}</p>
+      <p className="font-pixel text-2xl text-pixel-text my-1 leading-none">{value}</p>
       {delta !== undefined && <p className="font-body text-xs"><Delta n={delta} /></p>}
     </div>
   )
@@ -70,18 +71,14 @@ export function ProgressDashboard() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-pixel text-xl text-pixel-text">Statistik</h1>
-          <p className="font-body text-sm text-pixel-muted">Dihitung dari catatan nyata quest, jurnal, dan boss-mu — tidak ada angka yang diperkirakan.</p>
-        </div>
+      <PageHeader icon="stats" kicker="Karier" title="Statistik" subtitle="Dihitung dari catatan nyata quest, jurnal, dan boss-mu — tidak ada angka yang diperkirakan.">
         <div role="group" aria-label="Rentang waktu" className="flex gap-1">
           {RANGES.map(([r, label]) => (
             <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}
-              className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', range === r ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{label}</button>
+              className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', range === r ? 'border-pixel-gold text-pixel-gold bg-pixel-panel shadow-pixel-sm' : 'border-pixel-border text-pixel-muted hover:text-pixel-text')}>{label}</button>
           ))}
         </div>
-      </header>
+      </PageHeader>
       {a.error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{a.error}</p>}
       {a.loading && !d && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
       {d && (

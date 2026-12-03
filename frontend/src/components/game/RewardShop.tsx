@@ -5,9 +5,11 @@ import { PixelPanel } from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { ItemIcon, ItemStats, RarityTag } from './ItemCard'
 import { useGame } from './GameProvider'
+import { PageHeader } from './PageHeader'
+import { Icon } from './icons'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
-import { SLOT_LABEL, fmt, fmtDate } from '@/lib/game/ui'
+import { RARITY_META, SLOT_LABEL, fmt, fmtDate } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import type { ShopView } from '@/lib/game/types'
 
@@ -35,17 +37,15 @@ export function RewardShop() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-pixel text-xl text-pixel-text">Toko Hadiah</h1>
-          <p className="font-body text-sm text-pixel-muted">Belanjakan gold hasil quest-mu. Gold tidak bisa dibeli dengan uang sungguhan.</p>
-        </div>
-        <span className="font-press text-[0.55rem] text-pixel-gold" aria-live="polite">◆ {fmt(s.gold)}</span>
-      </header>
+      <PageHeader icon="shop" kicker="Dunia" title="Toko Hadiah" subtitle="Belanjakan gold hasil quest-mu. Gold tidak bisa dibeli dengan uang sungguhan.">
+        <span className="inline-flex items-center gap-2 px-3 py-2 border-2 border-pixel-gold text-pixel-gold font-press text-[0.55rem]" aria-live="polite" aria-label={`${s.gold} gold`}>
+          <Icon name="coin" size={18} />{fmt(s.gold)}
+        </span>
+      </PageHeader>
 
       <PixelPanel padding="md" className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-press text-[0.5rem] text-pixel-text">🛡 {s.shield.name} <span className="text-pixel-muted">({s.shield.owned}/{s.shield.cap})</span></p>
+          <p className="inline-flex items-center gap-2 font-press text-[0.5rem] text-pixel-text"><Icon name="shield" size={16} className="text-pixel-blue" />{s.shield.name} <span className="text-pixel-muted">({s.shield.owned}/{s.shield.cap})</span></p>
           <p className="font-body text-xs text-pixel-muted">{s.shield.desc}</p>
         </div>
         <PixelButton size="sm" variant="secondary" disabled={!s.shield.affordable || busy === s.shield.id} onClick={() => buy(s.shield.id, s.shield.name)}>
@@ -56,7 +56,7 @@ export function RewardShop() {
       <div role="group" aria-label="Filter kategori" className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
-            className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', filter === f ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>
+            className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', filter === f ? 'border-pixel-gold text-pixel-gold bg-pixel-panel shadow-pixel-sm' : 'border-pixel-border text-pixel-muted hover:text-pixel-text')}>
             {f === 'all' ? 'Semua' : SLOT_LABEL[f]}
           </button>
         ))}
@@ -65,7 +65,7 @@ export function RewardShop() {
 
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (
-          <li key={i.id} className="pixel-panel-subtle p-3 flex gap-3">
+          <li key={i.id} className={cn('pixel-panel-subtle p-3 flex gap-3 border-t-4', i.owned && 'bg-[#16231f]')} style={{ borderTopColor: RARITY_META[i.rarity].color }}>
             <ItemIcon item={i} size={56} />
             <div className="min-w-0 flex-1 space-y-1">
               <p className="font-press text-[0.45rem] text-pixel-text">{i.name}</p>

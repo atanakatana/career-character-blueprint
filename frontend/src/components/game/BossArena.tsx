@@ -8,6 +8,7 @@ import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { CATEGORY_META, fmt } from '@/lib/game/ui'
 import { useGame } from './GameProvider'
+import { cn } from '@/lib/utils'
 import type { BossInfo, BossView } from '@/lib/game/types'
 
 /** 4-frame 32px strip scaled up; stays on frame 0 when motion is reduced. */
@@ -61,10 +62,16 @@ export function BossArena() {
           <p className="font-press text-[0.4rem] text-pixel-gold">{b.modifier.name.toUpperCase()}</p>
         </div>
         <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-center">
-          <div className="flex justify-center"><BossSprite boss={b.boss} anim={b.defeated ? 'hurt' : 'idle'} /></div>
+          {/* Arena stage: boss-colour glow over a night gradient, with a floor line under the sprite. */}
+          <div className="relative flex justify-center items-end h-[210px] sm:w-[230px] border-2 border-pixel-border overflow-hidden"
+            style={{ background: `radial-gradient(ellipse at 50% 70%, ${b.boss.color}33 0%, transparent 65%), linear-gradient(#0b111c, #141c2b)` }}>
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-8 border-t-2 border-pixel-border bg-[#0b111c]"
+              style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 22px, rgba(255,255,255,.04) 22px 24px)' }} />
+            <div className={cn('relative mb-5', !b.defeated && 'motion-safe:animate-pixel-float')}><BossSprite boss={b.boss} anim={b.defeated ? 'hurt' : 'idle'} /></div>
+          </div>
           <div className="space-y-3">
             <div>
-              <h1 className="font-pixel text-xl" style={{ color: b.boss.color }}>{b.boss.name}</h1>
+              <h1 className="font-pixel text-2xl" style={{ color: b.boss.color }}>{b.boss.name}</h1>
               <p className="font-press text-[0.38rem] text-pixel-muted">{b.boss.tag.toUpperCase()}</p>
             </div>
             <p className="font-body text-sm text-pixel-text">{b.boss.desc}</p>
@@ -72,13 +79,20 @@ export function BossArena() {
               <div className="flex justify-between font-press text-[0.4rem] mb-1">
                 <span className="text-pixel-error">HP</span><span>{fmt(b.hp)} / {fmt(b.hp_max)}</span>
               </div>
-              <div className="h-4 border-2 border-pixel-border bg-pixel-panel" role="progressbar" aria-label="HP boss"
+              <div className="relative h-4 border-2 border-pixel-border bg-[#0b111c]" role="progressbar" aria-label="HP boss"
                 aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                 <div className="h-full motion-safe:transition-[width] motion-safe:duration-500" style={{ width: `${pct}%`, background: b.boss.color }} />
+                <div aria-hidden className="absolute inset-0 pointer-events-none"
+                  style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(11,17,28,.85) calc(10% - 2px) 10%)' }} />
               </div>
             </div>
+            <ul className="flex flex-wrap gap-2 font-press text-[0.36rem]" aria-label="Ringkasan pertarungan">
+              <li className="px-2 py-1 border-2 border-pixel-border text-pixel-muted">{b.hits} SERANGAN</li>
+              <li className="px-2 py-1 border-2 border-pixel-border text-pixel-muted">{fmt(b.damage_total)} DAMAGE</li>
+              <li className="px-2 py-1 border-2" style={{ borderColor: weak.color, color: weak.color }}>LEMAH {weak.glyph} {weak.label.toUpperCase()}</li>
+            </ul>
             <p className="font-body text-sm text-pixel-muted">
-              <b style={{ color: weak.color }}>Kelemahan: {weak.glyph} {weak.label}</b> — quest kategori ini memberi damage ×1,8. {b.boss.hint}
+              Quest kategori <b style={{ color: weak.color }}>{weak.label}</b> memberi damage ×1,8. {b.boss.hint}
             </p>
           </div>
         </div>

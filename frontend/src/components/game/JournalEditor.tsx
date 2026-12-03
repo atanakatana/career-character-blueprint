@@ -5,6 +5,7 @@ import { PixelPanel } from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelTextarea } from '@/components/ui/PixelTextarea'
 import { useGame } from './GameProvider'
+import { PageHeader } from './PageHeader'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { CATEGORY_META, fmtDate, localIso } from '@/lib/game/ui'
@@ -51,7 +52,7 @@ export function JournalEditor() {
   const recent = entries.data?.items ?? []
   return (
     <div className="space-y-5">
-      <h1 className="font-pixel text-xl text-pixel-text">Jurnal</h1>
+      <PageHeader icon="journal" kicker="Utama" title="Jurnal" subtitle="Refleksi singkat tiap hari. Menulis jurnal tidak memberi XP — ini ruang untukmu." />
       <PixelPanel padding="md" className="space-y-4">
         <div className="flex flex-wrap items-end gap-3">
           <div>
@@ -100,7 +101,7 @@ export function JournalEditor() {
         {timeline.data && timeline.data.items.length === 0 && <p className="font-body text-sm text-pixel-muted">Belum ada aktivitas. Selesaikan quest pertamamu untuk memulai catatan ini.</p>}
         <ol className="space-y-3">
           {(timeline.data?.items ?? []).map((t, i) => (
-            <li key={`${t.at}-${i}`} className="border-l-2 border-pixel-border pl-3">
+            <li key={`${t.at}-${i}`} className="relative border-l-2 border-pixel-border pl-4"><span aria-hidden className="absolute -left-[5px] top-1.5 w-2 h-2" style={{ background: t.category ? CATEGORY_META[t.category].color : '#F5C542' }} />
               <p className="font-press text-[0.36rem] text-pixel-muted">{TYPE_LABEL[t.type]} · {fmtDate(t.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
               <p className="font-body text-sm text-pixel-text">{t.title}{t.crit ? ' ✦' : ''}{t.xp ? <span className="text-pixel-gold"> +{t.xp} XP</span> : null}</p>
               {t.detail && <p className="font-body text-sm text-pixel-muted whitespace-pre-wrap">{t.detail}</p>}

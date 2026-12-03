@@ -6,6 +6,7 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelSelect } from '@/components/ui/PixelSelect'
 import { useGame } from './GameProvider'
+import { PageHeader } from './PageHeader'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { EVENT_KIND_LABEL, MONTHS, WEEKDAYS, fmtDate } from '@/lib/game/ui'
@@ -52,7 +53,7 @@ export function ProductivityCalendar() {
 
   return (
     <div className="space-y-5">
-      <h1 className="font-pixel text-xl text-pixel-text">Kalender &amp; Agenda</h1>
+      <PageHeader icon="calendar" kicker="Utama" title="Kalender & Agenda" subtitle="Jadwal interview, deadline, dan jejak quest harianmu." />
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <PixelPanel padding="md" className="space-y-3">
           <div className="flex items-center justify-between">
@@ -72,7 +73,7 @@ export function ProductivityCalendar() {
                   aria-label={`${d} ${MONTHS[ym.month - 1]}: ${info?.quests ?? 0} quest, ${evCount(d)} acara${info?.journal ? ', ada jurnal' : ''}${info?.rest ? ', hari istirahat' : ''}`}
                   onClick={() => setSel(iso(d))}
                   className={cn('aspect-square min-h-[2.75rem] border-2 p-1 text-left flex flex-col justify-between',
-                    on ? 'border-pixel-gold bg-pixel-panel-hover' : 'border-pixel-border', today && 'ring-1 ring-pixel-blue')}>
+                    on ? 'border-pixel-gold bg-pixel-panel-hover' : 'border-pixel-border', today && 'ring-2 ring-pixel-blue ring-offset-1 ring-offset-pixel-bg')}>
                   <span className="font-press text-[0.4rem] text-pixel-text">{d}</span>
                   <span className="flex flex-wrap gap-0.5 items-center" aria-hidden>
                     {info && info.quests > 0 && <span className="font-press text-[0.3rem] text-pixel-green">⚔{info.quests}</span>}

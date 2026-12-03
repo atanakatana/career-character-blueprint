@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { useGame } from './GameProvider'
+import { PageHeader } from './PageHeader'
+import { Icon } from './icons'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { cn } from '@/lib/utils'
@@ -30,13 +32,12 @@ export function SkillTree() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-pixel text-xl text-pixel-text">Skill Tree</h1>
-          <p className="font-body text-sm text-pixel-muted">1 SP didapat tiap naik level. Tiap node menaikkan atribut cabangnya — dan atribut itu punya efek nyata.</p>
-        </div>
-        <span className="font-press text-[0.5rem] text-pixel-green" aria-live="polite">✦ {t.skill_points} SP tersedia</span>
-      </header>
+      <PageHeader icon="skills" kicker="Dunia" title="Skill Tree"
+        subtitle="1 SP didapat tiap naik level. Tiap node menaikkan atribut cabangnya — dan atribut itu punya efek nyata.">
+        <span className="inline-flex items-center gap-2 px-3 py-2 border-2 border-pixel-green text-pixel-green font-press text-[0.5rem]" aria-live="polite">
+          <Icon name="spark" size={16} />{t.skill_points} SP tersedia
+        </span>
+      </PageHeader>
       {state.career.linked && t.branches.some((b) => b.recommended) && (
         <PixelPanel variant="accent" padding="sm" role="note">
           <p className="font-body text-sm">Cabang bertanda <b>★ Disarankan</b> cocok dengan keterampilan di Career Blueprint-mu.</p>
@@ -46,15 +47,20 @@ export function SkillTree() {
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {t.branches.map((b) => (
-          <PixelPanel key={b.id} padding="md" className="space-y-3" style={{ borderColor: b.recommended ? b.color : undefined }}>
+          <PixelPanel key={b.id} padding="md" className="space-y-3 relative overflow-hidden" style={{ borderColor: b.recommended ? b.color : undefined }}>
+            <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ background: b.color }} />
             <div>
               <h2 className="font-press text-[0.55rem]" style={{ color: b.color }}>{b.name.toUpperCase()}</h2>
               <p className="font-body text-xs text-pixel-muted">Atribut: {b.attribute_label} ({b.attribute_value})</p>
               {b.recommended && <p className="font-press text-[0.36rem] text-pixel-gold mt-1">★ DISARANKAN · {b.recommended_reasons.join(', ')}</p>}
             </div>
-            <ol className="space-y-2">
+            <ol className="space-y-2 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-pixel-border before:content-['']">
               {b.nodes.map((n) => (
-                <li key={n.id} className={cn('border-2 p-3 space-y-1.5', n.state === 'have' ? 'border-pixel-green' : n.state === 'ready' ? 'border-pixel-gold' : 'border-pixel-border opacity-80')}>
+                <li key={n.id} className={cn('relative ml-6 border-2 p-3 space-y-1.5', n.state === 'have' ? 'border-pixel-green bg-[#16231f]' : n.state === 'ready' ? 'border-pixel-gold bg-pixel-panel-hover' : 'border-pixel-border opacity-80')}>
+                  <span aria-hidden className={cn('absolute -left-[1.6rem] top-3 w-4 h-4 border-2 grid place-items-center',
+                    n.state === 'have' ? 'border-pixel-green bg-pixel-green text-pixel-bg' : n.state === 'ready' ? 'border-pixel-gold bg-pixel-bg' : 'border-pixel-border bg-pixel-bg')}>
+                    {n.state === 'have' && <Icon name="check" size={10} strokeWidth={4} />}
+                  </span>
                   <div className="flex justify-between gap-2">
                     <p className="font-press text-[0.42rem] text-pixel-text">T{n.tier} · {n.name}</p>
                     <span className="font-press text-[0.36rem] text-pixel-muted">{n.cost} SP</span>

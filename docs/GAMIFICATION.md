@@ -6,14 +6,14 @@ prototype (a single HTML file persisting to `localStorage`) and re-implemented o
 the project's own stack: **FastAPI + PostgreSQL + Next.js**, with the server as the
 only source of truth for XP, gold, streaks, bosses and inventory.
 
-- Frontend entry: `/dashboard/tracker` (tabs: Quest · Boss · Karakter · Skill · Toko · Jurnal · Kalender · Statistik · Lamaran)
+- Frontend entry: `/dashboard/tracker` (Hari Ini · Boss · Karakter · Skill · Toko · Jurnal · Kalender · Statistik · Lamaran; sidebar on desktop, tab bar on phones — see §12)
 - Backend: `/api/game/*` (all Pro-only except `GET /api/game/access`)
 - Game rules / maths: `backend/app/game/`
 
 ## 1. Architecture
 
 ```
-frontend/src/app/dashboard/tracker/    layout.tsx = Pro gate + onboarding + HUD + tabs; one page per tab
+frontend/src/app/dashboard/tracker/    layout.tsx = Pro gate + onboarding, then <TrackerShell/>; one page per tab
 frontend/src/components/game/          QuestCard, QuestBoard, QuestDetailModal, BossArena, SkillTree, RewardShop,
                                        CharacterProfile/Equipment/Sprite, CompanionWidget, JournalEditor,
                                        ProductivityCalendar, ProgressDashboard, JobHunt, Hud (LevelBadge,
@@ -195,3 +195,21 @@ falls back to a fixed example plan), `DEV_UNLOCK_HABIT_TRACKER` (dev only).
 - Item sprites for armour/boots/helm in the shop are glyphs; quest/boss art is reused, not newly generated.
 - Frontend has no automated tests (none exist in the repo); verified manually in a browser (desktop + 375 px mobile).
 - `next build` currently fails on `/create` (pre-existing: `useSearchParams()` needs a `<Suspense>` boundary); unrelated to this feature.
+
+## 12. UI refresh (ReLuma Mk40 "Ringkas" reference)
+
+Frontend-only pass; no API, schema or reward logic changed. Reference material: `ReLuma/` (HTML + Documentation/Source-Kit zips;
+the documentation is Indonesian, see its `handoff/01-BLUEPRINT-PRODUK.md` "Tata letak Ringkas").
+
+- `components/game/TrackerShell.tsx` — sidebar (≥ `lg`: hero card, gold/SP, nav grouped Utama / Karier / Dunia / Bantuan) and a
+  phone tab bar (Hari Ini · Boss · Karakter · Jurnal · Lainnya sheet). Replaces the old horizontal tab strip.
+- `Hud.tsx` — top meter bar with a segmented XP bar; `icons.tsx` — small inline SVG icon set (no new dependency).
+- `QuestBoard.tsx` ("Hari Ini") — big done/total count with pips, then quest cards; side column with `TodayWidgets.tsx`
+  (`BossMini`, `StatTiles`, `AgendaMini` = next 14 days from `/calendar`, `CareerTeaser`). All values come from existing endpoints.
+- `QuestCard.tsx` — category colour strip, XP/gold chips, difficulty pips; `BossArena.tsx` — arena stage, segmented HP, weakness chip.
+- Deliberately **not** ported from the reference: the camp/village map, NPCs, Poro dialogue, audio/BGM, finance tracker, CV scanner and
+  credit wallet (see §2). Reference state lived in `localStorage`; ours stays server-authoritative.
+- `PageHeader.tsx` gives every screen the same icon tile / kicker / title block. Skill tree (branch colour strip + node connector line),
+  Shop (rarity-coloured cards, coin icon), Journal (coloured timeline markers), Calendar, Stats (KPI accent tiles) and Job Hunt
+  (status-coloured pipeline tiles and cards) were restyled with it. Logic and API calls in those components are unchanged.
+- Not restyled: the Character editor and the Onboarding flow keep their previous look inside the new shell.
