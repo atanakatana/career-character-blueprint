@@ -18,7 +18,7 @@ module, a brand logo, a **12 px text floor**, **44 px touch targets** and a shop
 | Tracker screens (Today, Boss, Skills, Shop, Journal, Calendar, Jobs, Stats) | Good structure, server-backed | Same | Kept; type and touch only |
 | Landing, Report, Create form, Pricing, Thank-you, Login/Register | ~80 tiny-text classes, 128 sub-12 px elements on the landing at 390 px, 8 px panel overflow, truncated radar labels | 12 px floor, 44 px targets | **Fixed (UI-03a)**: 0 sub-12 px, 0 short targets, no panel overflow. Heavy motion untouched |
 | Character editor / Onboarding (LifeQuest) | Not restyled; no live preview beside the form | Large preview next to the form | **Not done (UI-04)** |
-| Report API | `GET /api/reports/{token}` validates against the v2 `ReportData` only, but the AI pipeline stores v3 (`system_message`, `career_arenas`, …). A v3 report returns **500 "Report data is malformed"** | — | **Backend bug, not changed here** (see §5) |
+| Report API | `GET /api/reports/{token}` validated against the v2 `ReportData` only while the pipeline stores v3, so every v3 report returned **500** | — | **Fixed** (`parse_report_data`, `ReportDataV3`; tests in `tests/test_reports_api.py`) |
 | Language | Marketing and `/dashboard` in English, tracker in Indonesian | — | Open product decision |
 
 Tooling baseline: `tsc --noEmit` passes; `npm run lint` has **no ESLint config** (it prompts interactively);
@@ -87,13 +87,13 @@ backend `pytest` (backend untouched), `next build`.
 
 ## 5. Known limitations / exceptions
 - Landing decorative layers (aurora, spinning rings) are wider than the viewport inside `overflow-hidden` sections; no horizontal scroll.
-- **Report API bug (backend, out of scope):** `reports.py` runs `ReportData(**report.report_data)` (v2 schema) on data written by `AIOutput.to_report_data()` (v3). Every v3 report 500s, so the v3 report UI is currently unreachable through the API. Fix = validate v3 or return the raw dict; needs a decision because it touches the API contract.
+- **Report API (fixed, backend):** `reports.py` now picks the schema by the v3 marker (`system_message`): `ReportDataV3` (lenient mirror of `AIOutput` minus `character_title`) or legacy `ReportData`; malformed data still returns 500. Response shape for v2 is unchanged; v3 adds the v3 fields. 4 new tests; full suite 107 passed. Browser check: the page received 200 for a v3 report from the real API, but with the Browser pane hidden the report stayed on its loading transition, so the real-API render was not seen (the same payload rendered at 390 px earlier via a mock).
 - The `/create` flow (assessment) got legibility/touch fixes only: step logic, questions and scoring are untouched; no new progress/validation UI yet.
 - Disabled buttons ("SP KURANG", "TERKUNCI") are dimmed to 45 % opacity and read as low-contrast.
 - `/dashboard` and the top bar are English while the tracker is Indonesian.
 
 ## 6. Roadmap
-- **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy once the API bug is fixed, landing hero hierarchy.
+- **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy (the API now serves v3), landing hero hierarchy.
 - **UI-04** Onboarding/Character with live sprite preview (Mk42 layout), shop category bar, toast notifications, level-up celebration.
 - **UI-05** Journal, Calendar, Jobs, Settings polish; empty/loading states.
 - **UI-06** Accessibility pass, reduced-motion audit, add an ESLint config.
