@@ -114,14 +114,14 @@ export function ProductivityCalendar() {
                   <ul className="space-y-2">
                     {agenda.events.map((e) => (
                       <li key={e.id} className="flex items-center gap-1 border-2 border-pixel-border bg-lq-inner py-1 pl-1 pr-1.5">
-                        <label className="grid h-10 w-10 flex-none cursor-pointer place-items-center">
+                        <label className="grid h-11 w-11 flex-none cursor-pointer place-items-center min-[1000px]:h-10 min-[1000px]:w-10">
                           <input type="checkbox" checked={e.done} onChange={() => toggle(e.id)} aria-label={`Tandai selesai: ${e.title}`} className="h-5 w-5 cursor-pointer [accent-color:#F5C542]" />
                         </label>
                         <div className="min-w-0 flex-1">
                           <p className={cn('break-words font-body text-sm font-semibold', e.done ? 'text-pixel-muted line-through' : 'text-white')}>{e.title}</p>
                           <p className="font-body text-xs text-lq-label">{EVENT_KIND_LABEL[e.kind] ?? e.kind}{e.start_time ? ` · ${e.start_time}${e.end_time ? `–${e.end_time}` : ''}` : ''}</p>
                         </div>
-                        <GameButton size="sm" variant="ghost" className="w-10 flex-none px-0" onClick={() => del(e.id)} aria-label={`Hapus ${e.title}`}>
+                        <GameButton size="sm" variant="ghost" className="w-11 flex-none px-0 min-[1000px]:w-10" onClick={() => del(e.id)} aria-label={`Hapus ${e.title}`}>
                           <GameIcon name="close" />
                         </GameButton>
                       </li>

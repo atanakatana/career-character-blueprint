@@ -140,7 +140,7 @@ export function RewardShop() {
       <div role="group" aria-label="Filter kategori" className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}
-            className={cn('min-h-10 border-2 px-3.5 py-2 font-body text-sm font-bold',
+            className={cn('min-h-11 min-[1000px]:min-h-10 border-2 px-3.5 py-2 font-body text-sm font-bold',
               tab === t ? 'border-pixel-gold-dark bg-pixel-gold text-pixel-bg shadow-lq-btn-sm' : 'border-lq-alt-line bg-lq-alt text-[#EDF1F7] shadow-lq-btn-alt-sm hover:border-lq-line')}>
             {TAB_LABEL[t]}
           </button>

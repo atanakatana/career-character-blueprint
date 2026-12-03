@@ -24,7 +24,7 @@ export const gameButtonVariants = cva(
         danger: 'border-[#B91C1C] bg-pixel-error text-white shadow-lq-btn-danger',
       },
       size: {
-        sm: 'min-h-10 px-3 py-1.5 text-xs',
+        sm: 'min-h-11 min-[1000px]:min-h-10 px-3 py-1.5 text-xs', // Mk42 touch rule: 44px below 1000px, 40px above
         md: 'min-h-[46px] px-4 py-2 text-sm',
         lg: 'min-h-[52px] px-5 py-2.5 text-[15px]',
       },

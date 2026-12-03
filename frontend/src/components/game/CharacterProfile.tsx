@@ -172,7 +172,7 @@ function ProfileEditor({ onClose }: { onClose: () => void }) {
               const m = CATEGORY_META[k]
               return (
                 <button key={k} type="button" aria-pressed={on} onClick={() => setPrefs((x) => (on ? x.filter((y) => y !== k) : [...x, k]))}
-                  className={cn('min-h-10 border-2 px-3 py-1.5 font-body text-[13px] font-bold',
+                  className={cn('min-h-11 min-[1000px]:min-h-10 border-2 px-3 py-1.5 font-body text-[13px] font-bold',
                     on ? 'bg-lq-alt' : 'border-pixel-border text-lq-label hover:border-lq-line')}
                   style={on ? { borderColor: m.color, color: m.color } : undefined}>
                   {m.glyph} {m.label}

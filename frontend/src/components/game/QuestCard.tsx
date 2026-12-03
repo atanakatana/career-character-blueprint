@@ -46,7 +46,7 @@ export function QuestCard({ quest, onOpen }: { quest: Quest; onOpen: (q: Quest) 
 
         {quest.completed && quest.completion && (
           <details className="mt-3 border-t border-pixel-border pt-1">
-            <summary className="flex min-h-10 cursor-pointer items-center font-body text-[13px] font-semibold text-lq-meta hover:text-white">Lihat buktimu</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center font-body text-[13px] font-semibold text-lq-meta hover:text-white">Lihat buktimu</summary>
             <p className="whitespace-pre-wrap break-words pb-1 font-body text-sm text-pixel-text">{quest.completion.evidence}</p>
           </details>
         )}

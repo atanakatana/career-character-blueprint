@@ -7,7 +7,8 @@
 
 - **Selesai, di-commit dan di-push (s.d. `bca1835`):** kerangka + navigasi (`1a5932b`); papan quest, detail quest, popup hadiah, Jurnal, Kalender, revisi kolom tanggal/waktu (`41cce1a`); Karakter (`89a0d47`); Onboarding + Pencapaian dilipat (`3535682`); Boss (`867b921`); Toko (`4a48f1b`, lore di §8 D5); Skill Tree (`bca1835`, pertanyaan cabang Raga di §9 no. 5).
 - **Selesai, di-commit (3 Des):** Tracker Lamaran + Rekap Perkembangan, grup Karier (`d78d422`); layar pendukung: Upgrade, Memuat/Error, Kredit (lihat §3).
-- **Berikutnya:** polish (target sentuh, reduced motion, cek lebar). Setelah itu Fase 2 (🟡).
+- **Selesai, belum di-commit (3 Des):** Polish (lihat §3). Dengan ini **Fase 1 selesai**.
+- **Berikutnya:** Fase 2 (🟡), mulai dari Beranda "Hari Ini".
 - **Laporan progres:** satu file `_reports/perbandingan-ui.html`, di-update tiap tahap. Alat, screenshot, dan tes E2E per tahap ada di `_reports/tools/` (lihat README di sana; folder ini tidak di-commit).
 - **Cara melanjutkan:** jalankan `docker compose up -d`, baca dokumen ini (§3 checklist, §5 guardrail, §8 diskusi), lalu lanjut dari "Berikutnya".
 
@@ -164,7 +165,11 @@
   - **Kredit:** layout Mk42 `renderKredit` (panel LPC + tombol sumber, Penulis, Lisensi per aset yang bergulir di dalam panel ≤420px seperti Mk42, bisa difokus keyboard). Setiap file tetap tertulis dengan penulis + lisensinya. Panel baru **"Aset LifeQuest lainnya"**, isinya diambil dari halaman kredit Mk42 sendiri (`reluma-mk42.js:98`, `reluma-world.js:89`, `legacy-base.html:8765`): logo lentera (aset proyek ReLuma), 6 sprite boss 96px + 6 latar arena (OpenAI imagegen untuk ReLuma), ikon/antarmuka (SVG/CSS Mk42), karakter hadap kanan + ikon zirah/sepatu/helm (lapisan LPC yang sama), font Pixelify Sans + Inter (SIL OFL). Tidak menyebut nama orang.
   - **Koreksi teks lama:** halaman Kredit Ata menulis sumber sprite boss/companion lama "tercatat di docs/GAMIFICATION.md", padahal §8 dokumen itu menyatakan sebaliknya (lisensinya *tidak* tercatat, perlu konfirmasi sebelum rilis). Diganti dengan catatan Mk42: "dari koleksi aset Career Hub" (`legacy-base.html:3746`). Lihat juga §7.
   - Tes `support.test.cjs`: Upgrade (403 dicegat) + link /pricing, Memuat (respons ditahan) + reduced motion, Error (500 dicegat) + Coba Lagi, Kredit (jumlah penulis/item, 53 baris file vs `credits.json`, entri Mk42), 1440/390/320/768.
-- [ ] **Polish:** target sentuh 40/44px, reduced motion, cek lebar 320/390/768/1440
+- [x] **Polish** (3 Des): audit `polish.test.cjs` menyisir 10 halaman + Onboarding, popup detail quest / hadiah / ubah profil, dan sheet Lainnya, di 320/390/768/1440. Yang dicek: geser samping, teks ≥12px dan tanpa Press Start, target sentuh, reduced motion (tidak ada animasi CSS atau sprite canvas yang bergerak), dan fokus keyboard terlihat.
+  - **Target sentuh mengikuti aturan Mk42** (`reluma-mk42.css:40-48`): 40px mulai lebar 1000px, 44px di bawahnya; `<summary>` selalu 44px; swatch warna boleh 36px di HP. Temuan: semua tombol kecil, tab, dan chip masih 40px di HP. Diperbaiki di satu tempat (`GameButton` ukuran `sm`: `min-h-11 min-[1000px]:min-h-10`) plus tab/chip yang punya kelas sendiri (Toko, Skill, Rekap, Onboarding, Ubah profil, Habit), select status + ✕ di Lamaran, checkbox + ✕ acara di Kalender, `summary` "Riwayat status" (32px) dan "Lihat buktimu".
+  - **Fokus keyboard:** ikon kalender di kolom tanggal/waktu adalah stop Tab sendiri, dan di situ kolomnya tidak cocok `:focus`, jadi cincin fokus hilang. Ditambah gaya `focus-within` di `GameInput` untuk kolom pemilih.
+  - **Sisa gaya lama:** tanda "?" saat sprite karakter gagal dimuat masih Press Start 8px → Inter 14px.
+  - Geser samping, ukuran teks, dan reduced motion sudah lolos di semua halaman sebelum perbaikan. Hasil akhir 197/197.
 
 - [ ] **Setelah Fase 1 selesai: laporan perbandingan (opsi A, disetujui Alex).** Satu file HTML offline dengan screenshot per layar dalam 3 kolom: Ata (`main`, diambil dari `git worktree` terpisah), hasil reskin, dan Tantus (`LifeQuest-Reluma-Mk42.html`). Ukuran desktop dan HP. Untuk dibagikan ke Ata/Tantus
   - Tidak membuat HTML offline interaktif versi Ata, karena aturan game Ata ada di server Python. Menjalankannya offline berarti menulis ulang backend di JavaScript, dan hasilnya jadi versi tiruan
@@ -173,7 +178,7 @@
 - [ ] **Beranda "HARI INI":** progres quest (`board.done/total`), streak, gold, kartu boss. **Tanpa** Energi, Pecahan, dan tombol Serang
 - [ ] **Langkah opsional "tempel bacaan"** di pembuatan karakter, memakai endpoint `quests/generate` yang sudah ada
 - [ ] **Gambar camp sebagai latar hiasan statis** (tidak tumbuh, tanpa NPC)
-- [ ] **Kartu atribut gaya Mk42**, tetap 7 atribut
+- [x] **Kartu atribut gaya Mk42**, tetap 7 atribut: sudah dikerjakan di tahap Karakter (27 Nov, lihat §3 Karakter)
 
 ### ❌ Menunggu konfirmasi (butuh perubahan sistem atau fitur baru)
 | Item | Alasan | Konfirmasi ke |
@@ -183,6 +188,7 @@
 | Prolog Murkroot, Serang + muatan, batas 3 quest/hari, Energi, Pecahan, fase Elite | Mekanik game berbeda dari sistem Ata | Ata + Tantus |
 | Keuangan, Arsip & portofolio, Prestige, Perjalanan 90 hari, Ritme & Tarot, Pindai CV + kredit, musik/SFX | Fitur baru | Alex (scope) |
 | Pilihan mood versi Tantus (Tenang, Semangat, Letih, Ragu, Bersyukur) | Itu *kategori* perasaan, sedangkan Ata menyimpan *skala* 1–5 (dipakai di data jurnal). Mengganti isinya berarti mengubah data di backend | Ata + Tantus |
+| Rekap per bulan dengan "awal → akhir" (Level 1 → 3, pangkat, skill, pencapaian baru, fase Elite) | Mk42 menyimpan potret bulanan di browser (`rekapCatat`). Server Ata menghitung rekap dari catatan per rentang hari dan tidak menyimpan potret, jadi butuh tabel/endpoint baru | Ata |
 | Sprite boss ke-7 "Kanvas Kosong" | Belum dibuat | Tantus |
 | Izin pakai/komersial aset ImageGen (boss, Poro, arena) | Belum ada izin tercatat; blocker **rilis**, bukan blocker development | Tantus |
 
@@ -235,6 +241,7 @@
 - Lint belum dikonfigurasi: `npm run lint` malah menawarkan setup ESLint.
 - Tabel "Sprint Status" di `README.md` sudah usang: sprint 2–10 masih tertulis "⏳", padahal git log `main` menunjukkan sprint 7–15 sudah di-commit, dan halamannya (admin, blueprint, create, pricing, tracker) ada di kode. Keterbatasan yang memang masih ada tercatat di `docs/GAMIFICATION.md` §11.
 - **Asal aset lama dan aset Mk42 belum jelas lisensinya** (3 Des). `docs/GAMIFICATION.md` §8: lisensi pet, ikon senjata, dan sprite boss lama "not recorded", perlu konfirmasi sebelum rilis. Mk42 hanya menulis "koleksi aset Career Hub". Untuk boss 96px dan arena (imagegen), izin pakainya juga belum tercatat (§3 ❌, pertanyaan Tantus no. 1). Kalimat §8 di dokumen itu soal ikon zirah/sepatu/helm berupa emoji juga sudah usang: sekarang digambar dari lapisan LPC (tahap Toko).
+- **Bug backend: `GET /state` bisa 500 di kunjungan pertama akun baru** (3 Des, ditemukan saat audit polish; tidak diperbaiki karena di backend). Akun baru belum punya baris tracker. Kalau dua request pertama datang bersamaan, keduanya membuat baris itu; yang kalah kena `IntegrityError` lalu `db.rollback()` (`backend/app/game/tracker.py:56-57`). Rollback membuat objek `user` kedaluwarsa, sehingga `user.email` di `api/routes/game.py:37` memicu lazy load di SQLAlchemy async → `MissingGreenlet` → 500 (tanpa header CORS, jadi browser melaporkannya sebagai error CORS). Di mode dev hampir pasti terjadi, karena React menjalankan efek dua kali; di produksi hanya kalau dua request kebetulan bersamaan. Akibatnya user baru bisa melihat layar "LifeQuest gagal dimuat" di kunjungan pertama; "Coba Lagi" berhasil karena barisnya sudah ada. Lihat §9 Ata no. 6.
 - `RewardModal` meng-hard-code "+25 gold" untuk pencapaian. Ini akan **tetap** di Fase 1 karena mengubahnya berarti mengubah perilaku; akan ditanyakan ke Ata.
 
 ## 8. List yang perlu didiskusikan (masukan Alex, 23 Nov)
@@ -256,6 +263,8 @@ Hal-hal di bawah ini **belum dikerjakan**. Sebagian murni UI tapi menyangkut sel
 4. **Kategori favorit (onboarding & Ubah profil): efeknya memang sengaja sekecil ini?** Dicek di `backend/app/game/quests.py:58-78` (`daily_pool`) dan `tests/test_game_rewards.py:232`: papan harian berisi 5 quest dari 5 kategori berbeda (dari 7); tiap hari 2 kategori "istirahat", dan yang istirahat dipilih dari kategori yang *tidak* difavoritkan. Jadi favorit hanya menentukan 2 kategori mana yang boleh hilang hari itu; tanpa favorit pun 5 dari 7 tetap muncul. Quest Blueprint dan habit tidak terpengaruh. Selain itu, kalau user memilih 6–7 favorit, jaminan "selalu muncul" tidak berlaku lagi (slotnya hanya 5), padahal teks onboarding berbunyi "kategori ini akan selalu muncul" tanpa batas. **Keputusan Alex (30 Nov): tampilan dibiarkan dulu, tanya Ata.** Opsi yang sempat dibahas: perjelas teks + peringatan kalau >5, atau batasi 5 di UI (menambah aturan yang tidak ada di server).
 
 5. **Skill Tree tanpa cabang Raga: sengaja?** (temuan 30 Nov) Ada 7 atribut tapi hanya 6 cabang skill (`backend/app/game/content.py:228-235`: Ilmu, Sosial, Kreativitas, Produktivitas, Disiplin, Fokus). **Raga** hanya naik dari quest kategori Raga, tanpa bonus Skill Tree, padahal teks atribut di Karakter berbunyi "Naik +1 setiap quest kategori terkait diselesaikan, plus bonus dari skill tree". Mk42 punya cabang **Fisik** (padanan terdekat Raga). Menambah cabang = mengubah aturan main dan backend, jadi tidak dilakukan di reskin.
+
+6. **`GET /state` 500 di kunjungan pertama akun baru** (temuan 3 Des, detail di §7): race saat membuat baris tracker, `rollback()` lalu `user.email` → `MissingGreenlet`. Perbaikannya di backend, misalnya ambil `user.email` sebelum `read_tracker`, atau `refresh`/ambil ulang user setelah rollback. Mau diperbaiki?
 
 **Untuk Tantus**
 1. Izin pakai (dan komersial) aset ImageGen: boss, Poro, latar arena, logo.

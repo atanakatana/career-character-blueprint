@@ -140,14 +140,14 @@ export function JobHunt() {
                       <div className="col-span-2 flex gap-2 sm:col-span-1">
                         <div className="relative min-w-0 flex-1">
                           <select value={j.status} onChange={(e) => setStatus(j.id, e.target.value as JobStatus)} aria-label={`Status lamaran ${j.company}`}
-                            className="min-h-10 w-full cursor-pointer appearance-none border-2 bg-pixel-bg py-1.5 pl-3 pr-8 font-body text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-pixel-gold sm:w-40"
+                            className="min-h-11 min-[1000px]:min-h-10 w-full cursor-pointer appearance-none border-2 bg-pixel-bg py-1.5 pl-3 pr-8 font-body text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-pixel-gold sm:w-40"
                             style={{ borderColor: meta.color }}>
                             {ORDER.map((s) => <option key={s} value={s}>{JOB_STATUS_META[s].label}</option>)}
                           </select>
                           <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5"
                             className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-lq-meta"><path d="M3 6l5 5 5-5" /></svg>
                         </div>
-                        <GameButton size="sm" variant="ghost" onClick={() => del(j.id, j.company)} aria-label={`Hapus lamaran ke ${j.company}`} title="Hapus" className="w-10 flex-none px-0">✕</GameButton>
+                        <GameButton size="sm" variant="ghost" onClick={() => del(j.id, j.company)} aria-label={`Hapus lamaran ke ${j.company}`} title="Hapus" className="w-11 flex-none px-0 min-[1000px]:w-10">✕</GameButton>
                       </div>
                     </div>
 
@@ -166,7 +166,7 @@ export function JobHunt() {
                     {j.notes && <p className="whitespace-pre-wrap break-words font-body text-[13px] leading-relaxed text-lq-body">{j.notes}</p>}
 
                     <details className="group">
-                      <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 font-body text-xs font-semibold text-lq-meta [&::-webkit-details-marker]:hidden">
+                      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-body text-xs font-semibold text-lq-meta [&::-webkit-details-marker]:hidden">
                         <span aria-hidden="true" className="text-pixel-gold transition-transform group-open:rotate-90 motion-reduce:transition-none">▸</span>
                         Riwayat status · {j.history.length}
                       </summary>

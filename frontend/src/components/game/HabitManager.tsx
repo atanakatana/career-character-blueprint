@@ -78,7 +78,7 @@ export function HabitManager({ habits, max, onChange }: {
               {WEEKDAYS.map((d, i) => (
                 <button key={d} type="button" aria-pressed={days.includes(i)}
                   onClick={() => setDays((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))}
-                  className={cn('min-h-10 min-w-11 border-2 px-3 font-body text-sm font-semibold',
+                  className={cn('min-h-11 min-[1000px]:min-h-10 min-w-11 border-2 px-3 font-body text-sm font-semibold',
                     days.includes(i) ? 'border-pixel-gold-dark bg-pixel-gold text-pixel-bg' : 'border-pixel-border bg-lq-inner text-lq-meta hover:border-lq-line')}>{d}</button>
               ))}
             </div>

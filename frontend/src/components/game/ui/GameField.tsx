@@ -43,7 +43,8 @@ export interface GameInputProps extends React.InputHTMLAttributes<HTMLInputEleme
 
 /** Native pickers (date/time…): on a dark field the browser's default icon is black and invisible. */
 const PICKER_TYPES = new Set(['date', 'time', 'datetime-local', 'month', 'week'])
-const pickerField = '[color-scheme:dark] cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-90 hover:[&::-webkit-calendar-picker-indicator]:opacity-100'
+// focus-within: the picker icon is its own tab stop and does not match :focus on the input itself
+const pickerField = 'focus-within:border-pixel-gold focus-within:ring-1 focus-within:ring-pixel-gold [color-scheme:dark] cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-90 hover:[&::-webkit-calendar-picker-indicator]:opacity-100'
 
 export const GameInput = forwardRef<HTMLInputElement, GameInputProps>(function GameInput(
   { label, error, hint, maxCount, className, id: idProp, value, onClick, ...rest }, ref,

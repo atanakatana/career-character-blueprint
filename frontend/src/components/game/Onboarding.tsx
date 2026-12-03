@@ -35,7 +35,7 @@ export function AppearancePicker({ content, value, onChange }: {
   )
   const group = 'mb-2 block font-body text-xs font-bold uppercase tracking-[1.4px] text-pixel-gold'
   const chip = (on: boolean) => cn(
-    'min-h-10 border-2 px-3.5 py-2 font-body text-[13px] font-bold uppercase tracking-wide',
+    'min-h-11 min-[1000px]:min-h-10 border-2 px-3.5 py-2 font-body text-[13px] font-bold uppercase tracking-wide',
     on ? 'border-pixel-gold-dark bg-pixel-gold text-pixel-bg shadow-lq-btn-sm'
        : 'border-lq-alt-line bg-lq-alt text-[#EDF1F7] shadow-lq-btn-alt-sm hover:border-lq-line')
   return (
@@ -187,7 +187,7 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Saran tujuan karier">
                   {suggestions.map((s) => (
                     <button key={s} type="button" onClick={() => setJob(s)} aria-pressed={job === s}
-                      className={cn('min-h-10 border-2 px-3 py-1.5 text-left font-body text-[13px] font-semibold',
+                      className={cn('min-h-11 min-[1000px]:min-h-10 border-2 px-3 py-1.5 text-left font-body text-[13px] font-semibold',
                         job === s ? 'border-pixel-gold bg-[#2A2414] text-pixel-gold' : 'border-pixel-border bg-lq-inner text-lq-meta hover:border-lq-line')}>{s}</button>
                   ))}
                 </div>

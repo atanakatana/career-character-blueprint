@@ -120,7 +120,7 @@ export function SkillTree() {
       <div role="group" aria-label="Pilih cabang" className="flex flex-wrap gap-2 md:hidden">
         {[...t.branches.map((b) => ({ id: b.id, label: `${b.recommended ? '★ ' : ''}${b.name}` })), { id: 'all', label: 'Semua' }].map((c) => (
           <button key={c.id} type="button" aria-pressed={shown === c.id} onClick={() => setPick(c.id)}
-            className={cn('min-h-10 border-2 px-3 py-2 font-body text-sm font-bold',
+            className={cn('min-h-11 min-[1000px]:min-h-10 border-2 px-3 py-2 font-body text-sm font-bold',
               shown === c.id ? 'border-pixel-gold-dark bg-pixel-gold text-pixel-bg shadow-lq-btn-sm' : 'border-lq-alt-line bg-lq-alt text-[#EDF1F7] shadow-lq-btn-alt-sm hover:border-lq-line')}>
             {c.label}
           </button>

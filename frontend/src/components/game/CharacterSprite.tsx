@@ -215,7 +215,7 @@ export function CharacterSprite({ look, size = 128, className, label, pose = 'fr
     return (
       <div role="img" aria-label={label ?? 'Karakter'} className={className}
         style={{ width: size, height: size }}>
-        <div className="w-full h-full flex items-center justify-center border-2 border-pixel-border text-pixel-muted font-press text-[0.5rem]">?</div>
+        <div className="w-full h-full flex items-center justify-center border-2 border-pixel-border text-pixel-muted font-body text-sm font-bold">?</div>
       </div>
     )
   }
