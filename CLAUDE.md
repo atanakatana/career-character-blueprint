@@ -51,6 +51,7 @@ Full design in [docs/GAMIFICATION.md](docs/GAMIFICATION.md). The invariants to p
 - The tracker lives at `app/dashboard/tracker/*`. Its `layout.tsx` handles the Pro gate and onboarding, then renders `components/game/TrackerShell.tsx` (sidebar / tab bar / top HUD). Components are in `components/game/`, and its API client, types and sprite code are in `lib/game/`.
 - Game sprites and assets are static files in `frontend/public/game/`. LPC credits are in `public/game/lpc/credits.json` and surfaced on the credits page. Add credits when adding LPC layers.
 - Respect `usePrefersReducedMotion` for any new animation.
+- Type floor is 12px: use `text-label` / `text-label-lg` (with `font-body font-semibold`), never `text-[0.Xrem]` below `0.75rem`; Pixelify Sans mis-draws digits, so numbers use Inter or Press Start 2P. Interactive elements need `min-h-touch-sm max-lg:min-h-touch`. The signed-in shell is `components/layout/AppTopBar.tsx`. Details: [docs/UIUX-ENHANCEMENT.md](docs/UIUX-ENHANCEMENT.md).
 - `next build` currently fails on `/create` because `useSearchParams()` lacks a Suspense boundary. This predates the tracker work; don't mistake it for a regression.
 
 ## Misc

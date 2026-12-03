@@ -13,17 +13,17 @@ export function RewardModal() {
 
   return (
     <Modal title="Hadiah quest" onClose={dismissReward} className="text-center">
-      <p className="font-press text-[0.45rem] text-pixel-gold uppercase tracking-widest">
+      <p className="font-body font-semibold text-label text-pixel-gold uppercase tracking-widest">
         {r.crit ? '✦ CRITICAL! ✦' : 'Quest selesai'}
       </p>
       <h2 className="font-pixel text-lg text-pixel-text mt-1">{r.title}</h2>
-      {cat && <p className="font-press text-[0.4rem] mt-1" style={{ color: cat.color }}>{cat.glyph} {cat.label}</p>}
+      {cat && <p className="font-body font-semibold text-label mt-1" style={{ color: cat.color }}>{cat.glyph} {cat.label}</p>}
 
       <dl className="grid grid-cols-3 gap-2 my-5">
         {[['XP', `+${fmt(r.xp)}`, 'text-pixel-gold'], ['Gold', `+${fmt(r.gold)}`, 'text-pixel-gold'], ['Career XP', `+${fmt(r.career_xp)}`, 'text-pixel-blue']].map(([k, v, c]) => (
           <div key={k} className="pixel-panel-subtle p-3">
-            <dt className="font-press text-[0.36rem] text-pixel-muted">{k}</dt>
-            <dd className={`font-press text-[0.6rem] mt-1 ${c}`}>{v}</dd>
+            <dt className="font-body font-semibold text-label text-pixel-muted">{k}</dt>
+            <dd className={`font-body font-semibold text-label-lg mt-1 ${c}`}>{v}</dd>
           </div>
         ))}
       </dl>

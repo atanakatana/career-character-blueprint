@@ -32,7 +32,7 @@ export function CharacterEquipment() {
     <li key={it.id} className="pixel-panel-subtle p-3 flex gap-3">
       <ItemIcon item={it} />
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="font-press text-[0.45rem] text-pixel-text truncate">{it.name}{it.forge_level > 0 ? ` +${it.forge_level}` : ''}</p>
+        <p className="font-body font-semibold text-label text-pixel-text truncate">{it.name}{it.forge_level > 0 ? ` +${it.forge_level}` : ''}</p>
         <RarityTag item={it} />
         <ItemStats item={it} />
         <div className="flex flex-wrap gap-2 pt-1">
@@ -53,13 +53,13 @@ export function CharacterEquipment() {
 
   return (
     <PixelPanel padding="md" className="space-y-4">
-      <h2 className="font-press text-[0.55rem] text-pixel-text">Perlengkapan</h2>
+      <h2 className="font-body font-semibold text-label-lg text-pixel-text">Perlengkapan</h2>
       <ul className="grid grid-cols-2 sm:grid-cols-5 gap-2" aria-label="Slot perlengkapan">
         {SLOTS.map((s) => {
           const it = bySlot(s)
           return (
             <li key={s} className="border-2 border-pixel-border p-2 text-center">
-              <p className="font-press text-[0.34rem] text-pixel-muted mb-1.5">{SLOT_LABEL[s].toUpperCase()}</p>
+              <p className="font-body font-semibold text-label text-pixel-muted mb-1.5">{SLOT_LABEL[s].toUpperCase()}</p>
               {it ? <div className="flex justify-center"><ItemIcon item={it} size={44} /></div>
                   : <div className="h-11 flex items-center justify-center text-pixel-border">—</div>}
               <p className="font-body text-xs text-pixel-text mt-1.5 truncate">{it ? it.name : 'Kosong'}</p>
@@ -67,8 +67,8 @@ export function CharacterEquipment() {
           )
         })}
       </ul>
-      {msg && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{msg}</p>}
-      {inv.loading && !inv.data && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
+      {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
+      {inv.loading && !inv.data && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
       {inv.data && items.length === 0 && <p className="font-body text-sm text-pixel-muted">Inventaris kosong. Kumpulkan gold dari quest lalu belanja di Toko.</p>}
       {items.length > 0 && <ul className="grid gap-2 sm:grid-cols-2" aria-label="Inventaris">{items.map(card)}</ul>}
       {inv.data && <p className="font-body text-xs text-pixel-muted">Tameng Streak: {inv.data.shields} · Tempa menambah +1 ATK (senjata) atau +1 Guard (zirah/sepatu/helm) per tingkat.</p>}

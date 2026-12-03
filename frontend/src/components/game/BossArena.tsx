@@ -49,8 +49,8 @@ export function BossArena() {
   }
 
   const b = boss.data
-  if (boss.error) return <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{boss.error}</p>
-  if (!b) return <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat arena…</p>
+  if (boss.error) return <p role="alert" className="font-body font-semibold text-label text-pixel-error">{boss.error}</p>
+  if (!b) return <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat arena…</p>
   const pct = Math.round((b.hp / Math.max(1, b.hp_max)) * 100)
   const weak = CATEGORY_META[b.boss.weak]
 
@@ -58,8 +58,8 @@ export function BossArena() {
     <div className="space-y-6">
       <PixelPanel padding="lg" className="space-y-5" style={{ borderColor: b.boss.color }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-press text-[0.4rem] text-pixel-muted">MINGGU {b.week_key} · SISA {b.days_left} HARI</p>
-          <p className="font-press text-[0.4rem] text-pixel-gold">{b.modifier.name.toUpperCase()}</p>
+          <p className="font-body font-semibold text-label text-pixel-muted">MINGGU {b.week_key} · SISA {b.days_left} HARI</p>
+          <p className="font-body font-semibold text-label text-pixel-gold">{b.modifier.name.toUpperCase()}</p>
         </div>
         <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-center">
           {/* Arena stage: boss-colour glow over a night gradient, with a floor line under the sprite. */}
@@ -72,11 +72,11 @@ export function BossArena() {
           <div className="space-y-3">
             <div>
               <h1 className="font-pixel text-2xl" style={{ color: b.boss.color }}>{b.boss.name}</h1>
-              <p className="font-press text-[0.38rem] text-pixel-muted">{b.boss.tag.toUpperCase()}</p>
+              <p className="font-body font-semibold text-label text-pixel-muted">{b.boss.tag.toUpperCase()}</p>
             </div>
             <p className="font-body text-sm text-pixel-text">{b.boss.desc}</p>
             <div>
-              <div className="flex justify-between font-press text-[0.4rem] mb-1">
+              <div className="flex justify-between font-body font-semibold text-label mb-1">
                 <span className="text-pixel-error">HP</span><span>{fmt(b.hp)} / {fmt(b.hp_max)}</span>
               </div>
               <div className="relative h-4 border-2 border-pixel-border bg-[#0b111c]" role="progressbar" aria-label="HP boss"
@@ -86,7 +86,7 @@ export function BossArena() {
                   style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(11,17,28,.85) calc(10% - 2px) 10%)' }} />
               </div>
             </div>
-            <ul className="flex flex-wrap gap-2 font-press text-[0.36rem]" aria-label="Ringkasan pertarungan">
+            <ul className="flex flex-wrap gap-2 font-body font-semibold text-label" aria-label="Ringkasan pertarungan">
               <li className="px-2 py-1 border-2 border-pixel-border text-pixel-muted">{b.hits} SERANGAN</li>
               <li className="px-2 py-1 border-2 border-pixel-border text-pixel-muted">{fmt(b.damage_total)} DAMAGE</li>
               <li className="px-2 py-1 border-2" style={{ borderColor: weak.color, color: weak.color }}>LEMAH {weak.glyph} {weak.label.toUpperCase()}</li>
@@ -99,7 +99,7 @@ export function BossArena() {
 
         {b.defeated ? (
           <div className="pixel-panel-accent p-4 text-center" role="status">
-            <p className="font-press text-[0.5rem] text-pixel-gold">☠ BOSS TUMBANG</p>
+            <p className="font-body font-semibold text-label-lg text-pixel-gold">☠ BOSS TUMBANG</p>
             {b.reward && <p className="font-body text-sm mt-1">Hadiah: +{fmt(b.reward.gold)} gold · +{fmt(b.reward.career_xp)} career XP</p>}
             <p className="font-body text-xs text-pixel-muted mt-1">Boss baru datang Senin depan. Quest tambahan tetap menambah progres karaktermu.</p>
           </div>
@@ -117,13 +117,13 @@ export function BossArena() {
       </PixelPanel>
 
       <PixelPanel padding="md" className="space-y-3">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Serangan terakhir</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Serangan terakhir</h2>
         {b.log.length === 0 ? <p className="font-body text-sm text-pixel-muted">Belum ada serangan. Selesaikan quest untuk melukai boss.</p> : (
           <ul className="space-y-1.5">
             {b.log.map((h, i) => (
               <li key={i} className="flex justify-between gap-3 font-body text-sm border-b border-pixel-border pb-1.5">
                 <span className="truncate">{h.crit ? '✦ ' : ''}{h.q}</span>
-                <span className="font-press text-[0.42rem] text-pixel-error whitespace-nowrap">-{fmt(h.d)}</span>
+                <span className="font-body font-semibold text-label text-pixel-error whitespace-nowrap">-{fmt(h.d)}</span>
               </li>
             ))}
           </ul>
@@ -131,7 +131,7 @@ export function BossArena() {
       </PixelPanel>
 
       <PixelPanel padding="md" className="space-y-3">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Riwayat boss</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Riwayat boss</h2>
         {!hist.data || hist.data.items.length <= 1 ? <p className="font-body text-sm text-pixel-muted">Riwayat muncul setelah minggu pertamamu berlalu.</p> : (
           <ul className="space-y-1.5">
             {hist.data.items.filter((h) => h.week_key !== b.week_key).map((h) => (

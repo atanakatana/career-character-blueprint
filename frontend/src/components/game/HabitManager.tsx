@@ -54,7 +54,7 @@ export function HabitManager({ habits, max, onChange }: {
     <PixelPanel padding="md" className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-press text-[0.55rem] text-pixel-text">Kebiasaan &amp; quest buatanmu</h2>
+          <h2 className="font-body font-semibold text-label-lg text-pixel-text">Kebiasaan &amp; quest buatanmu</h2>
           <p className="font-body text-xs text-pixel-muted mt-1">{habits.length}/{max} aktif · hadiah dibatasi agar adil (XP berdasarkan durasi &amp; kesulitan).</p>
         </div>
         <PixelButton size="sm" variant={open ? 'ghost' : 'secondary'} onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -72,7 +72,7 @@ export function HabitManager({ habits, max, onChange }: {
             <PixelSelect label="Kesulitan" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}
               options={(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))} />
             <div>
-              <label htmlFor="hb-min" className="block font-press text-[0.4rem] text-pixel-muted uppercase tracking-widest mb-1.5">Perkiraan menit</label>
+              <label htmlFor="hb-min" className="block font-body font-semibold text-label text-pixel-muted uppercase tracking-widest mb-1.5">Perkiraan menit</label>
               <input id="hb-min" type="number" min={1} max={240} className={inp} value={minutes}
                 onChange={(e) => setMinutes(Math.max(1, Math.min(240, Number(e.target.value) || 1)))} />
             </div>
@@ -83,17 +83,17 @@ export function HabitManager({ habits, max, onChange }: {
               {WEEKDAYS.map((d, i) => (
                 <button key={d} type="button" aria-pressed={days.includes(i)}
                   onClick={() => setDays((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))}
-                  className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', days.includes(i) ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{d}</button>
+                  className={cn('px-3 py-2 border-2 font-body font-semibold text-label', days.includes(i) ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{d}</button>
               ))}
             </div>
           )}
-          {error && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{error}</p>}
+          {error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{error}</p>}
           <PixelButton type="submit" variant="primary" size="sm" disabled={busy || title.trim().length < 3 || (recurrence === 'weekdays' && !days.length)}>
             {busy ? 'Menyimpan…' : 'Simpan Quest'}
           </PixelButton>
         </form>
       )}
-      {!open && error && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{error}</p>}
+      {!open && error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{error}</p>}
 
       {habits.length === 0 ? (
         <p className="font-body text-sm text-pixel-muted">Belum ada. Buat kebiasaan harian atau mingguan yang ingin kamu bangun.</p>
@@ -102,7 +102,7 @@ export function HabitManager({ habits, max, onChange }: {
           {habits.map((h) => (
             <li key={h.id} className="flex items-center justify-between gap-3 border-2 border-pixel-border p-3">
               <div className="min-w-0">
-                <p className="font-press text-[0.45rem] text-pixel-text truncate">{h.title}</p>
+                <p className="font-body font-semibold text-label text-pixel-text truncate">{h.title}</p>
                 <p className="font-body text-xs text-pixel-muted">
                   {CATEGORY_META[h.category].label} · {RECURRENCE.find((r) => r.value === h.recurrence)?.label}
                   {h.recurrence === 'weekdays' && ` (${h.weekdays.map((d) => WEEKDAYS[d]).join(', ')})`} · {h.completions_30d}× dalam 30 hari

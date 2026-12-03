@@ -32,11 +32,11 @@ export function CompanionWidget() {
 
   return (
     <PixelPanel padding="md" className="space-y-3">
-      <h2 className="font-press text-[0.55rem] text-pixel-text">Companion</h2>
-      {c.loading && !d && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
+      <h2 className="font-body font-semibold text-label-lg text-pixel-text">Companion</h2>
+      {c.loading && !d && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
       {d && !d.has_companion && (
         <p className="font-body text-sm text-pixel-muted">
-          Kamu belum punya companion. <Link href="/dashboard/tracker/shop" className="underline text-pixel-gold">Adopsi satu di Toko</Link> — ia bereaksi pada progresmu,
+          Kamu belum punya companion. <Link href="/dashboard/tracker/shop" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch underline text-pixel-gold">Adopsi satu di Toko</Link> — ia bereaksi pada progresmu,
           tanpa pernah menghakimimu saat kamu beristirahat.
         </p>
       )}
@@ -47,7 +47,7 @@ export function CompanionWidget() {
             <img src={d.pet.icon ?? ''} alt={d.pet.name} width={96} height={96} style={{ imageRendering: 'pixelated', width: 96, height: 96, objectFit: 'contain' }} />
           </div>
           <div className="space-y-2">
-            <p className="font-press text-[0.45rem]" style={{ color: d.mood.color }}>{d.pet.name.toUpperCase()} · {d.mood.label.toUpperCase()}</p>
+            <p className="font-body font-semibold text-label" style={{ color: d.mood.color }}>{d.pet.name.toUpperCase()} · {d.mood.label.toUpperCase()}</p>
             <p className="font-body text-sm text-pixel-text" aria-live="polite">{d.line}</p>
             {d.reasons.length > 0 && <p className="font-body text-xs text-pixel-muted">Karena: {d.reasons.join(' · ')}</p>}
             <PixelButton size="sm" variant="secondary" disabled={busy || d.interacted_today} onClick={interact}>
@@ -63,7 +63,7 @@ export function CompanionWidget() {
           ))}
         </div>
       )}
-      {err && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{err}</p>}
+      {err && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{err}</p>}
     </PixelPanel>
   )
 }

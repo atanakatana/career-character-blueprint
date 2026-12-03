@@ -20,22 +20,22 @@ export default function CreditsPage() {
           Aset ini dapat dipakai dengan syarat mencantumkan penulis dan lisensinya — halaman ini memenuhi syarat itu.
         </p>
         <p className="font-body text-sm">
-          <a className="text-pixel-blue underline" href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator" target="_blank" rel="noopener noreferrer">Repositori LPC ↗</a>{' · '}
-          <a className="text-pixel-blue underline" href="https://opengameart.org/content/lpc-collection" target="_blank" rel="noopener noreferrer">Koleksi LPC di OpenGameArt ↗</a>
+          <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-blue underline" href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator" target="_blank" rel="noopener noreferrer">Repositori LPC ↗</a>{' · '}
+          <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-blue underline" href="https://opengameart.org/content/lpc-collection" target="_blank" rel="noopener noreferrer">Koleksi LPC di OpenGameArt ↗</a>
         </p>
         <p className="font-body text-xs text-pixel-muted">Sprite boss dan companion berasal dari prototipe LifeQuest Reluma; sumber aslinya tercatat di docs/GAMIFICATION.md.</p>
       </PixelPanel>
       <PixelPanel padding="md" className="space-y-2">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Penulis aset LPC ({authors.length})</h2>
-        {credits === null ? <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Penulis aset LPC ({authors.length})</h2>
+        {credits === null ? <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>
           : <p className="font-body text-sm text-pixel-muted break-words">{authors.join(', ')}</p>}
       </PixelPanel>
       <PixelPanel padding="md" className="space-y-2">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Lisensi per aset</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Lisensi per aset</h2>
         <ul className="space-y-3">
           {Object.entries(credits ?? {}).sort(([a], [b]) => a.localeCompare(b)).map(([k, list]) => (
             <li key={k}>
-              <p className="font-press text-[0.4rem] text-pixel-gold">{k}</p>
+              <p className="font-body font-semibold text-label text-pixel-gold">{k}</p>
               {list.map((c, i) => (
                 <p key={i} className="font-body text-xs text-pixel-muted break-words">
                   {c.file}: {(c.authors ?? []).join(', ')} — {(c.licenses ?? []).join(', ')}

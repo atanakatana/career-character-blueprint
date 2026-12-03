@@ -56,13 +56,13 @@ export function JournalEditor() {
       <PixelPanel padding="md" className="space-y-4">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label htmlFor="j-date" className="block font-press text-[0.4rem] text-pixel-muted uppercase tracking-widest mb-1.5">Tanggal</label>
+            <label htmlFor="j-date" className="block font-body font-semibold text-label text-pixel-muted uppercase tracking-widest mb-1.5">Tanggal</label>
             <input id="j-date" type="date" className="pixel-input" value={day} max={state.today} onChange={(e) => e.target.value && setDay(e.target.value)} />
           </div>
           {day !== state.today && <PixelButton size="sm" variant="ghost" onClick={() => setDay(state.today)}>Hari ini</PixelButton>}
         </div>
         <fieldset>
-          <legend className="font-press text-[0.4rem] text-pixel-muted uppercase tracking-widest mb-2">Suasana hati</legend>
+          <legend className="font-body font-semibold text-label text-pixel-muted uppercase tracking-widest mb-2">Suasana hati</legend>
           <div className="flex gap-2">
             {MOODS.map(([e, label], i) => (
               <button key={label} type="button" aria-pressed={mood === i + 1} aria-label={label} title={label} onClick={() => setMood(mood === i + 1 ? null : i + 1)}
@@ -81,12 +81,12 @@ export function JournalEditor() {
 
       {recent.length > 0 && (
         <PixelPanel padding="md" className="space-y-2">
-          <h2 className="font-press text-[0.55rem] text-pixel-text">Catatan terbaru</h2>
+          <h2 className="font-body font-semibold text-label-lg text-pixel-text">Catatan terbaru</h2>
           <ul className="space-y-1">
             {recent.slice(0, 8).map((e) => (
               <li key={e.date}>
                 <button type="button" onClick={() => setDay(e.date)} className="w-full text-left border-b border-pixel-border py-2 hover:bg-pixel-panel-hover">
-                  <span className="font-press text-[0.38rem] text-pixel-gold">{fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'short' })} {e.mood ? MOODS[e.mood - 1][0] : ''}</span>
+                  <span className="font-body font-semibold text-label text-pixel-gold">{fmtDate(e.date, { weekday: 'short', day: 'numeric', month: 'short' })} {e.mood ? MOODS[e.mood - 1][0] : ''}</span>
                   <span className="block font-body text-sm text-pixel-muted truncate">{e.body}</span>
                 </button>
               </li>
@@ -96,16 +96,16 @@ export function JournalEditor() {
       )}
 
       <PixelPanel padding="md" className="space-y-3">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Riwayat aktivitas</h2>
-        {timeline.loading && !timeline.data && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Riwayat aktivitas</h2>
+        {timeline.loading && !timeline.data && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
         {timeline.data && timeline.data.items.length === 0 && <p className="font-body text-sm text-pixel-muted">Belum ada aktivitas. Selesaikan quest pertamamu untuk memulai catatan ini.</p>}
         <ol className="space-y-3">
           {(timeline.data?.items ?? []).map((t, i) => (
             <li key={`${t.at}-${i}`} className="relative border-l-2 border-pixel-border pl-4"><span aria-hidden className="absolute -left-[5px] top-1.5 w-2 h-2" style={{ background: t.category ? CATEGORY_META[t.category].color : '#F5C542' }} />
-              <p className="font-press text-[0.36rem] text-pixel-muted">{TYPE_LABEL[t.type]} · {fmtDate(t.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+              <p className="font-body font-semibold text-label text-pixel-muted">{TYPE_LABEL[t.type]} · {fmtDate(t.at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
               <p className="font-body text-sm text-pixel-text">{t.title}{t.crit ? ' ✦' : ''}{t.xp ? <span className="text-pixel-gold"> +{t.xp} XP</span> : null}</p>
               {t.detail && <p className="font-body text-sm text-pixel-muted whitespace-pre-wrap">{t.detail}</p>}
-              {t.category && <p className="font-press text-[0.34rem]" style={{ color: CATEGORY_META[t.category].color }}>{CATEGORY_META[t.category].label}</p>}
+              {t.category && <p className="font-body font-semibold text-label" style={{ color: CATEGORY_META[t.category].color }}>{CATEGORY_META[t.category].label}</p>}
             </li>
           ))}
         </ol>

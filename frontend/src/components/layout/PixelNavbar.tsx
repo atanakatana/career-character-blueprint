@@ -12,12 +12,12 @@ export function PixelNavbar() {
             className="w-8 h-8 bg-pixel-gold flex items-center justify-center flex-shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5"
             style={{ boxShadow: '2px 2px 0px #C4A033' }}
           >
-            <span className="font-press text-[0.4rem] text-pixel-bg leading-none">CC</span>
+            <span className="font-body font-semibold text-label text-pixel-bg leading-none">CC</span>
           </div>
           <span className="font-pixel text-base text-pixel-gold hidden sm:block">
             Character Career Blueprint
           </span>
-          <span className="font-pixel text-base text-pixel-gold sm:hidden">
+          <span className="font-pixel text-base text-pixel-gold sm:hidden max-[400px]:hidden">
             CCBlueprint
           </span>
         </Link>
@@ -25,13 +25,13 @@ export function PixelNavbar() {
         {/* Nav links + CTA */}
         <div className="flex items-center gap-3">
           <Link href="/dashboard/tracker">
-            <PixelButton variant="ghost" size="sm">
-              🎮 Habit Tracker
+            <PixelButton variant="ghost" size="sm" className="max-sm:text-press-sm max-sm:px-2.5">
+              🎮 <span className="max-sm:hidden">Habit&nbsp;</span>Tracker
             </PixelButton>
           </Link>
           <Link href="/create">
-            <PixelButton variant="primary" size="sm">
-              ▶ Start Quest
+            <PixelButton variant="primary" size="sm" className="max-sm:text-press-sm max-sm:px-2.5">
+              ▶ Start<span className="max-sm:hidden">&nbsp;Quest</span>
             </PixelButton>
           </Link>
         </div>

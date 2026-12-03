@@ -51,20 +51,20 @@ export function CharacterProfile() {
           {!edit ? (
             <>
               <div>
-                <p className="font-press text-[0.4rem] text-pixel-gold">LV {p.level} · {p.rank.rank.toUpperCase()}</p>
+                <p className="font-body font-semibold text-label text-pixel-gold">LV {p.level} · {p.rank.rank.toUpperCase()}</p>
                 <h1 className="font-pixel text-xl text-pixel-text">{c.name}</h1>
                 <p className="font-body text-sm text-pixel-muted">Tujuan: {c.target_job}</p>
               </div>
               <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[['ATK', s.atk], ['GUARD', s.guard], ['CRIT', `${Math.round(s.crit_chance * 100)}%`], ['TAMENG', `${state.streak.shields}/${state.streak.shield_cap}`]].map(([k, v]) => (
                   <div key={k as string} className="pixel-panel-subtle p-2 text-center">
-                    <dt className="font-press text-[0.34rem] text-pixel-muted">{k}</dt>
-                    <dd className="font-press text-[0.6rem] text-pixel-text mt-1">{v}</dd>
+                    <dt className="font-body font-semibold text-label text-pixel-muted">{k}</dt>
+                    <dd className="font-body font-semibold text-label-lg text-pixel-text mt-1">{v}</dd>
                   </div>
                 ))}
               </dl>
               <div>
-                <div className="flex justify-between font-press text-[0.38rem] text-pixel-muted mb-1">
+                <div className="flex justify-between font-body font-semibold text-label text-pixel-muted mb-1">
                   <span>CAREER XP {fmt(p.career_xp)}</span><span>{nextRank ? `→ ${nextRank} (${fmt(p.rank.next_min!)})` : 'PANGKAT TERTINGGI'}</span>
                 </div>
                 <div className="h-2.5 border-2 border-pixel-border bg-pixel-panel" role="progressbar" aria-label="Progres pangkat karier" aria-valuenow={rankPct} aria-valuemin={0} aria-valuemax={100}>
@@ -82,10 +82,10 @@ export function CharacterProfile() {
                 {(Object.keys(CATEGORY_META) as Category[]).map((k) => {
                   const on = prefs.includes(k)
                   return <button key={k} type="button" aria-pressed={on} onClick={() => setPrefs((x) => (on ? x.filter((y) => y !== k) : [...x, k]))}
-                    className={cn('px-2 py-1.5 border-2 font-press text-[0.38rem]', on ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{CATEGORY_META[k].label}</button>
+                    className={cn('px-2 py-1.5 border-2 font-body font-semibold text-label', on ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{CATEGORY_META[k].label}</button>
                 })}
               </div>
-              {err && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{err}</p>}
+              {err && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{err}</p>}
               <PixelButton variant="primary" size="sm" disabled={busy || !name.trim() || !job.trim()} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan'}</PixelButton>
             </div>
           )}
@@ -93,14 +93,14 @@ export function CharacterProfile() {
       </PixelPanel>
 
       <PixelPanel padding="md" className="space-y-3">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Atribut</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Atribut</h2>
         <p className="font-body text-xs text-pixel-muted">Naik +1 setiap quest kategori terkait diselesaikan, plus bonus dari skill tree. Maksimum 100.</p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {state.attributes.map((a) => {
             const m = CATEGORY_META[a.key]
             return (
               <li key={a.key} className="space-y-1">
-                <div className="flex justify-between font-press text-[0.4rem]"><span style={{ color: m.color }}>{m.glyph} {a.label}</span><span>{a.value}/{a.cap}</span></div>
+                <div className="flex justify-between font-body font-semibold text-label"><span style={{ color: m.color }}>{m.glyph} {a.label}</span><span>{a.value}/{a.cap}</span></div>
                 <div className="h-2.5 border-2 border-pixel-border bg-pixel-panel" role="progressbar" aria-label={`Atribut ${a.label}`} aria-valuenow={a.value} aria-valuemin={0} aria-valuemax={a.cap}>
                   <div className="h-full" style={{ width: `${a.value}%`, background: m.color }} />
                 </div>
@@ -112,7 +112,7 @@ export function CharacterProfile() {
       </PixelPanel>
 
       <PixelPanel padding="md" className="space-y-2">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Career Blueprint</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Career Blueprint</h2>
         {state.career.linked ? (
           <>
             <p className="font-body text-sm text-pixel-text">

@@ -57,8 +57,8 @@ export function JobHunt() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3" role="group" aria-label="Ringkasan pipeline">
           {ORDER.map((s) => (
             <div key={s} className="pixel-panel-subtle p-3 border-t-4" style={{ borderTopColor: JOB_STATUS_META[s].color }}>
-              <p className="font-press text-[0.36rem]" style={{ color: JOB_STATUS_META[s].color }}>{JOB_STATUS_META[s].label.toUpperCase()}</p>
-              <p className="font-pixel text-2xl text-pixel-text">{d.counts[s] ?? 0}</p>
+              <p className="font-body font-semibold text-label" style={{ color: JOB_STATUS_META[s].color }}>{JOB_STATUS_META[s].label.toUpperCase()}</p>
+              <p className="font-press text-xl text-pixel-text">{d.counts[s] ?? 0}</p>
             </div>
           ))}
         </div>
@@ -76,9 +76,9 @@ export function JobHunt() {
           </form>
         </PixelPanel>
       )}
-      {msg && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{msg}</p>}
-      {jobs.error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{jobs.error}</p>}
-      {jobs.loading && !d && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
+      {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
+      {jobs.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{jobs.error}</p>}
+      {jobs.loading && !d && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
       {d && d.jobs.length === 0 && <PixelPanel padding="md"><p className="font-body text-sm text-pixel-muted">Belum ada lamaran. Melamar itu sendiri adalah quest — catat yang pertama.</p></PixelPanel>}
 
       <ul className="space-y-3">
@@ -96,13 +96,13 @@ export function JobHunt() {
             </div>
             {j.needs_follow_up && <p className="font-body text-sm text-pixel-gold">⏰ Lebih dari seminggu tanpa kabar — pertimbangkan mengirim pesan tindak lanjut singkat.</p>}
             <div className="flex flex-wrap items-center gap-3">
-              {j.jd_url && <a className="font-press text-[0.38rem] text-pixel-blue underline" href={j.jd_url} target="_blank" rel="noopener noreferrer">Lowongan ↗</a>}
-              {j.doc_url && <a className="font-press text-[0.38rem] text-pixel-blue underline" href={j.doc_url} target="_blank" rel="noopener noreferrer">CV ↗</a>}
+              {j.jd_url && <a className="font-body font-semibold text-label text-pixel-blue underline" href={j.jd_url} target="_blank" rel="noopener noreferrer">Lowongan ↗</a>}
+              {j.doc_url && <a className="font-body font-semibold text-label text-pixel-blue underline" href={j.doc_url} target="_blank" rel="noopener noreferrer">CV ↗</a>}
               <PixelButton size="sm" variant="ghost" onClick={() => del(j.id, j.company)}>Hapus</PixelButton>
             </div>
             {j.notes && <p className="font-body text-sm text-pixel-muted whitespace-pre-wrap">{j.notes}</p>}
             <details>
-              <summary className="font-press text-[0.34rem] text-pixel-muted cursor-pointer">Riwayat status</summary>
+              <summary className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-muted cursor-pointer">Riwayat status</summary>
               <ol className="mt-1 space-y-0.5">{j.history.map((h, i) => <li key={i} className="font-body text-xs text-pixel-muted">{JOB_STATUS_META[h.status]?.label ?? h.status} · {fmtDate(h.at, { day: 'numeric', month: 'short', year: 'numeric' })}</li>)}</ol>
             </details>
           </li>

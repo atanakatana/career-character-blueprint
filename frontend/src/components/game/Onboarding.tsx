@@ -25,8 +25,8 @@ export function AppearancePicker({ content, value, onChange }: {
     <button key={color} type="button" onClick={set} aria-label={label} aria-pressed={selected}
       className={cn('w-8 h-8 border-2', selected ? 'border-pixel-gold' : 'border-pixel-border')} style={{ background: color }} />
   )
-  const group = 'font-press text-[0.4rem] text-pixel-muted uppercase tracking-widest mb-2'
-  const chip = (on: boolean) => cn('px-3 py-2 border-2 font-press text-[0.42rem]',
+  const group = 'font-body font-semibold text-label text-pixel-muted uppercase tracking-widest mb-2'
+  const chip = (on: boolean) => cn('px-3 py-2 border-2 font-body font-semibold text-label',
     on ? 'border-pixel-gold text-pixel-gold bg-pixel-panel-hover' : 'border-pixel-border text-pixel-text')
   return (
     <div className="space-y-4">
@@ -111,7 +111,7 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
     <div className="max-w-xl mx-auto px-4 py-8">
       <PixelPanel padding="lg" className="space-y-5">
         <div className="text-center space-y-1">
-          <p className="font-press text-[0.42rem] text-pixel-gold">✦ LIFEQUEST · LANGKAH {step + 1}/3</p>
+          <p className="font-body font-semibold text-label text-pixel-gold">✦ LIFEQUEST · LANGKAH {step + 1}/3</p>
           <h1 className="font-pixel text-lg text-pixel-text">
             {step === 0 ? 'Siapa petualang ini?' : step === 1 ? 'Rupa sang petualang' : 'Apa yang ingin kamu asah?'}
           </h1>
@@ -153,7 +153,7 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
                 return (
                   <button key={c.key} type="button" aria-pressed={on} onClick={() => toggle(c.key)}
                     className={cn('text-left p-3 border-2', on ? 'border-pixel-gold bg-pixel-panel-hover' : 'border-pixel-border')}>
-                    <span className="font-press text-[0.45rem]" style={{ color: meta.color }}>{meta.glyph} {meta.label}</span>
+                    <span className="font-body font-semibold text-label" style={{ color: meta.color }}>{meta.glyph} {meta.label}</span>
                     <span className="block font-body text-xs text-pixel-muted mt-1">{c.desc}</span>
                   </button>
                 )
@@ -169,7 +169,7 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
           </div>
         )}
 
-        {error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{error}</p>}
+        {error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{error}</p>}
 
         <div className="flex justify-between gap-3">
           <PixelButton variant="ghost" disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>Kembali</PixelButton>

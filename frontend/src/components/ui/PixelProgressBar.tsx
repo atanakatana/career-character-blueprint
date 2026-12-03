@@ -29,7 +29,7 @@ export function PixelProgressBar({
               <div className="flex flex-col items-center gap-1.5">
                 <div
                   className={cn(
-                    'w-7 h-7 flex items-center justify-center font-press text-[0.5rem] border-2 transition-colors duration-150',
+                    'w-7 h-7 flex items-center justify-center font-body font-semibold text-label-lg border-2 transition-colors duration-150',
                     completed && 'bg-pixel-green border-pixel-green text-pixel-bg',
                     current   && 'bg-pixel-gold  border-pixel-gold  text-pixel-bg',
                     upcoming  && 'bg-pixel-panel border-pixel-border text-pixel-muted',
@@ -41,7 +41,7 @@ export function PixelProgressBar({
                 {labels?.[index] && (
                   <span
                     className={cn(
-                      'font-press text-[0.42rem] text-center whitespace-nowrap leading-tight',
+                      'font-body font-semibold text-label text-center whitespace-nowrap leading-tight',
                       current   ? 'text-pixel-gold'  : 'text-pixel-muted',
                       completed ? 'text-pixel-green' : '',
                     )}

@@ -37,7 +37,7 @@ const PixelSelect = forwardRef<HTMLSelectElement, PixelSelectProps>(
         {/* Label */}
         <label
           htmlFor={id}
-          className="block font-press text-[0.4rem] text-pixel-muted uppercase tracking-widest"
+          className="block font-body font-semibold text-label text-pixel-muted uppercase tracking-widest"
         >
           {label}
         </label>
@@ -77,12 +77,12 @@ const PixelSelect = forwardRef<HTMLSelectElement, PixelSelectProps>(
 
           {/* Custom dropdown arrow */}
           <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
-            <span className="font-press text-[0.4rem] text-pixel-muted">▼</span>
+            <span className="font-body font-semibold text-label text-pixel-muted">▼</span>
           </div>
         </div>
 
         {error && (
-          <p id={`${id}-error`} role="alert" className="font-press text-[0.38rem] text-pixel-error">
+          <p id={`${id}-error`} role="alert" className="font-body font-semibold text-label text-pixel-error">
             {error}
           </p>
         )}

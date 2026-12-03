@@ -19,6 +19,18 @@
   --color-border:       #2E3B52;
   --color-error:        #FF6B6B;
 
+  /* Type floor — nothing user-facing renders below this (see docs/UIUX-ENHANCEMENT.md) */
+  --text-label:         0.75rem;
+  --text-body:          0.875rem;
+
+  /* Touch targets: 40px desktop, 44px phones (set under max-width: 1023px) */
+  --touch-min:          2.5rem;
+
+  /* Motion */
+  --dur-fast:           80ms;
+  --dur-base:           160ms;
+  --dur-slow:           320ms;
+
   /* Pixel grid unit */
   --pixel:              4px;
 
@@ -32,6 +44,10 @@
   --shadow-gold-sm:     2px 2px 0px var(--color-gold-dark);
   --shadow-inset:       inset 2px 2px 0px rgba(255,255,255,0.08),
                         inset -2px -2px 0px rgba(0,0,0,0.3);
+}
+
+@media (max-width: 1023px) {
+  :root { --touch-min: 2.75rem; }
 }
 
 /* =====================================================

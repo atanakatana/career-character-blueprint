@@ -7,7 +7,7 @@ export function UpgradeScreen() {
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <PixelPanel padding="lg" className="text-center space-y-4">
-        <p className="font-press text-[0.45rem] text-pixel-gold uppercase tracking-widest">Fitur Pro</p>
+        <p className="font-body font-semibold text-label text-pixel-gold uppercase tracking-widest">Fitur Pro</p>
         <h1 className="font-pixel text-lg text-pixel-text">LifeQuest: Habit Tracker RPG</h1>
         <p className="font-body text-sm text-pixel-muted">
           Quest harian dengan bukti, XP &amp; level, boss mingguan, skill tree, toko, companion, jurnal, kalender,

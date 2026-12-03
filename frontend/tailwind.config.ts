@@ -46,7 +46,23 @@ const config: Config = {
         'vt-2xl':     ['2.5rem',   { lineHeight: '1' }],
         'vt-3xl':     ['3rem',     { lineHeight: '1' }],
         'vt-4xl':     ['4rem',     { lineHeight: '1' }],
+
+        // Readable UI label tier (UI-01). Floor is 12px: smaller pixel type fails on phones.
+        // Use with `font-pixel` (Pixelify Sans) for kickers, chips, meta and captions.
+        'label':      ['0.75rem',  { lineHeight: '1.4', letterSpacing: '0.04em' }],  // 12px
+        'label-lg':   ['0.875rem', { lineHeight: '1.4', letterSpacing: '0.03em' }],  // 14px
       },
+
+      // ── TOUCH TARGETS ────────────────────────────────────────────────────
+      // 40px on desktop, 44px on phones (WCAG 2.5.5 / Apple HIG).
+      minHeight: { 'touch-sm': '2.5rem', 'touch': '2.75rem' },
+      minWidth:  { 'touch-sm': '2.5rem', 'touch': '2.75rem' },
+
+      // ── MOTION ───────────────────────────────────────────────────────────
+      transitionDuration: { 'fast': '80ms', 'base': '160ms', 'slow': '320ms' },
+
+      // ── LAYERS ───────────────────────────────────────────────────────────
+      zIndex: { 'sheet': '30', 'nav': '40', 'modal': '50', 'toast': '60' },
 
       // ── SHADOWS ──────────────────────────────────────────────────────────
       boxShadow: {

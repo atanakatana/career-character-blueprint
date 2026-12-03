@@ -65,7 +65,7 @@ export function QuestBoard() {
           <PixelPanel padding="md" className="space-y-4">
             <header className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="font-press text-[0.4rem] text-pixel-gold uppercase tracking-widest">{b ? fmtDate(b.date, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Hari ini'}</p>
+                <p className="font-body font-semibold text-label text-pixel-gold uppercase tracking-widest">{b ? fmtDate(b.date, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Hari ini'}</p>
                 <h1 className="font-pixel text-2xl text-pixel-text">Papan Quest</h1>
               </div>
               <div className="w-full sm:w-auto text-left sm:text-right">
@@ -79,8 +79,8 @@ export function QuestBoard() {
             {b && (
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3" aria-live="polite">
                 <p className="flex items-baseline gap-2">
-                  <span className={cn('font-pixel text-6xl leading-none', allDone ? 'text-pixel-green' : 'text-pixel-gold')}>{b.done}</span>
-                  <span className="font-pixel text-3xl text-pixel-muted">/ {b.total}</span>
+                  <span className={cn('font-press text-5xl leading-none', allDone ? 'text-pixel-green' : 'text-pixel-gold')}>{b.done}</span>
+                  <span className="font-press text-2xl text-pixel-muted">/ {b.total}</span>
                 </p>
                 <div className="flex-1 min-w-[12rem] space-y-2">
                   <ul className="flex gap-1.5" aria-hidden>
@@ -97,12 +97,12 @@ export function QuestBoard() {
           </PixelPanel>
 
           <div className="border-2 border-pixel-border border-l-4 border-l-pixel-gold bg-pixel-panel px-4 py-3" role="note">
-            <p className="font-press text-[0.42rem] text-pixel-gold">{state.modifier.name.toUpperCase()}</p>
+            <p className="font-body font-semibold text-label text-pixel-gold">{state.modifier.name.toUpperCase()}</p>
             <p className="font-body text-sm text-[#c4d0df]">{state.modifier.desc}</p>
           </div>
 
-          {board.error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{board.error}</p>}
-          {board.loading && !b && <p className="font-press text-[0.4rem] text-pixel-muted" role="status">Memuat quest…</p>}
+          {board.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{board.error}</p>}
+          {board.loading && !b && <p className="font-body font-semibold text-label text-pixel-muted" role="status">Memuat quest…</p>}
           {b && (
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2" aria-label="Daftar quest hari ini">
               {b.quests.map((q) => <QuestCard key={q.key} quest={q} onOpen={setActive} />)}
@@ -124,7 +124,7 @@ export function QuestBoard() {
         onChange={(h) => { habits.setData({ habits: h }); void board.reload() }} />
 
       <PixelPanel padding="md" className="space-y-3">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Rencana personal dari bacaanmu</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Rencana personal dari bacaanmu</h2>
         <PixelTextarea label="Ringkasan bacaan hari ini" rows={3} value={reading} maxLength={4000} maxCount={4000}
           onChange={(e) => setReading(e.target.value)} placeholder="Apa yang kamu baca/pelajari hari ini terkait arah kariermu?" />
         <PixelButton size="sm" variant="primary" disabled={planBusy} onClick={plan}>{planBusy ? 'Menyusun…' : 'Buat Quest Personal'}</PixelButton>

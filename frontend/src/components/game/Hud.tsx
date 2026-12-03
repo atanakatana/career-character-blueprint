@@ -7,7 +7,7 @@ import { Icon } from './icons'
 
 export function LevelBadge({ level, className }: { level: number; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center justify-center min-w-[2.6rem] px-2 py-1 bg-pixel-gold text-pixel-bg font-press text-[0.5rem] border-2 border-pixel-gold-dark shadow-pixel-sm', className)}
+    <span className={cn('inline-flex items-center justify-center min-w-[2.6rem] px-2 py-1 bg-pixel-gold text-pixel-bg font-body font-semibold text-label-lg border-2 border-pixel-gold-dark shadow-pixel-sm', className)}
       aria-label={`Level ${level}`}>
       LV {level}
     </span>
@@ -19,7 +19,7 @@ export function XPProgressBar({ into, need, className }: { into: number; need: n
   const pct = Math.min(100, Math.round((into / Math.max(1, need)) * 100))
   return (
     <div className={cn('space-y-1', className)}>
-      <div className="flex justify-between font-press text-[0.38rem] text-pixel-muted">
+      <div className="flex justify-between font-body font-semibold text-label text-pixel-muted">
         <span>XP</span><span>{fmt(into)} / {fmt(need)}</span>
       </div>
       <div className="relative h-3 w-full border-2 border-pixel-border bg-[#0b111c]" role="progressbar"
@@ -46,11 +46,11 @@ export function StreakIndicator({ streak, compact = false }: { streak: GameState
     <div className="flex items-center gap-2" title={STREAK_COPY[streak.status]}>
       <Icon name="flame" size={compact ? 18 : 22} className={lit ? 'text-[#ff9f43]' : 'text-pixel-muted opacity-60'} />
       <div className="leading-tight">
-        <p className="font-press text-[0.5rem] text-pixel-text">{streak.current} hari</p>
+        <p className="font-body font-semibold text-label-lg text-pixel-text">{streak.current} hari</p>
         {!compact && <p className="font-body text-xs text-pixel-muted">{STREAK_COPY[streak.status]}</p>}
       </div>
       {streak.shields > 0 && (
-        <span className="inline-flex items-center gap-1 font-press text-[0.4rem] text-pixel-blue" aria-label={`${streak.shields} tameng streak`}>
+        <span className="inline-flex items-center gap-1 font-body font-semibold text-label text-pixel-blue" aria-label={`${streak.shields} tameng streak`}>
           <Icon name="shield" size={14} />{streak.shields}
         </span>
       )}
@@ -60,7 +60,7 @@ export function StreakIndicator({ streak, compact = false }: { streak: GameState
 
 export function GoldCounter({ gold }: { gold: number }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-press text-[0.5rem] text-pixel-gold" aria-label={`${gold} gold`}>
+    <span className="inline-flex items-center gap-1.5 font-body font-semibold text-label-lg text-pixel-gold" aria-label={`${gold} gold`}>
       <Icon name="coin" size={16} />{fmt(gold)}
     </span>
   )
@@ -75,14 +75,14 @@ export function Hud({ state }: { state: GameState }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
         <LevelBadge level={p.level} />
         <span className="font-pixel text-lg text-pixel-text truncate">{state.character.name}</span>
-        <span className="font-press text-[0.4rem] text-pixel-muted uppercase">{p.rank.rank}</span>
+        <span className="font-body font-semibold text-label text-pixel-muted uppercase">{p.rank.rank}</span>
       </div>
       <XPProgressBar into={p.xp_into_level} need={p.xp_for_next} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <GoldCounter gold={p.gold} />
         <StreakIndicator streak={state.streak} compact />
         {p.skill_points > 0 && (
-          <span className="inline-flex items-center gap-1 font-press text-[0.4rem] text-pixel-green" aria-label={`${p.skill_points} poin skill`}>
+          <span className="inline-flex items-center gap-1 font-body font-semibold text-label text-pixel-green" aria-label={`${p.skill_points} poin skill`}>
             <Icon name="spark" size={14} />{p.skill_points} SP
           </span>
         )}

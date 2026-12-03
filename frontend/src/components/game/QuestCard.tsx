@@ -34,29 +34,29 @@ export function QuestCard({ quest, onOpen }: { quest: Quest; onOpen: (q: Quest) 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap gap-x-2 gap-y-1 items-center">
-            <span className="font-press text-[0.38rem]" style={{ color: cat.color }}>{cat.glyph} {cat.label.toUpperCase()}</span>
-            {tag && <span className="font-press text-[0.34rem] px-1.5 py-0.5 bg-pixel-gold text-pixel-bg">{tag}</span>}
+            <span className="font-body font-semibold text-label" style={{ color: cat.color }}>{cat.glyph} {cat.label.toUpperCase()}</span>
+            {tag && <span className="font-body font-semibold text-label px-1.5 py-0.5 bg-pixel-gold text-pixel-bg">{tag}</span>}
           </div>
-          <h3 className={cn('font-press text-[0.55rem] leading-relaxed mt-1', done ? 'text-pixel-muted line-through decoration-pixel-green/60' : 'text-pixel-text')}>{quest.title}</h3>
+          <h3 className={cn('font-pixel text-lg leading-snug mt-1', done ? 'text-pixel-muted line-through decoration-pixel-green/60' : 'text-pixel-text')}>{quest.title}</h3>
         </div>
-        <div className="shrink-0 flex flex-col items-end gap-1 font-press text-[0.4rem]" aria-label={`${quest.xp} XP dan ${quest.gold} gold`}>
+        <div className="shrink-0 flex flex-col items-end gap-1 font-body font-semibold text-label" aria-label={`${quest.xp} XP dan ${quest.gold} gold`}>
           <span className="px-1.5 py-0.5 border border-pixel-blue/60 text-pixel-blue">+{quest.xp} XP</span>
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 border border-pixel-gold/60 text-pixel-gold"><Icon name="coin" size={11} />{quest.gold}</span>
         </div>
       </div>
       <p className="font-body text-sm text-pixel-muted line-clamp-2">{quest.description}</p>
       <div className="flex items-center justify-between pt-1 gap-2">
-        <span className="inline-flex items-center gap-2 font-press text-[0.36rem] text-pixel-muted">
+        <span className="inline-flex items-center gap-2 font-body font-semibold text-label text-pixel-muted">
           <DifficultyPips level={quest.difficulty} color={cat.color} />
           {DIFFICULTY_LABEL[quest.difficulty].toUpperCase()}{quest.minutes ? ` · ${quest.minutes} MNT` : ''}
         </span>
         {done
-          ? <span className="inline-flex items-center gap-1.5 font-press text-[0.4rem] text-pixel-green" role="status"><Icon name="check" size={14} />SELESAI</span>
+          ? <span className="inline-flex items-center gap-1.5 font-body font-semibold text-label text-pixel-green" role="status"><Icon name="check" size={14} />SELESAI</span>
           : <PixelButton size="sm" variant="secondary" onClick={() => onOpen(quest)}>Buka Quest</PixelButton>}
       </div>
       {done && quest.completion && (
         <details className="mt-1">
-          <summary className="font-press text-[0.36rem] text-pixel-muted cursor-pointer">Lihat buktimu</summary>
+          <summary className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-muted cursor-pointer">Lihat buktimu</summary>
           <p className="font-body text-sm text-pixel-text mt-2 whitespace-pre-wrap">{quest.completion.evidence}</p>
         </details>
       )}

@@ -61,20 +61,20 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
   }, [sheet])
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-28 lg:pb-8 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-6 lg:items-start">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 pb-28 lg:pb-8 lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-6 lg:items-start">
       {/* ── Sidebar (≥ lg) ─────────────────────────────── */}
-      <aside className="hidden lg:flex flex-col gap-4 sticky top-4" aria-label="Navigasi LifeQuest">
+      <aside className="hidden lg:flex flex-col gap-4 sticky top-[4.5rem]" aria-label="Navigasi LifeQuest">
         <Link href={`${ROOT}/character`} className="pixel-panel-subtle p-3 flex items-center gap-3 hover:border-pixel-gold motion-safe:transition-colors">
           <div className="shrink-0 bg-[#141c2b] border-2 border-pixel-border">
             <CharacterSprite look={{ gender: c.gender, hairStyle: c.hair_style, hairColor: c.hair_color, skinTone: c.skin_tone, equipped: state.equipped }} size={56} label={`Karakter ${c.name ?? ''}`} />
           </div>
           <div className="min-w-0 leading-tight space-y-1">
             <p className="font-pixel text-base text-pixel-text truncate">{c.name}</p>
-            <p className="font-press text-[0.36rem] text-pixel-blue uppercase truncate">{p.rank.rank}</p>
-            <p className="font-press text-[0.36rem] text-pixel-gold">LV {p.level}</p>
+            <p className="font-body font-semibold text-label text-pixel-blue uppercase truncate">{p.rank.rank}</p>
+            <p className="font-body font-semibold text-label text-pixel-gold">LV {p.level}</p>
           </div>
         </Link>
-        <div className="flex items-center justify-between px-1 font-press text-[0.4rem] text-pixel-muted">
+        <div className="flex items-center justify-between px-1 font-body font-semibold text-label text-pixel-muted">
           <span className="inline-flex items-center gap-1.5 text-pixel-gold"><Icon name="coin" size={14} />{fmt(p.gold)}</span>
           <span className="inline-flex items-center gap-1.5 text-pixel-green"><Icon name="spark" size={14} />{p.skill_points} SP</span>
         </div>
@@ -82,7 +82,7 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Menu LifeQuest" className="space-y-4">
           {GROUPS.map((g) => (
             <div key={g.label}>
-              <p className="px-2 pb-1 font-press text-[0.34rem] uppercase tracking-widest text-pixel-muted">{g.label}</p>
+              <p className="px-2 pb-1 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">{g.label}</p>
               <ul className="space-y-1">
                 {g.items.map((i) => {
                   const on = isOn(i.href)
@@ -94,7 +94,7 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
                         <Icon name={i.icon} className={on ? 'text-pixel-gold' : 'text-pixel-muted'} />
                         {i.label}
                         {i.href === `${ROOT}/skills` && p.skill_points > 0 && (
-                          <span className="ml-auto min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center bg-pixel-gold text-pixel-bg font-press text-[0.38rem]" aria-label={`${p.skill_points} poin skill`}>{p.skill_points}</span>
+                          <span className="ml-auto min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center bg-pixel-gold text-pixel-bg font-body font-semibold text-label" aria-label={`${p.skill_points} poin skill`}>{p.skill_points}</span>
                         )}
                       </Link>
                     </li>
@@ -122,7 +122,7 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
             return (
               <li key={t.href}>
                 <Link href={t.href} aria-current={on ? 'page' : undefined}
-                  className={cn('flex flex-col items-center justify-center gap-1 min-h-[3.5rem] border-t-[3px] font-press text-[0.34rem] uppercase',
+                  className={cn('flex flex-col items-center justify-center gap-1 min-h-[3.5rem] border-t-[3px] font-body font-semibold text-label uppercase',
                     on ? 'border-pixel-gold text-pixel-gold' : 'border-transparent text-pixel-muted')}>
                   <Icon name={t.icon} size={20} />{t.label}
                 </Link>
@@ -131,7 +131,7 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
           })}
           <li>
             <button type="button" onClick={() => setSheet((v) => !v)} aria-expanded={sheet} aria-controls="tracker-more"
-              className={cn('w-full flex flex-col items-center justify-center gap-1 min-h-[3.5rem] border-t-[3px] font-press text-[0.34rem] uppercase',
+              className={cn('w-full flex flex-col items-center justify-center gap-1 min-h-[3.5rem] border-t-[3px] font-body font-semibold text-label uppercase',
                 sheet || moreOn ? 'border-pixel-gold text-pixel-gold' : 'border-transparent text-pixel-muted')}>
               <Icon name="more" size={20} />Lainnya
             </button>
@@ -145,7 +145,7 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
           <div id="tracker-more" role="dialog" aria-label="Menu lainnya"
             className="absolute inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] pixel-panel p-4 motion-safe:animate-pixel-slide-in">
             <div className="flex items-center justify-between mb-3">
-              <p className="font-press text-[0.5rem] text-pixel-gold">LAINNYA</p>
+              <p className="font-body font-semibold text-label-lg text-pixel-gold">LAINNYA</p>
               <LevelBadge level={p.level} />
             </div>
             <ul className="grid grid-cols-2 gap-2">

@@ -31,15 +31,15 @@ export function QuestDetailModal({ quest, onClose, onSubmit }: {
     <Modal title={`Quest: ${quest.title}`} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <p className="font-press text-[0.4rem]" style={{ color: cat.color }}>{cat.glyph} {cat.label.toUpperCase()}</p>
+          <p className="font-body font-semibold text-label" style={{ color: cat.color }}>{cat.glyph} {cat.label.toUpperCase()}</p>
           <h2 className="font-pixel text-lg text-pixel-text mt-1">{quest.title}</h2>
-          <p className="font-press text-[0.36rem] text-pixel-muted mt-1">
+          <p className="font-body font-semibold text-label text-pixel-muted mt-1">
             {DIFFICULTY_LABEL[quest.difficulty].toUpperCase()}{quest.minutes ? ` · ± ${quest.minutes} MENIT` : ''} · +{quest.xp} XP · ◆{quest.gold} gold
           </p>
         </div>
 
         <section aria-label="Instruksi" className="pixel-panel-subtle p-3">
-          <p className="font-press text-[0.36rem] text-pixel-muted mb-1">INSTRUKSI</p>
+          <p className="font-body font-semibold text-label text-pixel-muted mb-1">INSTRUKSI</p>
           <p className="font-body text-sm text-pixel-text whitespace-pre-wrap">{quest.description}</p>
         </section>
 

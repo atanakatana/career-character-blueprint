@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { isLoggedIn, logout } from '@/lib/auth'
-import { PixelLayout } from '@/components/layout/PixelLayout'
+import { isLoggedIn } from '@/lib/auth'
+import { AppTopBar } from '@/components/layout/AppTopBar'
 
+/**
+ * Signed-in shell: one top bar + the page. The marketing navbar/footer (PixelLayout) are for
+ * public pages only; the tracker supplies its own sidebar / tab bar below this bar.
+ */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const [ready, setReady] = useState(false)
@@ -22,21 +25,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!ready) return null
 
   return (
-    <PixelLayout>
-      <div className="border-b-2 border-pixel-border bg-pixel-panel/60">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between">
-          <Link href="/dashboard" className="font-press text-[0.4rem] text-pixel-gold uppercase tracking-widest">
-            Dashboard
-          </Link>
-          <button
-            onClick={logout}
-            className="font-press text-[0.4rem] text-pixel-muted hover:text-pixel-text uppercase tracking-widest"
-          >
-            Log out
-          </button>
-        </div>
-      </div>
-      {children}
-    </PixelLayout>
+    <div className="min-h-screen flex flex-col bg-pixel-bg">
+      <AppTopBar />
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full outline-none">
+        {children}
+      </main>
+    </div>
   )
 }

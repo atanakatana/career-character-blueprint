@@ -31,21 +31,21 @@ export function RewardShop() {
   }
 
   const s = shop.data
-  if (shop.error) return <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{shop.error}</p>
-  if (!s) return <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat toko…</p>
+  if (shop.error) return <p role="alert" className="font-body font-semibold text-label text-pixel-error">{shop.error}</p>
+  if (!s) return <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat toko…</p>
   const items = s.items.filter((i) => filter === 'all' || i.slot === filter)
 
   return (
     <div className="space-y-5">
       <PageHeader icon="shop" kicker="Dunia" title="Toko Hadiah" subtitle="Belanjakan gold hasil quest-mu. Gold tidak bisa dibeli dengan uang sungguhan.">
-        <span className="inline-flex items-center gap-2 px-3 py-2 border-2 border-pixel-gold text-pixel-gold font-press text-[0.55rem]" aria-live="polite" aria-label={`${s.gold} gold`}>
+        <span className="inline-flex items-center gap-2 px-3 py-2 border-2 border-pixel-gold text-pixel-gold font-body font-semibold text-label-lg" aria-live="polite" aria-label={`${s.gold} gold`}>
           <Icon name="coin" size={18} />{fmt(s.gold)}
         </span>
       </PageHeader>
 
       <PixelPanel padding="md" className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="inline-flex items-center gap-2 font-press text-[0.5rem] text-pixel-text"><Icon name="shield" size={16} className="text-pixel-blue" />{s.shield.name} <span className="text-pixel-muted">({s.shield.owned}/{s.shield.cap})</span></p>
+          <p className="inline-flex items-center gap-2 font-body font-semibold text-label-lg text-pixel-text"><Icon name="shield" size={16} className="text-pixel-blue" />{s.shield.name} <span className="text-pixel-muted">({s.shield.owned}/{s.shield.cap})</span></p>
           <p className="font-body text-xs text-pixel-muted">{s.shield.desc}</p>
         </div>
         <PixelButton size="sm" variant="secondary" disabled={!s.shield.affordable || busy === s.shield.id} onClick={() => buy(s.shield.id, s.shield.name)}>
@@ -56,7 +56,7 @@ export function RewardShop() {
       <div role="group" aria-label="Filter kategori" className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
-            className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', filter === f ? 'border-pixel-gold text-pixel-gold bg-pixel-panel shadow-pixel-sm' : 'border-pixel-border text-pixel-muted hover:text-pixel-text')}>
+            className={cn('px-3 py-2 min-h-touch-sm max-lg:min-h-touch border-2 font-body font-semibold text-label', filter === f ? 'border-pixel-gold text-pixel-gold bg-pixel-panel shadow-pixel-sm' : 'border-pixel-border text-pixel-muted hover:text-pixel-text')}>
             {f === 'all' ? 'Semua' : SLOT_LABEL[f]}
           </button>
         ))}
@@ -68,12 +68,12 @@ export function RewardShop() {
           <li key={i.id} className={cn('pixel-panel-subtle p-3 flex gap-3 border-t-4', i.owned && 'bg-[#16231f]')} style={{ borderTopColor: RARITY_META[i.rarity].color }}>
             <ItemIcon item={i} size={56} />
             <div className="min-w-0 flex-1 space-y-1">
-              <p className="font-press text-[0.45rem] text-pixel-text">{i.name}</p>
+              <p className="font-body font-semibold text-label text-pixel-text">{i.name}</p>
               <RarityTag item={i} />
               <ItemStats item={i} />
               <p className="font-body text-xs text-pixel-muted">{i.desc}</p>
               {i.owned
-                ? <p className="font-press text-[0.38rem] text-pixel-green">✓ DIMILIKI{i.equipped ? ' · DIPAKAI' : ''}</p>
+                ? <p className="font-body font-semibold text-label text-pixel-green">✓ DIMILIKI{i.equipped ? ' · DIPAKAI' : ''}</p>
                 : <PixelButton size="sm" variant="primary" disabled={!i.affordable || busy === i.id} onClick={() => buy(i.id, i.name)}
                     aria-label={`Beli ${i.name} seharga ${i.price} gold${i.affordable ? '' : ' (gold tidak cukup)'}`}>
                     ◆ {fmt(i.price)}
@@ -84,7 +84,7 @@ export function RewardShop() {
       </ul>
 
       <PixelPanel padding="md" className="space-y-2">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Riwayat belanja</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Riwayat belanja</h2>
         {!history.data || history.data.items.length === 0 ? <p className="font-body text-sm text-pixel-muted">Belum ada pembelian.</p> : (
           <ul className="space-y-1">
             {history.data.items.map((p) => (

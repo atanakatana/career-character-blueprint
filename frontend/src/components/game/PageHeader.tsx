@@ -15,7 +15,7 @@ export function PageHeader({ icon, kicker, title, subtitle, children, className 
           <Icon name={icon} size={24} />
         </span>
         <div className="min-w-0">
-          <p className="font-press text-[0.38rem] uppercase tracking-widest text-pixel-gold">{kicker}</p>
+          <p className="font-body font-semibold text-label uppercase tracking-widest text-pixel-gold">{kicker}</p>
           <h1 className="font-pixel text-2xl leading-tight text-pixel-text">{title}</h1>
           {subtitle && <p className="font-body text-sm text-pixel-muted max-w-prose">{subtitle}</p>}
         </div>

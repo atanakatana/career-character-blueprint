@@ -32,7 +32,7 @@ export default function TrackerLayout({ children }: { children: React.ReactNode 
   if (phase.kind === 'error' || !state || !content) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center space-y-3">
-        <p role="alert" className="font-press text-[0.45rem] text-pixel-error">{phase.kind === 'error' ? phase.message : 'Gagal memuat.'}</p>
+        <p role="alert" className="font-body font-semibold text-label text-pixel-error">{phase.kind === 'error' ? phase.message : 'Gagal memuat.'}</p>
         <PixelButton variant="secondary" onClick={() => window.location.reload()}>Coba Lagi</PixelButton>
       </div>
     )
