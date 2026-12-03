@@ -9,6 +9,7 @@ import { BossSprite } from './BossArena'
 import { useGame } from './GameProvider'
 import { Icon } from './icons'
 import type { BossView, CalEvent, GameState } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 const HEAD = 'font-body font-semibold text-label-lg text-pixel-text'
 
@@ -23,7 +24,7 @@ export function BossMini() {
         {b && <span className="font-body font-semibold text-label text-pixel-muted">SISA {b.days_left} HARI</span>}
       </div>
       {boss.error && <p role="alert" className="font-body text-sm text-pixel-error">{boss.error}</p>}
-      {!b && !boss.error && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat boss…</p>}
+      {!b && !boss.error && <PixelLoader label="Memuat boss…" />}
       {b && (() => {
         const pct = Math.round((b.hp / Math.max(1, b.hp_max)) * 100)
         const weak = CATEGORY_META[b.boss.weak]
@@ -79,7 +80,7 @@ export function AgendaMini({ today }: { today: string }) {
         <Link href="/dashboard/tracker/calendar" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-gold hover:underline">KALENDER</Link>
       </div>
       {agenda.error && <p role="alert" className="font-body text-sm text-pixel-error">{agenda.error}</p>}
-      {!items && !agenda.error && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
+      {!items && !agenda.error && <PixelLoader label="Memuat…" />}
       {items && items.length === 0 && <p className="font-body text-sm text-pixel-muted">Belum ada jadwal. Tambahkan interview atau deadline di Kalender.</p>}
       {items && items.length > 0 && (
         <ul className="space-y-2">

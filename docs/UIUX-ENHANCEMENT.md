@@ -1,6 +1,6 @@
 # UI/UX Enhancement — LifeQuest (Reluma Mk42) integration
 
-Status: **UI-01, UI-02, UI-03a and UI-04 (a+b) done; UI-03b, UI-05 and UI-06 not started.** Frontend only. No API, schema, reward or business-rule change.
+Status: **UI-01, UI-02, UI-03a, UI-04 and UI-05 done; UI-03b and UI-06 not started.** Frontend only. No API, schema, reward or business-rule change.
 
 Reference: `ReLuma/` archive and `LifeQuest-Reluma-Mk42.html` (design spec only; nothing imports it).
 Mk42 vs the Mk40 the tracker was built on (see [GAMIFICATION.md §12](GAMIFICATION.md)): adds an optional *Ritme & Tarot*
@@ -74,6 +74,15 @@ Quest titles use Pixelify at 18 px; big counters (`0 / 5`, stat tiles, KPI tiles
 - **Fix:** `animate-pixel-slide-in` existed only as plain CSS, so `motion-safe:animate-pixel-slide-in` (reward sheet, and the toast from UI-04a) never generated and never animated. `pixel-slide-in`, `pixel-shake` and `pixel-hit` now live in `tailwind.config.ts`.
 - Dropped from the plan: an achievement-unlock toast. The claim modal already lists new achievements and no other endpoint returns newly unlocked ones.
 
+### UI-05 (supporting features)
+- `useConfirm()` / `ConfirmDialog` replace the four native `window.confirm` calls (delete journal entry, delete job, archive habit, delete calendar event): styled, focus starts on **Batal**, Escape cancels, trapped via `Modal`, destructive button in red with the consequence spelled out. `window.confirm` no longer appears in `src/`.
+- Toasts for: journal save/update/delete, job added / status changed / deleted, custom quest added / archived, calendar event added / deleted. Errors stay inline.
+- `PixelLoader` (three stepping pixel blocks, `role=status`, static under reduced motion) replaces 13 bare "Memuat…" lines and the tracker's initial load screen.
+- Calendar: toggle/delete no longer fail silently (errors shown), event checkbox hit area enlarged; Job Hunt links and weekday chips meet touch minimums.
+- Premium: `UpgradeScreen` lists what Pro actually contains (six real features), primary "Lihat Paket" plus "Kembali ke Dashboard", links styled directly (no button-inside-link).
+- Layers: `z-modal` is now 70 (above `z-toast` 60); a toast was previously drawn over open dialogs.
+- Not built because the app has no such feature: **Portfolio/document storage** (jobs only store a CV *link*) and a **Settings** page (character edits live in Karakter, timezone is set at onboarding). No placeholder screens were added.
+
 ## 3. Preserved
 Backend and all `/api/game` contracts; reward maths (server-authoritative); Pro gate; auth; onboarding flow and assessment form
 logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log out).
@@ -98,6 +107,8 @@ After that the Browser pane was hidden, which stops framer-motion transitions, s
 **UI-04a results:** onboarding audited at 390, 768 and 1440 px (0 sub-12 px, 0 short targets, no overflow; steps 1–3 walked through on a fresh account at 390 px, character saved and HUD showed the new name).
 Level-up banner seen in the real modal at 390 px (95 → 135 XP, LV 2, 1 SP). Skill-unlock toast captured with a MutationObserver ("Dasar Teknis terbuka"), gone ~4 s later.
 **UI-04b results (real stack, level-2 test account, 390 px; audits also at 768 and 1440 px: 0 / 0 / 0 for Boss and Character):** Ultimate strike produced the `-36` popup (`pixel-hit`), the `hurt` sprite then back to `idle` after ~1.1 s, and the toast with `pixel-slide-in` actually applied; boss HP bar updated. Editor: dirty hint, Batal reset (name back to the saved value, Save disabled), save → toast "Karakter disimpan", editor closed, name updated in the heading and HUD.
+**UI-05 results (real stack, 390 px, Pro test account):** journal save → toast, delete → dialog (focus on Batal), Escape keeps the entry, confirm deletes + toast; job add → toast, status → toast (XP/gold rose: 175 XP/181 gold after the interview step), delete dialog; calendar add → toast, tick done, delete dialog + toast; custom quest add → toast, archive dialog + toast. Free account: tracker shows the new premium screen (6 features, audit 0/0/0), `/dashboard` shows the upgrade panel, and the API still returns 403 for it.
+Audits (0 sub-12 px, 0 short targets, no overflow): journal, jobs, calendar, stats, today at 390 px; calendar, jobs, journal at 768 px; calendar, jobs, journal, stats at 1440 px. Premium screen audited at 390 px only.
 **Not exercised in the browser:** shop-purchase and equip/forge toasts (no account had enough gold or items: cheapest item 120 gold) — same `toast()` call, but untested; error paths; `prefers-reduced-motion`.
 
 **Not verified:** 1440 px full-route sweep of the tracker (only the Today screen, quest flow and dashboard were viewed at 1440), Onboarding and the
@@ -114,7 +125,6 @@ backend `pytest` (backend untouched), `next build`.
 ## 6. Roadmap
 - **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy (the API now serves v3), landing hero hierarchy.
 - **UI-04c (optional)** inventory grid layout and forge animation once an account owns items; boss-defeat celebration (the defeat path was not triggered).
-- **UI-05** Journal, Calendar, Jobs, Settings polish; empty/loading states.
 - **UI-06** Accessibility pass, reduced-motion audit, add an ESLint config.
 - **Decision needed: Ritme & Tarot.** Needs a stored birth date (schema change) and an approximate astrology engine; Mk42 makes it optional with no game effects. Not ported.
 - Confirm provenance/licence of the logo and reused sprites before public launch (see GAMIFICATION.md §8).

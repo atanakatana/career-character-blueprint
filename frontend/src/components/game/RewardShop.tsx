@@ -12,6 +12,7 @@ import { useAsync } from '@/lib/game/useAsync'
 import { RARITY_META, SLOT_LABEL, fmt, fmtDate } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import type { ShopView } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 const FILTERS = ['all', 'weapon', 'armor', 'boots', 'helm', 'pet'] as const
 
@@ -32,7 +33,7 @@ export function RewardShop() {
 
   const s = shop.data
   if (shop.error) return <p role="alert" className="font-body font-semibold text-label text-pixel-error">{shop.error}</p>
-  if (!s) return <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat toko…</p>
+  if (!s) return <PixelLoader label="Memuat toko…" />
   const items = s.items.filter((i) => filter === 'all' || i.slot === filter)
 
   return (

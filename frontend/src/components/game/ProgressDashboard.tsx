@@ -8,6 +8,7 @@ import { useAsync } from '@/lib/game/useAsync'
 import { CATEGORY_META, fmt, fmtDate } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import type { Analytics } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 type Range = Analytics['range']
 const RANGES: [Range, string][] = [['week', '7 hari'], ['month', '30 hari'], ['quarter', '90 hari']]
@@ -80,7 +81,7 @@ export function ProgressDashboard() {
         </div>
       </PageHeader>
       {a.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{a.error}</p>}
-      {a.loading && !d && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
+      {a.loading && !d && <PixelLoader label="Memuat…" />}
       {d && (
         <>
           {!d.has_data && <PixelPanel variant="accent" padding="sm" role="status"><p className="font-body text-sm">Belum ada quest selesai di periode ini. Grafik akan terisi setelah kamu mengklaim quest pertamamu.</p></PixelPanel>}

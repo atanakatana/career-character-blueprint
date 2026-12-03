@@ -9,6 +9,7 @@ import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { SLOT_LABEL, fmt } from '@/lib/game/ui'
 import type { InventoryView, ShopItem } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 const SLOTS = ['weapon', 'armor', 'boots', 'helm', 'pet'] as const
 
@@ -69,7 +70,7 @@ export function CharacterEquipment() {
         })}
       </ul>
       {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
-      {inv.loading && !inv.data && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
+      {inv.loading && !inv.data && <PixelLoader label="Memuat…" />}
       {inv.data && items.length === 0 && <p className="font-body text-sm text-pixel-muted">Inventaris kosong. Kumpulkan gold dari quest lalu belanja di Toko.</p>}
       {items.length > 0 && <ul className="grid gap-2 sm:grid-cols-2" aria-label="Inventaris">{items.map(card)}</ul>}
       {inv.data && <p className="font-body text-xs text-pixel-muted">Tameng Streak: {inv.data.shields} · Tempa menambah +1 ATK (senjata) atau +1 Guard (zirah/sepatu/helm) per tingkat.</p>}

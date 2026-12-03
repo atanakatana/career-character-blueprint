@@ -6,6 +6,7 @@ import { Onboarding } from '@/components/game/Onboarding'
 import { TrackerShell } from '@/components/game/TrackerShell'
 import { UpgradeScreen } from '@/components/game/UpgradeScreen'
 import { PixelButton } from '@/components/ui/PixelButton'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 import { gameApi, UpgradeRequiredError } from '@/lib/game/api'
 import type { GameContent, GameState } from '@/lib/game/types'
 
@@ -26,7 +27,7 @@ export default function TrackerLayout({ children }: { children: React.ReactNode 
   }, [])
 
   if (phase.kind === 'loading') {
-    return <div className="max-w-3xl mx-auto px-4 py-16 text-center font-press text-xs text-pixel-muted" role="status">Memuat…</div>
+    return <div className="max-w-3xl mx-auto px-4 py-16 flex justify-center"><PixelLoader label="Memuat LifeQuest…" /></div>
   }
   if (phase.kind === 'upgrade') return <UpgradeScreen />
   if (phase.kind === 'error' || !state || !content) {

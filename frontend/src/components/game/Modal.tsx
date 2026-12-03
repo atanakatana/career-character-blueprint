@@ -36,7 +36,7 @@ export function Modal({ title, onClose, children, className }: ModalProps) {
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4" onMouseDown={onClose}>
       <PixelPanel
         ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} padding="lg"
         className={cn('w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-none outline-none', className)}

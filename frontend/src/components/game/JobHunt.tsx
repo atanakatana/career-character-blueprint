@@ -7,15 +7,18 @@ import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelSelect } from '@/components/ui/PixelSelect'
 import { useGame } from './GameProvider'
 import { PageHeader } from './PageHeader'
+import { useConfirm } from './ConfirmDialog'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { JOB_STATUS_META, fmtDate } from '@/lib/game/ui'
 import type { JobStatus, JobsView } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 const ORDER: JobStatus[] = ['applied', 'interview', 'offer', 'rejected']
 
 export function JobHunt() {
-  const { setState } = useGame()
+  const { setState, toast } = useGame()
+  const { confirm, dialog } = useConfirm()
   const jobs = useAsync<JobsView>(() => gameApi.jobs())
   const [open, setOpen] = useState(false)
   const [f, setF] = useState({ company: '', role: '', jd_url: '', doc_url: '', notes: '' })
@@ -34,16 +37,16 @@ export function JobHunt() {
         company: f.company.trim(), role: f.role.trim(),
         ...(f.jd_url.trim() && { jd_url: f.jd_url.trim() }), ...(f.doc_url.trim() && { doc_url: f.doc_url.trim() }), ...(f.notes.trim() && { notes: f.notes.trim() }),
       })
-      apply(r); setF({ company: '', role: '', jd_url: '', doc_url: '', notes: '' }); setOpen(false)
+      apply(r); setF({ company: '', role: '', jd_url: '', doc_url: '', notes: '' }); setOpen(false); toast(`Lamaran ke ${f.company.trim()} dicatat`)
     } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menyimpan.') }
     finally { setBusy(false) }
   }
   const setStatus = async (id: string, status: JobStatus) => {
-    try { apply(await gameApi.updateJob(id, { status })) } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal memperbarui.') }
+    try { apply(await gameApi.updateJob(id, { status })); toast(`Status diubah ke ${JOB_STATUS_META[status].label}`) } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal memperbarui.') }
   }
   const del = async (id: string, company: string) => {
-    if (!window.confirm(`Hapus lamaran ke ${company}?`)) return
-    try { jobs.setData(await gameApi.deleteJob(id)) } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menghapus.') }
+    if (!(await confirm({ title: `Hapus lamaran ke ${company}?`, body: 'Riwayat status lamaran ini ikut terhapus.', confirmLabel: 'Hapus', danger: true }))) return
+    try { jobs.setData(await gameApi.deleteJob(id)); toast('Lamaran dihapus') } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menghapus.') }
   }
 
   const d = jobs.data
@@ -78,7 +81,7 @@ export function JobHunt() {
       )}
       {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
       {jobs.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{jobs.error}</p>}
-      {jobs.loading && !d && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
+      {jobs.loading && !d && <PixelLoader label="Memuat…" />}
       {d && d.jobs.length === 0 && <PixelPanel padding="md"><p className="font-body text-sm text-pixel-muted">Belum ada lamaran. Melamar itu sendiri adalah quest — catat yang pertama.</p></PixelPanel>}
 
       <ul className="space-y-3">
@@ -96,8 +99,8 @@ export function JobHunt() {
             </div>
             {j.needs_follow_up && <p className="font-body text-sm text-pixel-gold">⏰ Lebih dari seminggu tanpa kabar — pertimbangkan mengirim pesan tindak lanjut singkat.</p>}
             <div className="flex flex-wrap items-center gap-3">
-              {j.jd_url && <a className="font-body font-semibold text-label text-pixel-blue underline" href={j.jd_url} target="_blank" rel="noopener noreferrer">Lowongan ↗</a>}
-              {j.doc_url && <a className="font-body font-semibold text-label text-pixel-blue underline" href={j.doc_url} target="_blank" rel="noopener noreferrer">CV ↗</a>}
+              {j.jd_url && <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-blue underline" href={j.jd_url} target="_blank" rel="noopener noreferrer">Lowongan ↗</a>}
+              {j.doc_url && <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-blue underline" href={j.doc_url} target="_blank" rel="noopener noreferrer">CV ↗</a>}
               <PixelButton size="sm" variant="ghost" onClick={() => del(j.id, j.company)}>Hapus</PixelButton>
             </div>
             {j.notes && <p className="font-body text-sm text-pixel-muted whitespace-pre-wrap">{j.notes}</p>}
@@ -108,6 +111,7 @@ export function JobHunt() {
           </li>
         ))}
       </ul>
+      {dialog}
     </div>
   )
 }

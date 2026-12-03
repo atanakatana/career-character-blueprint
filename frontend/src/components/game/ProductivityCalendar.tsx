@@ -7,6 +7,7 @@ import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelSelect } from '@/components/ui/PixelSelect'
 import { useGame } from './GameProvider'
 import { PageHeader } from './PageHeader'
+import { useConfirm } from './ConfirmDialog'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { EVENT_KIND_LABEL, MONTHS, WEEKDAYS, fmtDate } from '@/lib/game/ui'
@@ -16,7 +17,8 @@ import type { Agenda, CalendarMonth } from '@/lib/game/types'
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function ProductivityCalendar() {
-  const { state, content } = useGame()
+  const { state, content, toast } = useGame()
+  const { confirm, dialog } = useConfirm()
   const [y0, m0] = state.today.split('-').map(Number)
   const [ym, setYm] = useState({ year: y0, month: m0 })
   const [sel, setSel] = useState(state.today)
@@ -45,11 +47,20 @@ export function ProductivityCalendar() {
     try {
       await gameApi.createEvent({ title: form.title.trim(), kind: form.kind, date: sel, start_time: form.start_time || null, end_time: form.end_time || null })
       setForm({ title: '', kind: 'other', start_time: '', end_time: '' })
-      await Promise.all([cal.reload(), loadAgenda()])
+      await Promise.all([cal.reload(), loadAgenda()]); toast('Acara ditambahkan')
     } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menambah acara.') }
   }
-  const toggle = async (id: string) => { await gameApi.toggleEvent(id); await Promise.all([cal.reload(), loadAgenda()]) }
-  const del = async (id: string) => { if (window.confirm('Hapus acara ini?')) { await gameApi.deleteEvent(id); await Promise.all([cal.reload(), loadAgenda()]) } }
+  const toggle = async (id: string) => {
+    setMsg('')
+    try { await gameApi.toggleEvent(id); await Promise.all([cal.reload(), loadAgenda()]) }
+    catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal memperbarui acara.') }
+  }
+  const del = async (id: string, title: string) => {
+    if (!(await confirm({ title: 'Hapus acara ini?', body: `"${title}" akan dihapus dari kalendermu.`, confirmLabel: 'Hapus', danger: true }))) return
+    setMsg('')
+    try { await gameApi.deleteEvent(id); await Promise.all([cal.reload(), loadAgenda()]); toast('Acara dihapus') }
+    catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menghapus acara.') }
+  }
 
   return (
     <div className="space-y-5">
@@ -99,12 +110,12 @@ export function ProductivityCalendar() {
                   <ul className="space-y-1.5">
                     {agenda.events.map((e) => (
                       <li key={e.id} className="flex items-center gap-2 border-2 border-pixel-border p-2">
-                        <input type="checkbox" checked={e.done} onChange={() => toggle(e.id)} aria-label={`Tandai selesai: ${e.title}`} className="w-4 h-4 accent-yellow-400" />
+                        <input type="checkbox" checked={e.done} onChange={() => toggle(e.id)} aria-label={`Tandai selesai: ${e.title}`} className="w-5 h-5 accent-yellow-400 shrink-0 m-2.5 max-lg:m-3" />
                         <div className="min-w-0 flex-1">
                           <p className={cn('font-body text-sm', e.done && 'line-through text-pixel-muted')}>{e.title}</p>
                           <p className="font-body font-semibold text-label text-pixel-muted">{EVENT_KIND_LABEL[e.kind] ?? e.kind}{e.start_time ? ` · ${e.start_time}${e.end_time ? `–${e.end_time}` : ''}` : ''}</p>
                         </div>
-                        <PixelButton size="sm" variant="ghost" onClick={() => del(e.id)} aria-label={`Hapus ${e.title}`}>✕</PixelButton>
+                        <PixelButton size="sm" variant="ghost" onClick={() => del(e.id, e.title)} aria-label={`Hapus ${e.title}`}>✕</PixelButton>
                       </li>
                     ))}
                   </ul>
@@ -133,6 +144,7 @@ export function ProductivityCalendar() {
           </form>
         </PixelPanel>
       </div>
+      {dialog}
     </div>
   )
 }

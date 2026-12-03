@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { PixelPanel } from '@/components/ui/PixelPanel'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 interface Credit { file: string; notes?: string; authors?: string[]; licenses?: string[]; urls?: string[] }
 
@@ -27,7 +28,7 @@ export default function CreditsPage() {
       </PixelPanel>
       <PixelPanel padding="md" className="space-y-2">
         <h2 className="font-body font-semibold text-label-lg text-pixel-text">Penulis aset LPC ({authors.length})</h2>
-        {credits === null ? <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>
+        {credits === null ? <PixelLoader label="Memuat…" />
           : <p className="font-body text-sm text-pixel-muted break-words">{authors.join(', ')}</p>}
       </PixelPanel>
       <PixelPanel padding="md" className="space-y-2">

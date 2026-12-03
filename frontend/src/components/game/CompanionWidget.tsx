@@ -8,6 +8,7 @@ import { useGame } from './GameProvider'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import Link from 'next/link'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 /** Companion whose mood is derived from real activity — and never guilt-trips. */
 export function CompanionWidget() {
@@ -33,7 +34,7 @@ export function CompanionWidget() {
   return (
     <PixelPanel padding="md" className="space-y-3">
       <h2 className="font-body font-semibold text-label-lg text-pixel-text">Companion</h2>
-      {c.loading && !d && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
+      {c.loading && !d && <PixelLoader label="Memuat…" />}
       {d && !d.has_companion && (
         <p className="font-body text-sm text-pixel-muted">
           Kamu belum punya companion. <Link href="/dashboard/tracker/shop" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch underline text-pixel-gold">Adopsi satu di Toko</Link> — ia bereaksi pada progresmu,

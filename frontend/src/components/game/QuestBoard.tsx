@@ -15,6 +15,7 @@ import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { fmtDate } from '@/lib/game/ui'
 import type { Board, Quest } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 export function QuestBoard() {
   const { state, content, setState, celebrate } = useGame()
@@ -102,7 +103,7 @@ export function QuestBoard() {
           </div>
 
           {board.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{board.error}</p>}
-          {board.loading && !b && <p className="font-body font-semibold text-label text-pixel-muted" role="status">Memuat quest…</p>}
+          {board.loading && !b && <PixelLoader label="Memuat quest…" />}
           {b && (
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2" aria-label="Daftar quest hari ini">
               {b.quests.map((q) => <QuestCard key={q.key} quest={q} onOpen={setActive} />)}

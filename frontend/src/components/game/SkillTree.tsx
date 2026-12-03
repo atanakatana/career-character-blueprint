@@ -10,6 +10,7 @@ import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { cn } from '@/lib/utils'
 import type { SkillNode, SkillTreeView } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 const STATE_LABEL: Record<SkillNode['state'], string> = { have: 'DIAMBIL ✓', ready: 'AMBIL', wait: 'SP KURANG', locked: 'TERKUNCI' }
 
@@ -28,7 +29,7 @@ export function SkillTree() {
 
   const t = tree.data
   if (tree.error) return <p role="alert" className="font-body font-semibold text-label text-pixel-error">{tree.error}</p>
-  if (!t) return <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat skill tree…</p>
+  if (!t) return <PixelLoader label="Memuat skill tree…" />
 
   return (
     <div className="space-y-5">

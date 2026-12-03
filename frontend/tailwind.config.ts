@@ -62,7 +62,7 @@ const config: Config = {
       transitionDuration: { 'fast': '80ms', 'base': '160ms', 'slow': '320ms' },
 
       // ── LAYERS ───────────────────────────────────────────────────────────
-      zIndex: { 'sheet': '30', 'nav': '40', 'modal': '50', 'toast': '60' },
+      zIndex: { 'sheet': '30', 'nav': '40', 'toast': '60', 'modal': '70' },
 
       // ── SHADOWS ──────────────────────────────────────────────────────────
       boxShadow: {

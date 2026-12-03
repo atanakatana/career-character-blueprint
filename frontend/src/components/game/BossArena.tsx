@@ -10,6 +10,7 @@ import { CATEGORY_META, fmt } from '@/lib/game/ui'
 import { useGame } from './GameProvider'
 import { cn } from '@/lib/utils'
 import type { BossInfo, BossView } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 /** 4-frame 32px strip scaled up; stays on frame 0 when motion is reduced. */
 export function BossSprite({ boss, anim = 'idle', size = 160 }: { boss: BossInfo; anim?: 'idle' | 'attack' | 'hurt'; size?: number }) {
@@ -58,7 +59,7 @@ export function BossArena() {
 
   const b = boss.data
   if (boss.error) return <p role="alert" className="font-body font-semibold text-label text-pixel-error">{boss.error}</p>
-  if (!b) return <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat arena…</p>
+  if (!b) return <PixelLoader label="Memuat arena…" />
   const pct = Math.round((b.hp / Math.max(1, b.hp_max)) * 100)
   const weak = CATEGORY_META[b.boss.weak]
 

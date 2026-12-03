@@ -6,17 +6,20 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelTextarea } from '@/components/ui/PixelTextarea'
 import { useGame } from './GameProvider'
 import { PageHeader } from './PageHeader'
+import { useConfirm } from './ConfirmDialog'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { CATEGORY_META, fmtDate, localIso } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import type { TimelineItem } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 const MOODS = [['😞', 'Berat'], ['😕', 'Kurang baik'], ['😐', 'Biasa'], ['🙂', 'Baik'], ['😄', 'Sangat baik']]
 const TYPE_LABEL: Record<TimelineItem['type'], string> = { quest: '⚔ Quest', journal: '❖ Jurnal', boss: '☠ Boss', achievement: '★ Pencapaian', job: '▦ Lamaran' }
 
 export function JournalEditor() {
-  const { state } = useGame()
+  const { state, toast } = useGame()
+  const { confirm, dialog } = useConfirm()
   const [day, setDay] = useState(state.today)
   const [body, setBody] = useState('')
   const [mood, setMood] = useState<number | null>(null)
@@ -39,13 +42,13 @@ export function JournalEditor() {
     setBusy(true); setMsg('')
     try {
       await gameApi.saveJournal(day, body.trim(), mood)
-      setSaved(true); setMsg('Tersimpan.'); void timeline.reload(); void entries.reload()
+      setSaved(true); toast(saved ? 'Catatan diperbarui' : 'Catatan tersimpan'); void timeline.reload(); void entries.reload()
     } catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal menyimpan.') }
     finally { setBusy(false) }
   }
   const remove = async () => {
-    if (!window.confirm('Hapus catatan hari ini?')) return
-    try { await gameApi.deleteJournal(day); setBody(''); setMood(null); setSaved(false); setMsg('Dihapus.'); void timeline.reload(); void entries.reload() }
+    if (!(await confirm({ title: 'Hapus catatan ini?', body: `Catatan tanggal ${fmtDate(day, { day: 'numeric', month: 'long' })} akan dihapus dan tidak bisa dikembalikan.`, confirmLabel: 'Hapus', danger: true }))) return
+    try { await gameApi.deleteJournal(day); setBody(''); setMood(null); setSaved(false); toast('Catatan dihapus'); void timeline.reload(); void entries.reload() }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal menghapus.') }
   }
 
@@ -75,7 +78,7 @@ export function JournalEditor() {
         <div className="flex flex-wrap items-center gap-3">
           <PixelButton variant="primary" size="sm" disabled={busy || !body.trim()} onClick={save}>{busy ? 'Menyimpan…' : saved ? 'Perbarui' : 'Simpan'}</PixelButton>
           {saved && <PixelButton variant="ghost" size="sm" onClick={remove}>Hapus</PixelButton>}
-          {msg && <span role="status" className="font-body text-sm text-pixel-gold">{msg}</span>}
+          {msg && <span role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</span>}
         </div>
       </PixelPanel>
 
@@ -97,7 +100,7 @@ export function JournalEditor() {
 
       <PixelPanel padding="md" className="space-y-3">
         <h2 className="font-body font-semibold text-label-lg text-pixel-text">Riwayat aktivitas</h2>
-        {timeline.loading && !timeline.data && <p role="status" className="font-body font-semibold text-label text-pixel-muted">Memuat…</p>}
+        {timeline.loading && !timeline.data && <PixelLoader label="Memuat…" />}
         {timeline.data && timeline.data.items.length === 0 && <p className="font-body text-sm text-pixel-muted">Belum ada aktivitas. Selesaikan quest pertamamu untuk memulai catatan ini.</p>}
         <ol className="space-y-3">
           {(timeline.data?.items ?? []).map((t, i) => (
@@ -110,6 +113,7 @@ export function JournalEditor() {
           ))}
         </ol>
       </PixelPanel>
+      {dialog}
       <span className="sr-only">{localIso(new Date())}</span>
     </div>
   )

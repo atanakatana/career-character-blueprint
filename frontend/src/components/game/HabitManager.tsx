@@ -5,6 +5,8 @@ import { PixelPanel } from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelSelect } from '@/components/ui/PixelSelect'
+import { useGame } from './GameProvider'
+import { useConfirm } from './ConfirmDialog'
 import { gameApi } from '@/lib/game/api'
 import { CATEGORY_META, DIFFICULTY_LABEL, WEEKDAYS } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
@@ -19,6 +21,8 @@ const RECURRENCE: { value: Recurrence; label: string }[] = [
 export function HabitManager({ habits, max, onChange }: {
   habits: Habit[]; max: number; onChange: (h: Habit[]) => void
 }) {
+  const { toast } = useGame()
+  const { confirm, dialog } = useConfirm()
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -39,14 +43,14 @@ export function HabitManager({ habits, max, onChange }: {
         weekdays: recurrence === 'weekdays' ? days : undefined,
       })
       onChange(res.habits)
-      setTitle(''); setDescription(''); setOpen(false)
+      setTitle(''); setDescription(''); setOpen(false); toast('Quest buatanmu ditambahkan')
     } catch (err) { setError(err instanceof Error ? err.message : 'Gagal menyimpan.') }
     finally { setBusy(false) }
   }
 
   const archive = async (h: Habit) => {
-    if (!window.confirm(`Arsipkan "${h.title}"? Riwayatmu tetap tersimpan.`)) return
-    try { onChange((await gameApi.archiveHabit(h.id)).habits) } catch (err) { setError(err instanceof Error ? err.message : 'Gagal mengarsipkan.') }
+    if (!(await confirm({ title: `Arsipkan "${h.title}"?`, body: 'Quest ini tidak muncul lagi di papan. Riwayatmu tetap tersimpan.', confirmLabel: 'Arsipkan', danger: true }))) return
+    try { onChange((await gameApi.archiveHabit(h.id)).habits); toast('Quest diarsipkan') } catch (err) { setError(err instanceof Error ? err.message : 'Gagal mengarsipkan.') }
   }
 
   const inp = 'pixel-input'
@@ -83,7 +87,7 @@ export function HabitManager({ habits, max, onChange }: {
               {WEEKDAYS.map((d, i) => (
                 <button key={d} type="button" aria-pressed={days.includes(i)}
                   onClick={() => setDays((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))}
-                  className={cn('px-3 py-2 border-2 font-body font-semibold text-label', days.includes(i) ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{d}</button>
+                  className={cn('px-3 py-2 min-h-touch-sm max-lg:min-h-touch border-2 font-body font-semibold text-label', days.includes(i) ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{d}</button>
               ))}
             </div>
           )}
@@ -113,6 +117,7 @@ export function HabitManager({ habits, max, onChange }: {
           ))}
         </ul>
       )}
+      {dialog}
     </PixelPanel>
   )
 }
