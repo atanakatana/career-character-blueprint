@@ -9,6 +9,7 @@ import { useGame } from './GameProvider'
 import { Hud, LevelBadge } from './Hud'
 import { CharacterSprite } from './CharacterSprite'
 import { RewardModal } from './RewardModal'
+import { ToastHost } from './ToastHost'
 import { Icon, type IconName } from './icons'
 
 interface NavItem { href: string; label: string; icon: IconName }
@@ -113,6 +114,7 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <RewardModal />
+      <ToastHost />
 
       {/* ── Phone tab bar (< lg) ───────────────────────── */}
       <nav aria-label="Menu LifeQuest" className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t-2 border-pixel-border bg-[#0d1220f5] backdrop-blur-sm pb-[env(safe-area-inset-bottom)]">

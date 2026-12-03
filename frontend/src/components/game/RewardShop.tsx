@@ -16,7 +16,7 @@ import type { ShopView } from '@/lib/game/types'
 const FILTERS = ['all', 'weapon', 'armor', 'boots', 'helm', 'pet'] as const
 
 export function RewardShop() {
-  const { setState } = useGame()
+  const { setState, toast } = useGame()
   const shop = useAsync<ShopView>(() => gameApi.shop())
   const history = useAsync(() => gameApi.purchases())
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all')
@@ -25,7 +25,7 @@ export function RewardShop() {
 
   const buy = async (id: string, name: string) => {
     setBusy(id); setMsg('')
-    try { const r = await gameApi.buy(id); shop.setData(r.shop); setState(r.state); setMsg(`◆ ${name} dibeli`); void history.reload() }
+    try { const r = await gameApi.buy(id); shop.setData(r.shop); setState(r.state); toast(`${name} dibeli`); void history.reload() }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal membeli.') }
     finally { setBusy('') }
   }
@@ -61,7 +61,7 @@ export function RewardShop() {
           </button>
         ))}
       </div>
-      {msg && <p role="status" className="font-body text-sm text-pixel-gold">{msg}</p>}
+      {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
 
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (

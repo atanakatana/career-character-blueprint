@@ -1,6 +1,6 @@
 # UI/UX Enhancement — LifeQuest (Reluma Mk42) integration
 
-Status: **UI-01, UI-02 and the legibility/touch part of UI-03 done; the rest of UI-03 and UI-04 → UI-06 not started.** Frontend only. No API, schema, reward or business-rule change.
+Status: **UI-01, UI-02, UI-03a and the first part of UI-04 done; UI-03b, the rest of UI-04 and UI-05/06 not started.** Frontend only. No API, schema, reward or business-rule change.
 
 Reference: `ReLuma/` archive and `LifeQuest-Reluma-Mk42.html` (design spec only; nothing imports it).
 Mk42 vs the Mk40 the tracker was built on (see [GAMIFICATION.md §12](GAMIFICATION.md)): adds an optional *Ritme & Tarot*
@@ -17,7 +17,7 @@ module, a brand logo, a **12 px text floor**, **44 px touch targets** and a shop
 | Digits | Pixelify Sans draws "5" like "S" (`0 / S`, `+2S XP`) | Inter for small labels | **Fixed** |
 | Tracker screens (Today, Boss, Skills, Shop, Journal, Calendar, Jobs, Stats) | Good structure, server-backed | Same | Kept; type and touch only |
 | Landing, Report, Create form, Pricing, Thank-you, Login/Register | ~80 tiny-text classes, 128 sub-12 px elements on the landing at 390 px, 8 px panel overflow, truncated radar labels | 12 px floor, 44 px targets | **Fixed (UI-03a)**: 0 sub-12 px, 0 short targets, no panel overflow. Heavy motion untouched |
-| Character editor / Onboarding (LifeQuest) | Not restyled; no live preview beside the form | Large preview next to the form | **Not done (UI-04)** |
+| Onboarding (LifeQuest) | Live preview existed on step 2 only; no step indicator; goal chips 32 px; horizontal clipping once the preview was widened | Preview beside the form, clear progress | **Done (UI-04a)**; the Character editor itself is unchanged |
 | Report API | `GET /api/reports/{token}` validated against the v2 `ReportData` only while the pipeline stores v3, so every v3 report returned **500** | — | **Fixed** (`parse_report_data`, `ReportDataV3`; tests in `tests/test_reports_api.py`) |
 | Language | Marketing and `/dashboard` in English, tracker in Indonesian | — | Open product decision |
 
@@ -60,6 +60,12 @@ Quest titles use Pixelify at 18 px; big counters (`0 / 5`, stat tiles, KPI tiles
 - `min-w-0` on the Prediction section grid children removes the 8 px panel overflow at 390 px.
 - Tap targets: preview tabs, login/register/create/pricing links, thank-you and report "Home" links, navbar logo.
 
+### UI-04a (LifeQuest feedback and onboarding)
+- `ToastHost` + `toast()` in `GameProvider`: stack of ≤ 3, `role=status`/`aria-live=polite`, 4 s auto-dismiss, close button, sits above the phone tab bar (bottom-right on desktop), slide-in only under `motion-safe`. Used for shop purchases, skill unlocks and equip/unequip/forge (equip/forge were silent before). Errors stay inline (`role=alert`) so they are not announced twice.
+- Reward modal: a **LEVEL UP** banner (Press Start 2P, gold, `motion-safe` pulse) replaces the plain list line; rank-up, streak, boss and achievement lines unchanged.
+- Onboarding: 3-segment labelled step indicator (`aria-current=step`), persistent live preview card (name, goal, sprite) on every step, two columns from `md`; grid `minmax(0,1fr)` fixes right-edge clipping; goal/style chips and swatches meet the touch minimums.
+- Skill tree, shop (category bar already existed), boss arena, inventory: layout kept; verified, not redesigned.
+
 ## 3. Preserved
 Backend and all `/api/game` contracts; reward maths (server-authoritative); Pro gate; auth; onboarding flow and assessment form
 logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log out).
@@ -81,6 +87,10 @@ logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log
 (fetch mocked, page since deleted) and audited at 390 px only: 0 sub-12 px, 0 overflow, 0 short targets after the button fix.
 After that the Browser pane was hidden, which stops framer-motion transitions, so the report at 360/768/1440 px was **not** verified.
 
+**UI-04a results:** onboarding audited at 390, 768 and 1440 px (0 sub-12 px, 0 short targets, no overflow; steps 1–3 walked through on a fresh account at 390 px, character saved and HUD showed the new name).
+Level-up banner seen in the real modal at 390 px (95 → 135 XP, LV 2, 1 SP). Skill-unlock toast captured with a MutationObserver ("Dasar Teknis terbuka"), gone ~4 s later.
+**Not exercised in the browser:** shop-purchase and equip/forge toasts (no account had enough gold or items: cheapest item 120 gold) — same `toast()` call, but untested; error paths; `prefers-reduced-motion`.
+
 **Not verified:** 1440 px full-route sweep of the tracker (only the Today screen, quest flow and dashboard were viewed at 1440), Onboarding and the
 Character editor after the text change (not re-opened), `prefers-reduced-motion` behaviour (no motion was added), screen-reader pass,
 backend `pytest` (backend untouched), `next build`.
@@ -94,7 +104,7 @@ backend `pytest` (backend untouched), `next build`.
 
 ## 6. Roadmap
 - **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy (the API now serves v3), landing hero hierarchy.
-- **UI-04** Onboarding/Character with live sprite preview (Mk42 layout), shop category bar, toast notifications, level-up celebration.
+- **UI-04b** Character editor layout, boss arena polish (attack feedback), inventory/forge UX, achievement-unlock toast.
 - **UI-05** Journal, Calendar, Jobs, Settings polish; empty/loading states.
 - **UI-06** Accessibility pass, reduced-motion audit, add an ESLint config.
 - **Decision needed: Ritme & Tarot.** Needs a stored birth date (schema change) and an approximate astrology engine; Mk42 makes it optional with no game effects. Not ported.

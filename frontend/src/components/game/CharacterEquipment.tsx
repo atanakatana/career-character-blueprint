@@ -14,14 +14,14 @@ const SLOTS = ['weapon', 'armor', 'boots', 'helm', 'pet'] as const
 
 /** Equipped slots + the full inventory grid with equip / unequip / forge. */
 export function CharacterEquipment() {
-  const { setState } = useGame()
+  const { setState, toast } = useGame()
   const inv = useAsync<InventoryView>(() => gameApi.inventory())
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
 
-  const act = async (id: string, fn: () => Promise<{ inventory: InventoryView; state: Parameters<typeof setState>[0] }>) => {
+  const act = async (id: string, fn: () => Promise<{ inventory: InventoryView; state: Parameters<typeof setState>[0] }>, ok: string) => {
     setBusy(id); setMsg('')
-    try { const r = await fn(); inv.setData(r.inventory); setState(r.state) }
+    try { const r = await fn(); inv.setData(r.inventory); setState(r.state); toast(ok) }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal.') }
     finally { setBusy(null) }
   }
@@ -37,12 +37,12 @@ export function CharacterEquipment() {
         <ItemStats item={it} />
         <div className="flex flex-wrap gap-2 pt-1">
           <PixelButton size="sm" variant={it.equipped ? 'ghost' : 'secondary'} disabled={busy === it.id}
-            onClick={() => act(it.id, () => (it.equipped ? gameApi.unequip(it.id) : gameApi.equip(it.id)))}>
+            onClick={() => act(it.id, () => (it.equipped ? gameApi.unequip(it.id) : gameApi.equip(it.id)), it.equipped ? `${it.name} dilepas` : `${it.name} dipakai`)}>
             {it.equipped ? 'Lepas' : 'Pakai'}
           </PixelButton>
           {it.forge_next_cost != null && (
             <PixelButton size="sm" variant="ghost" disabled={busy === it.id || (inv.data?.gold ?? 0) < it.forge_next_cost}
-              onClick={() => act(it.id, () => gameApi.forge(it.id))} aria-label={`Tempa ${it.name} ke +${it.forge_level + 1} seharga ${it.forge_next_cost} gold`}>
+              onClick={() => act(it.id, () => gameApi.forge(it.id), `${it.name} ditempa ke +${it.forge_level + 1}`)} aria-label={`Tempa ${it.name} ke +${it.forge_level + 1} seharga ${it.forge_next_cost} gold`}>
               ⚒ Tempa ◆{fmt(it.forge_next_cost)}
             </PixelButton>
           )}

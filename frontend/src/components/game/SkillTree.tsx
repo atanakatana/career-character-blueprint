@@ -14,14 +14,14 @@ import type { SkillNode, SkillTreeView } from '@/lib/game/types'
 const STATE_LABEL: Record<SkillNode['state'], string> = { have: 'DIAMBIL ✓', ready: 'AMBIL', wait: 'SP KURANG', locked: 'TERKUNCI' }
 
 export function SkillTree() {
-  const { setState, state } = useGame()
+  const { setState, state, toast } = useGame()
   const tree = useAsync<SkillTreeView>(() => gameApi.skills())
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
 
   const unlock = async (n: SkillNode) => {
     setBusy(n.id); setMsg('')
-    try { const r = await gameApi.unlockSkill(n.id); tree.setData(r.tree); setState(r.state); setMsg(`✦ ${n.name} terbuka`) }
+    try { const r = await gameApi.unlockSkill(n.id); tree.setData(r.tree); setState(r.state); toast(`${n.name} terbuka`) }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal membuka skill.') }
     finally { setBusy('') }
   }
@@ -43,7 +43,7 @@ export function SkillTree() {
           <p className="font-body text-sm">Cabang bertanda <b>★ Disarankan</b> cocok dengan keterampilan di Career Blueprint-mu.</p>
         </PixelPanel>
       )}
-      {msg && <p role="status" className="font-body text-sm text-pixel-gold">{msg}</p>}
+      {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {t.branches.map((b) => (

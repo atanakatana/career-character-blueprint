@@ -19,6 +19,14 @@ export function RewardModal() {
       <h2 className="font-pixel text-lg text-pixel-text mt-1">{r.title}</h2>
       {cat && <p className="font-body font-semibold text-label mt-1" style={{ color: cat.color }}>{cat.glyph} {cat.label}</p>}
 
+      {r.leveled_up && (
+        <div className="mt-4 border-2 border-pixel-gold bg-[#2a2310] px-4 py-3 space-y-1 motion-safe:animate-pixel-pulse">
+          <p className="font-press text-xs text-pixel-gold">★ LEVEL UP ★</p>
+          <p className="font-press text-2xl text-pixel-text">LEVEL {r.level}</p>
+          <p className="font-body text-sm text-pixel-muted">Kamu mendapat 1 poin skill.</p>
+        </div>
+      )}
+
       <dl className="grid grid-cols-3 gap-2 my-5">
         {[['XP', `+${fmt(r.xp)}`, 'text-pixel-gold'], ['Gold', `+${fmt(r.gold)}`, 'text-pixel-gold'], ['Career XP', `+${fmt(r.career_xp)}`, 'text-pixel-blue']].map(([k, v, c]) => (
           <div key={k} className="pixel-panel-subtle p-3">
@@ -29,9 +37,6 @@ export function RewardModal() {
       </dl>
 
       <ul className="space-y-2 text-left font-body text-sm text-pixel-text">
-        {r.leveled_up && (
-          <li className="pixel-panel-accent p-3">⬆ <b>Naik ke level {r.level}!</b> Kamu mendapat 1 poin skill.</li>
-        )}
         {r.ranked_up && <li className="pixel-panel-accent p-3">★ Pangkat baru: <b>{r.rank}</b></li>}
         {r.streak?.advanced && (
           <li>🔥 Streak {r.streak.current} hari
