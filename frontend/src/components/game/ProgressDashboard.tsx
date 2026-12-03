@@ -147,7 +147,7 @@ export function ProgressDashboard() {
                   { value: fmt(s.quests), label: 'quest', color: QUEST_COLOR },
                   { value: fmt(s.xp), label: 'XP' },
                   { value: `◆ ${fmt(s.gold)}`, label: 'gold' },
-                  { value: s.journal ? '✓' : '—', label: 'catatan jurnal', color: s.journal ? JOURNAL_COLOR : undefined },
+                  { value: s.journal ? 'Ada' : 'Tidak ada', label: 'catatan jurnal', color: s.journal ? JOURNAL_COLOR : undefined },
                 ]
               }}
             />
