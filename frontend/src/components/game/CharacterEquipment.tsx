@@ -42,6 +42,7 @@ export function CharacterEquipment() {
           </PixelButton>
           {it.forge_next_cost != null && (
             <PixelButton size="sm" variant="ghost" disabled={busy === it.id || (inv.data?.gold ?? 0) < it.forge_next_cost}
+              title={(inv.data?.gold ?? 0) < it.forge_next_cost ? 'Gold belum cukup' : undefined}
               onClick={() => act(it.id, () => gameApi.forge(it.id), `${it.name} ditempa ke +${it.forge_level + 1}`)} aria-label={`Tempa ${it.name} ke +${it.forge_level + 1} seharga ${it.forge_next_cost} gold`}>
               ⚒ Tempa ◆{fmt(it.forge_next_cost)}
             </PixelButton>

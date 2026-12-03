@@ -21,7 +21,15 @@ export function AchievementsList() {
               <p className="font-body text-xs text-pixel-muted">{i.desc}</p>
               {i.unlocked
                 ? <p className="font-body font-semibold text-label text-pixel-green mt-1">✓ TERBUKA</p>
-                : <p className="font-body font-semibold text-label text-pixel-muted mt-1">{i.progress}/{i.target}</p>}
+                : (
+                  <div className="mt-1.5 space-y-1">
+                    <div className="h-2 border border-pixel-border bg-[#0b111c]" role="progressbar" aria-label={`Progres ${i.name}`}
+                      aria-valuenow={i.progress} aria-valuemin={0} aria-valuemax={i.target}>
+                      <div className="h-full bg-pixel-blue" style={{ width: `${Math.min(100, Math.round((i.progress / Math.max(1, i.target)) * 100))}%` }} />
+                    </div>
+                    <p className="font-body font-semibold text-label text-pixel-muted">{i.progress}/{i.target}</p>
+                  </div>
+                )}
             </div>
           </li>
         ))}

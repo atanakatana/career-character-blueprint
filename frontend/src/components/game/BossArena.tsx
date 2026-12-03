@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PixelPanel } from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
@@ -29,20 +29,28 @@ export function BossSprite({ boss, anim = 'idle', size = 160 }: { boss: BossInfo
 }
 
 export function BossArena() {
-  const { content, setState, state } = useGame()
+  const { content, setState, state, toast } = useGame()
   const boss = useAsync<BossView>(() => gameApi.boss())
   const hist = useAsync(() => gameApi.bossHistory())
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  // Transient hit feedback: the boss flinches (hurt strip) and the damage number rises for ~1s.
+  const [strike, setStrike] = useState<{ id: number; dmg: number } | null>(null)
+  useEffect(() => {
+    if (!strike) return
+    const t = window.setTimeout(() => setStrike(null), 1100)
+    return () => window.clearTimeout(t)
+  }, [strike])
 
   const ult = async () => {
     setBusy(true); setMsg('')
     try {
       const r = await gameApi.ultimate()
       boss.setData(r.boss_view); setState(r.state)
-      setMsg(r.just_defeated && r.reward
-        ? `☠ Boss tumbang! +${fmt(r.reward.gold)} gold, +${fmt(r.reward.career_xp)} career XP`
-        : `⚔ Serangan Pamungkas: ${fmt(r.damage ?? 0)} damage`)
+      setStrike({ id: Date.now(), dmg: r.damage ?? 0 })
+      toast(r.just_defeated && r.reward
+        ? `Boss tumbang! +${fmt(r.reward.gold)} gold, +${fmt(r.reward.career_xp)} career XP`
+        : `Serangan Pamungkas: ${fmt(r.damage ?? 0)} damage`)
       void hist.reload()
     } catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal menyerang.') }
     finally { setBusy(false) }
@@ -67,7 +75,13 @@ export function BossArena() {
             style={{ background: `radial-gradient(ellipse at 50% 70%, ${b.boss.color}33 0%, transparent 65%), linear-gradient(#0b111c, #141c2b)` }}>
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-8 border-t-2 border-pixel-border bg-[#0b111c]"
               style={{ backgroundImage: 'repeating-linear-gradient(90deg, transparent 0 22px, rgba(255,255,255,.04) 22px 24px)' }} />
-            <div className={cn('relative mb-5', !b.defeated && 'motion-safe:animate-pixel-float')}><BossSprite boss={b.boss} anim={b.defeated ? 'hurt' : 'idle'} /></div>
+            <div className={cn('relative mb-5', !b.defeated && !strike && 'motion-safe:animate-pixel-float', strike && 'motion-safe:animate-pixel-shake')}>
+              <BossSprite boss={b.boss} anim={b.defeated || strike ? 'hurt' : 'idle'} />
+            </div>
+            {strike && strike.dmg > 0 && (
+              <span key={strike.id} aria-hidden className="absolute left-1/2 top-[22%] -translate-x-1/2 font-press text-xl text-pixel-error motion-safe:animate-pixel-hit"
+                style={{ textShadow: '2px 2px 0 #000' }}>-{fmt(strike.dmg)}</span>
+            )}
           </div>
           <div className="space-y-3">
             <div>
@@ -113,7 +127,7 @@ export function BossArena() {
             </span>
           </div>
         )}
-        {msg && <p role="status" className="font-body text-sm text-pixel-gold">{msg}</p>}
+        {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
       </PixelPanel>
 
       <PixelPanel padding="md" className="space-y-3">

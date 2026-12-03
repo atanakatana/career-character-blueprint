@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import type { Category } from '@/lib/game/types'
 
 export function CharacterProfile() {
-  const { state, content, setState } = useGame()
+  const { state, content, setState, toast } = useGame()
   const c = state.character
   const [edit, setEdit] = useState(false)
   const [name, setName] = useState(c.name ?? '')
@@ -25,11 +25,21 @@ export function CharacterProfile() {
 
   const lookOf = (l: typeof look) => ({ gender: l.gender, hairStyle: l.hair_style, hairColor: l.hair_color, skinTone: l.skin_tone, equipped: state.equipped })
 
+  /** Throw away unsaved edits and restore the form from the saved character. */
+  const reset = () => {
+    setName(c.name ?? ''); setJob(c.target_job ?? '')
+    setLook({ gender: c.gender, hair_style: c.hair_style, hair_color: c.hair_color, skin_tone: c.skin_tone })
+    setPrefs(c.preferred_categories); setErr('')
+  }
+  const dirty = name.trim() !== (c.name ?? '') || job.trim() !== (c.target_job ?? '') ||
+    look.gender !== c.gender || look.hair_style !== c.hair_style || look.hair_color !== c.hair_color || look.skin_tone !== c.skin_tone ||
+    prefs.length !== c.preferred_categories.length || prefs.some((x) => !c.preferred_categories.includes(x))
+
   const save = async () => {
     setBusy(true); setErr('')
     try {
       setState(await gameApi.saveCharacter({ character_name: name.trim(), target_job: job.trim(), ...look, preferred_categories: prefs }))
-      setEdit(false)
+      setEdit(false); toast('Karakter disimpan')
     } catch (e) { setErr(e instanceof Error ? e.message : 'Gagal menyimpan.') }
     finally { setBusy(false) }
   }
@@ -44,7 +54,7 @@ export function CharacterProfile() {
       <PixelPanel padding="lg" className="grid gap-6 md:grid-cols-[auto_1fr]">
         <div className="flex flex-col items-center gap-3">
           <div className="pixel-panel-subtle p-3"><CharacterSprite look={lookOf(edit ? look : { gender: c.gender, hair_style: c.hair_style, hair_color: c.hair_color, skin_tone: c.skin_tone })} size={192} label={`Karakter ${c.name ?? ''}`} /></div>
-          <PixelButton size="sm" variant="secondary" onClick={() => setEdit(!edit)} aria-expanded={edit}>{edit ? 'Tutup editor' : 'Ubah karakter'}</PixelButton>
+          <PixelButton size="sm" variant="secondary" onClick={() => { if (edit) reset(); setEdit(!edit) }} aria-expanded={edit}>{edit ? 'Batal' : 'Ubah karakter'}</PixelButton>
         </div>
 
         <div className="space-y-4 min-w-0">
@@ -82,11 +92,14 @@ export function CharacterProfile() {
                 {(Object.keys(CATEGORY_META) as Category[]).map((k) => {
                   const on = prefs.includes(k)
                   return <button key={k} type="button" aria-pressed={on} onClick={() => setPrefs((x) => (on ? x.filter((y) => y !== k) : [...x, k]))}
-                    className={cn('px-2 py-1.5 border-2 font-body font-semibold text-label', on ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{CATEGORY_META[k].label}</button>
+                    className={cn('px-3 py-1.5 min-h-touch-sm max-lg:min-h-touch border-2 font-body font-semibold text-label', on ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{CATEGORY_META[k].label}</button>
                 })}
               </div>
               {err && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{err}</p>}
-              <PixelButton variant="primary" size="sm" disabled={busy || !name.trim() || !job.trim()} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan'}</PixelButton>
+              <div className="flex flex-wrap items-center gap-3">
+                <PixelButton variant="primary" size="sm" disabled={busy || !dirty || !name.trim() || !job.trim()} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan'}</PixelButton>
+                <span className="font-body text-xs text-pixel-muted" aria-live="polite">{dirty ? 'Ada perubahan yang belum disimpan.' : 'Belum ada perubahan.'}</span>
+              </div>
             </div>
           )}
         </div>

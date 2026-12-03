@@ -1,6 +1,6 @@
 # UI/UX Enhancement — LifeQuest (Reluma Mk42) integration
 
-Status: **UI-01, UI-02, UI-03a and the first part of UI-04 done; UI-03b, the rest of UI-04 and UI-05/06 not started.** Frontend only. No API, schema, reward or business-rule change.
+Status: **UI-01, UI-02, UI-03a and UI-04 (a+b) done; UI-03b, UI-05 and UI-06 not started.** Frontend only. No API, schema, reward or business-rule change.
 
 Reference: `ReLuma/` archive and `LifeQuest-Reluma-Mk42.html` (design spec only; nothing imports it).
 Mk42 vs the Mk40 the tracker was built on (see [GAMIFICATION.md §12](GAMIFICATION.md)): adds an optional *Ritme & Tarot*
@@ -66,6 +66,14 @@ Quest titles use Pixelify at 18 px; big counters (`0 / 5`, stat tiles, KPI tiles
 - Onboarding: 3-segment labelled step indicator (`aria-current=step`), persistent live preview card (name, goal, sprite) on every step, two columns from `md`; grid `minmax(0,1fr)` fixes right-edge clipping; goal/style chips and swatches meet the touch minimums.
 - Skill tree, shop (category bar already existed), boss arena, inventory: layout kept; verified, not redesigned.
 
+### UI-04b (character editor, boss arena, achievements)
+- Character editor: **Batal** discards unsaved edits (form resets from the saved character), **Simpan** is disabled until something changed, an `aria-live` hint says whether there are unsaved changes, save shows a toast; focus-area chips meet the touch minimums.
+- Boss arena: using the Serangan Pamungkas makes the boss flinch (hurt sprite strip + shake) and a `-N` damage number rise for ~1 s, plus a toast with the result (defeat toast includes the reward). The numbers come from the API response, nothing is client-computed. Static (no motion) under `prefers-reduced-motion` via `motion-safe:`.
+- Achievements: locked ones get a real progress bar (`progress/target` from the API).
+- Inventory: the disabled forge button explains "Gold belum cukup".
+- **Fix:** `animate-pixel-slide-in` existed only as plain CSS, so `motion-safe:animate-pixel-slide-in` (reward sheet, and the toast from UI-04a) never generated and never animated. `pixel-slide-in`, `pixel-shake` and `pixel-hit` now live in `tailwind.config.ts`.
+- Dropped from the plan: an achievement-unlock toast. The claim modal already lists new achievements and no other endpoint returns newly unlocked ones.
+
 ## 3. Preserved
 Backend and all `/api/game` contracts; reward maths (server-authoritative); Pro gate; auth; onboarding flow and assessment form
 logic; every link the old chrome offered (Dashboard, Tracker, New Blueprint, Log out).
@@ -89,6 +97,7 @@ After that the Browser pane was hidden, which stops framer-motion transitions, s
 
 **UI-04a results:** onboarding audited at 390, 768 and 1440 px (0 sub-12 px, 0 short targets, no overflow; steps 1–3 walked through on a fresh account at 390 px, character saved and HUD showed the new name).
 Level-up banner seen in the real modal at 390 px (95 → 135 XP, LV 2, 1 SP). Skill-unlock toast captured with a MutationObserver ("Dasar Teknis terbuka"), gone ~4 s later.
+**UI-04b results (real stack, level-2 test account, 390 px; audits also at 768 and 1440 px: 0 / 0 / 0 for Boss and Character):** Ultimate strike produced the `-36` popup (`pixel-hit`), the `hurt` sprite then back to `idle` after ~1.1 s, and the toast with `pixel-slide-in` actually applied; boss HP bar updated. Editor: dirty hint, Batal reset (name back to the saved value, Save disabled), save → toast "Karakter disimpan", editor closed, name updated in the heading and HUD.
 **Not exercised in the browser:** shop-purchase and equip/forge toasts (no account had enough gold or items: cheapest item 120 gold) — same `toast()` call, but untested; error paths; `prefers-reduced-motion`.
 
 **Not verified:** 1440 px full-route sweep of the tracker (only the Today screen, quest flow and dashboard were viewed at 1440), Onboarding and the
@@ -104,7 +113,7 @@ backend `pytest` (backend untouched), `next build`.
 
 ## 6. Roadmap
 - **UI-03b** (remaining) assessment step indicator/validation feedback, report section hierarchy (the API now serves v3), landing hero hierarchy.
-- **UI-04b** Character editor layout, boss arena polish (attack feedback), inventory/forge UX, achievement-unlock toast.
+- **UI-04c (optional)** inventory grid layout and forge animation once an account owns items; boss-defeat celebration (the defeat path was not triggered).
 - **UI-05** Journal, Calendar, Jobs, Settings polish; empty/loading states.
 - **UI-06** Accessibility pass, reduced-motion audit, add an ESLint config.
 - **Decision needed: Ritme & Tarot.** Needs a stored birth date (schema change) and an approximate astrology engine; Mk42 makes it optional with no game effects. Not ported.

@@ -80,6 +80,10 @@ const config: Config = {
         'pixel-blink': 'pixel-blink 1s step-end infinite',
         'pixel-float': 'pixel-float 3s ease-in-out infinite',
         'pixel-pulse': 'pixel-pulse 2s ease-in-out infinite',
+        'pixel-slide-in': 'pixel-slide-in 0.3s ease-out forwards',
+        'pixel-shake': 'pixel-shake 0.4s steps(5) 1',
+        // Damage number: rises and fades; used as `motion-safe:` so reduced-motion users get a static number.
+        'pixel-hit': 'pixel-hit 1s ease-out forwards',
       },
       keyframes: {
         'pixel-blink': {
@@ -93,6 +97,20 @@ const config: Config = {
         'pixel-pulse': {
           '0%, 100%': { opacity: '1' },
           '50%':      { opacity: '0.6' },
+        },
+        'pixel-slide-in': {
+          from: { opacity: '0', transform: 'translateY(8px)' },
+          to:   { opacity: '1', transform: 'translateY(0)' },
+        },
+        'pixel-shake': {
+          '0%, 100%': { transform: 'translateX(0)' },
+          '20%, 60%': { transform: 'translateX(-5px)' },
+          '40%, 80%': { transform: 'translateX(5px)' },
+        },
+        'pixel-hit': {
+          '0%':   { opacity: '0', transform: 'translate(-50%, 8px)' },
+          '15%':  { opacity: '1' },
+          '100%': { opacity: '0', transform: 'translate(-50%, -48px)' },
         },
       },
     },
