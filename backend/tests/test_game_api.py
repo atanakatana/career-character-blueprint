@@ -6,13 +6,14 @@ import pytest
 from sqlalchemy import func, select, update
 
 from app.config import settings
-from app.game import bosses, rewards, tracker as tr
+from app.game import bosses, career, rewards, tracker as tr
 from app.game import content as C
 from app.models.game import BossBattle, QuestCompletion, RewardTransaction
 from app.models.habit_tracker import HabitTracker
 from app.models.payment import Payment
 from app.models.report import Report
 from app.models.submission import Submission
+from app.schemas.ai import AIOutput
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
 
@@ -685,13 +686,13 @@ async def test_achievements_unlock_once_with_gold_bonus(client, user, clock):
 
 
 # ── career personalisation ───────────────────────────────────────────────────
-async def _blueprint(db_session, email, status="completed"):
+async def _blueprint(db_session, email, status="completed", report_data=None):
     sub = Submission(nickname="Hero", email=email, mbti_type="INTJ", hd_type="Generator", hd_authority="Sacral",
                      hd_profile="1/3", current_occupation="x", burnout_triggers="y", success_vision="z", status=status)
     db_session.add(sub)
     await db_session.flush()
     db_session.add(Report(submission_id=sub.id, character_title="The Architect", ai_model_used="test", ai_prompt_version="v1",
-                          report_data={"career_recommendations": [{
+                          report_data=report_data or {"career_recommendations": [{
                               "career_name": "Backend Engineer", "why_it_fits": "...", "required_skills": ["Python programming", "Public speaking"],
                               "first_action": "Build a small REST API this week.", "estimated_income_range": "-", "future_growth_potential": "-"}],
                               "action_plan": ["Pelajari dasar indexing database", "Hubungi satu engineer senior"]}))
@@ -722,6 +723,59 @@ async def test_career_quests_and_recommendations_use_the_real_blueprint(client, 
     other = await make_user(client, db_session, "pending@example.com")
     await _blueprint(db_session, "pending@example.com", status="processing")
     assert (await state(client, other))["career"]["linked"] is False
+
+
+def _v3_report_data() -> dict:
+    """What the AI pipeline stores today: built through AIOutput, so this cannot drift from the real shape."""
+    text = "Teks laporan yang cukup panjang untuk lolos validasi skema."
+
+    def arena(name, skills, first_action, best):
+        return {"career_name": name, "why_it_fits": text, "existing_skills": ["Excel", "Menulis"],
+                "skills_to_develop": skills, "first_action": first_action, "is_best_fit": best}
+
+    return AIOutput(
+        character_title="The Builder", character_tagline=text, character_domain=text, system_message=text,
+        conflict_mechanism=text, conflict_result=text, profile_intro=text, profile_synthesis=text,
+        profile_lines=[{"line_name": "LINE 1", "title": "T", "body": text}] * 2,
+        blind_spots=[{"name": "DEBUFF", "mechanism": text, "scenario": text}] * 3,
+        career_arenas=[
+            arena("Technical Writer", ["Storytelling", "Riset pengguna"], "Tulis satu panduan singkat minggu ini.", False),
+            arena("Backend Engineer", ["Python programming", "Public speaking"], "Build a small REST API this week.", True),
+        ],
+        decision_intro=text, decision_question=text, decision_yes_signal=text, decision_no_signal=text,
+        decision_trap_name="TRAP", decision_trap_body=text,
+        daily_quests=[
+            {"name": "PETAKAN SATU ALUR", "description": "Gambar alur data satu aplikasi yang kamu pakai.", "time_estimate": "20 MENIT"},
+            {"name": "TANYA SATU ENGINEER", "description": "Hubungi satu engineer dan ajukan satu pertanyaan.", "time_estimate": "15 MINUTES"},
+            {"name": "BACA SATU DOKUMEN", "description": "Pelajari satu halaman dokumentasi resmi.", "time_estimate": "secukupnya"},
+        ],
+        closing_statement=text,
+    ).to_report_data()
+
+
+async def test_career_quests_work_with_the_current_report_shape(client, db_session, clock):
+    email = "v3@example.com"
+    token = await make_user(client, db_session, email)
+    await _blueprint(db_session, email, report_data=_v3_report_data())
+
+    s = await state(client, token)
+    assert s["career"]["linked"] is True
+    # the best-fit arena leads; skills are the ones still to develop, not the ones already held
+    assert [c["name"] for c in s["career"]["careers"]] == ["Backend Engineer", "Technical Writer"]
+    assert s["career"]["careers"][0]["skills"] == ["Python programming", "Public speaking"]
+    assert {r["branch"] for r in s["career"]["recommended_branches"]} >= {"technical", "communication"}
+
+    specs = career.quest_specs(await career.load_profile(db_session, email))
+    by_title = {q.title: q for q in specs}
+    assert by_title["Quest Blueprint: PETAKAN SATU ALUR"].minutes == 20
+    assert by_title["Quest Blueprint: TANYA SATU ENGINEER"].category == "social"
+    assert by_title["Quest Blueprint: BACA SATU DOKUMEN"].minutes == 25  # no number given
+    assert by_title["Langkah pertama: Backend Engineer"].description == "Build a small REST API this week."
+
+    career_q = [q for q in (await board(client, token))["quests"] if q["source"] == "career"]
+    assert len(career_q) == C.DAILY_CAREER_QUESTS
+    r = await complete(client, token, career_q[0]["key"], "Mengerjakan langkah dari Blueprint saya hari ini")
+    assert r.status_code == 200 and r.json()["duplicate"] is False
 
 
 # ── AI plan fallback / persistence ───────────────────────────────────────────
