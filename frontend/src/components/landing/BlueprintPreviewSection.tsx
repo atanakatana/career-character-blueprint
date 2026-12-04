@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { AnimatedCounter, MagneticButton } from '@/components/ui/motion'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useEntry } from '@/lib/entry'
 import { fadeUp, wipeUp, VIEWPORT, EASE_OUT_EXPO } from '@/lib/motion'
 
 // ── Mock report data ──────────────────────────────────────────────────────────
@@ -35,6 +36,7 @@ type Tab = typeof TABS[number]
 export function BlueprintPreviewSection() {
   const reduced = usePrefersReducedMotion()
   const router = useRouter()
+  const entry = useEntry()
   const [tab, setTab] = useState<Tab>('Profile')
 
   return (
@@ -43,7 +45,7 @@ export function BlueprintPreviewSection() {
         <motion.div className="mb-12 text-center" variants={fadeUp} initial="hidden" whileInView="visible" viewport={VIEWPORT}>
           <div className="mb-4 flex items-center justify-center gap-4">
             <span className="h-px w-12 bg-pixel-border" />
-            <span className="font-press text-press-xs text-pixel-gold">EXAMPLE BLUEPRINT</span>
+            <span className="font-body font-semibold text-label tracking-widest text-pixel-gold">EXAMPLE BLUEPRINT</span>
             <span className="h-px w-12 bg-pixel-border" />
           </div>
           <h2 className="font-pixel text-3xl text-pixel-text sm:text-4xl">
@@ -61,8 +63,8 @@ export function BlueprintPreviewSection() {
               {/* Header bar */}
               <div className="flex items-center justify-between gap-4 border-b-2 border-pixel-gold bg-pixel-bg px-4 py-3 sm:px-6">
                 <div className="flex items-center gap-3">
-                  <span className="font-press text-[0.4rem] text-pixel-gold">◆ CAREER CODEX</span>
-                  <span className="hidden font-press text-[0.36rem] text-pixel-muted sm:inline">PERSONAL BLUEPRINT</span>
+                  <span className="font-body font-semibold text-label text-pixel-gold">◆ CAREER CODEX</span>
+                  <span className="hidden font-body font-semibold text-label text-pixel-muted sm:inline">PERSONAL BLUEPRINT</span>
                 </div>
                 <span className="pixel-tag">SAMPLE</span>
               </div>
@@ -70,7 +72,7 @@ export function BlueprintPreviewSection() {
               {/* Character title + score */}
               <div className="grid grid-cols-1 gap-4 border-b border-pixel-border bg-pixel-panel/50 px-4 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6">
                 <div>
-                  <p className="font-press text-[0.36rem] uppercase tracking-widest text-pixel-muted">Character Class</p>
+                  <p className="font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Character Class</p>
                   <h3 className="mt-1 font-pixel text-2xl text-pixel-gold sm:text-3xl">The Empathic Architect</h3>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <span className="pixel-tag">INFJ</span>
@@ -81,7 +83,7 @@ export function BlueprintPreviewSection() {
                 {/* Career score dial */}
                 <div className="flex items-center gap-3 sm:flex-col sm:items-end">
                   <div className="text-right">
-                    <p className="font-press text-[0.34rem] uppercase tracking-widest text-pixel-muted">Career Score</p>
+                    <p className="font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Career Score</p>
                     <p className="font-pixel text-4xl text-pixel-green leading-none">
                       <AnimatedCounter to={94} />
                     </p>
@@ -94,13 +96,13 @@ export function BlueprintPreviewSection() {
 
                 {/* Radar panel */}
                 <div className="border-b border-pixel-border p-5 lg:border-b-0 lg:border-r">
-                  <p className="mb-3 font-press text-[0.38rem] uppercase tracking-widest text-pixel-muted">Strength Radar</p>
+                  <p className="mb-3 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Strength Radar</p>
                   <StrengthRadar reduced={reduced} />
                   <div className="mt-4 grid grid-cols-2 gap-1.5">
                     {STRENGTHS.map((s) => (
                       <div key={s.label} className="flex items-center justify-between border border-pixel-border px-2 py-1">
-                        <span className="font-press text-[0.32rem] text-pixel-muted">{s.label}</span>
-                        <span className="font-press text-[0.32rem] text-pixel-gold">{s.v}</span>
+                        <span className="font-body font-semibold text-label text-pixel-muted">{s.label}</span>
+                        <span className="font-body font-semibold text-label text-pixel-gold">{s.v}</span>
                       </div>
                     ))}
                   </div>
@@ -116,7 +118,7 @@ export function BlueprintPreviewSection() {
                         role="tab"
                         aria-selected={tab === t}
                         onClick={() => setTab(t)}
-                        className={`relative px-3 py-2 font-press text-[0.4rem] transition-colors ${tab === t ? 'text-pixel-gold' : 'text-pixel-muted hover:text-pixel-text'}`}
+                        className={`relative px-3 py-2 min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label transition-colors ${tab === t ? 'text-pixel-gold' : 'text-pixel-muted hover:text-pixel-text'}`}
                       >
                         {t}
                         {tab === t && (
@@ -154,15 +156,15 @@ export function BlueprintPreviewSection() {
                             {CAREERS.map((c, i) => (
                               <div key={c.name} className="pixel-panel-subtle p-3">
                                 <div className="flex items-center justify-between gap-3">
-                                  <span className="font-press text-[0.4rem] text-pixel-gold">#{i + 1} {c.name}</span>
-                                  <span className="font-press text-[0.36rem] text-pixel-green">{c.fit}% FIT</span>
+                                  <span className="font-body font-semibold text-label text-pixel-gold">#{i + 1} {c.name}</span>
+                                  <span className="font-body font-semibold text-label text-pixel-green">{c.fit}% FIT</span>
                                 </div>
                                 <div className="mt-2 h-1.5 overflow-hidden border border-pixel-border bg-pixel-bg">
                                   <motion.div className={`h-full ${c.color}`}
                                     initial={{ width: 0 }} animate={{ width: `${c.fit}%` }}
                                     transition={{ duration: 0.9, delay: i * 0.1, ease: EASE_OUT_EXPO }} />
                                 </div>
-                                <p className="mt-2 font-press text-[0.34rem] text-pixel-muted">{c.income}</p>
+                                <p className="mt-2 font-body font-semibold text-label text-pixel-muted">{c.income}</p>
                               </div>
                             ))}
                           </div>
@@ -176,12 +178,12 @@ export function BlueprintPreviewSection() {
                             {GROWTH.map((g, i) => (
                               <div key={g.when} className="flex gap-3">
                                 <div className="flex flex-col items-center">
-                                  <span className="flex h-6 w-6 items-center justify-center border border-pixel-gold font-press text-[0.32rem] text-pixel-gold">{i + 1}</span>
+                                  <span className="flex h-6 w-6 items-center justify-center border border-pixel-gold font-body font-semibold text-label text-pixel-gold">{i + 1}</span>
                                   {i < GROWTH.length - 1 && <span className="mt-1 w-px flex-1 bg-pixel-border" />}
                                 </div>
                                 <div className="pb-1">
-                                  <span className="font-press text-[0.34rem] text-pixel-blue">{g.when}</span>
-                                  <p className="font-press text-[0.4rem] text-pixel-text">{g.title}</p>
+                                  <span className="font-body font-semibold text-label text-pixel-blue">{g.when}</span>
+                                  <p className="font-body font-semibold text-label text-pixel-text">{g.title}</p>
                                   <p className="mt-1 font-body text-xs text-pixel-muted">{g.note}</p>
                                 </div>
                               </div>
@@ -194,7 +196,7 @@ export function BlueprintPreviewSection() {
 
                   {/* locked teaser */}
                   <div className="mt-6 flex items-center justify-between border border-pixel-border bg-pixel-bg/40 p-3">
-                    <p className="font-press text-[0.38rem] text-pixel-muted">+ 7 more sections in your full blueprint</p>
+                    <p className="font-body font-semibold text-label text-pixel-muted">+ 7 more sections in your full blueprint</p>
                     <span className="font-vt text-vt-lg opacity-30">🔒</span>
                   </div>
                 </div>
@@ -203,13 +205,13 @@ export function BlueprintPreviewSection() {
               {/* CTA footer */}
               <div className="border-t border-pixel-border bg-pixel-bg/40 px-4 py-6 text-center sm:px-6">
                 <MagneticButton
-                  onClick={() => router.push('/create')}
-                  aria-label="Generate my blueprint"
-                  className="pixel-btn-primary px-7 py-3.5 text-press-sm"
+                  onClick={() => router.push(entry.href)}
+                  aria-label={entry.label}
+                  className="pixel-btn-primary px-7 py-3.5 text-press-base min-h-touch"
                 >
-                  <span className="inline-flex items-center gap-2">▶ Generate My Blueprint</span>
+                  <span className="inline-flex items-center gap-2">▶ {entry.label}</span>
                 </MagneticButton>
-                <p className="mt-3 font-press text-[0.38rem] text-pixel-muted">9 questions · Delivered to your email</p>
+                <p className="mt-3 font-body font-semibold text-label text-pixel-muted">9 questions · Delivered to your email</p>
               </div>
 
             </div>
@@ -223,8 +225,8 @@ export function BlueprintPreviewSection() {
 function SectionLabel({ n, title }: { n: string; title: string }) {
   return (
     <div className="mb-4 flex items-center gap-3">
-      <span className="border border-pixel-gold/30 bg-pixel-gold/10 px-2 py-1 font-press text-[0.36rem] text-pixel-gold">{n}</span>
-      <span className="font-press text-press-xs text-pixel-text">{title}</span>
+      <span className="border border-pixel-gold/30 bg-pixel-gold/10 px-2 py-1 font-body font-semibold text-label text-pixel-gold">{n}</span>
+      <span className="font-pixel text-base text-pixel-text">{title}</span>
       <span className="h-px flex-1 bg-pixel-border" />
     </div>
   )
@@ -242,7 +244,7 @@ function StrengthRadar({ reduced }: { reduced: boolean }) {
   const dataPoints = STRENGTHS.map((s, i) => pt(i, R * (s.v / 100)).map((v) => v.toFixed(1)).join(',')).join(' ')
 
   return (
-    <svg viewBox="0 0 200 200" className="mx-auto w-full max-w-[240px]" role="img" aria-label="Strength radar chart">
+    <svg viewBox="-30 0 260 200" className="mx-auto w-full max-w-[320px]" role="img" aria-label="Strength radar chart">
       {/* rings */}
       {rings.map((f, i) => (
         <polygon key={i} points={ringPoints(f)} fill="none" stroke="#2E3B52" strokeWidth="1" />
@@ -279,9 +281,9 @@ function StrengthRadar({ reduced }: { reduced: boolean }) {
       {STRENGTHS.map((s, i) => {
         const [x, y] = pt(i, R + 14)
         return (
-          <text key={i} x={x} y={y} fill="#8892A4" fontSize="7" textAnchor="middle" dominantBaseline="middle"
-                style={{ fontFamily: 'var(--font-press), monospace' }}>
-            {s.label.slice(0, 6)}
+          <text key={i} x={x} y={y} fill="#B4BDCC" fontSize="12" fontWeight="600" textAnchor="middle" dominantBaseline="middle"
+                style={{ fontFamily: 'var(--font-inter), sans-serif' }}>
+            {s.label}
           </text>
         )
       })}

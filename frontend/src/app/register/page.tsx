@@ -8,9 +8,12 @@ import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { registerUser } from '@/lib/api'
 import { setToken } from '@/lib/auth'
+import { safeNext, useNextParam, usePaymentsEnabled } from '@/lib/entry'
 
 export default function RegisterPage() {
   const router = useRouter()
+  const next = useNextParam()
+  const payments = usePaymentsEnabled()
 
   const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
@@ -32,7 +35,7 @@ export default function RegisterPage() {
     try {
       const auth = await registerUser({ email: email.trim(), password, nickname: nickname.trim() })
       setToken(auth.access_token)
-      router.push('/dashboard')
+      router.push(safeNext(new URLSearchParams(window.location.search).get('next')))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create your account.')
       setLoading(false)
@@ -44,7 +47,9 @@ export default function RegisterPage() {
       <div className="text-center mb-6">
         <h1 className="font-pixel text-base text-pixel-gold">Create your account</h1>
         <p className="mt-2 font-body text-sm text-pixel-muted">
-          Use the same email you paid with to unlock your perks.
+          {payments === false
+            ? 'Free during the demo. Your blueprint and LifeQuest tracker are saved to this email.'
+            : 'Use the same email you paid with to unlock your perks.'}
         </p>
       </div>
 
@@ -82,7 +87,7 @@ export default function RegisterPage() {
           autoComplete="new-password"
         />
 
-        {error && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{error}</p>}
+        {error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{error}</p>}
 
         <PixelButton type="submit" variant="primary" disabled={loading} className="w-full">
           {loading ? 'Creating account…' : 'Create Account'}
@@ -91,7 +96,7 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center font-body text-sm text-pixel-muted">
         Already have an account?{' '}
-        <Link href="/login" className="text-pixel-gold hover:underline">
+        <Link href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-gold hover:underline">
           Log in
         </Link>
       </p>

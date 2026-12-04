@@ -18,7 +18,7 @@ export function ItemIcon({ item, size = 48 }: { item: Pick<ShopItem, 'icon' | 's
 
 export function ItemStats({ item }: { item: ShopItem }) {
   return (
-    <p className="font-press text-[0.36rem] text-pixel-muted">
+    <p className="font-body font-semibold text-label text-pixel-muted">
       {item.total_atk > 0 && <span className="text-pixel-gold">ATK +{item.total_atk} </span>}
       {item.total_guard > 0 && <span className="text-pixel-blue">GUARD +{item.total_guard} </span>}
       {item.forge_level > 0 && <span className="text-pixel-green">(+{item.forge_level}) </span>}
@@ -29,7 +29,7 @@ export function ItemStats({ item }: { item: ShopItem }) {
 
 export function RarityTag({ item }: { item: Pick<ShopItem, 'rarity'> }) {
   const r = RARITY_META[item.rarity]
-  return <span className="font-press text-[0.34rem]" style={{ color: r.color }}>{r.label.toUpperCase()}</span>
+  return <span className="font-body font-semibold text-label" style={{ color: r.color }}>{r.label.toUpperCase()}</span>
 }
 
 export const goldLabel = (n: number) => `◆ ${fmt(n)}`

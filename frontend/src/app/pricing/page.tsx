@@ -1,11 +1,13 @@
 'use client'
 
-import { useState }   from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter }  from 'next/navigation'
 import Link            from 'next/link'
 import { motion }      from 'framer-motion'
 import { PixelPanel }  from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { config }      from '@/lib/config'
+import { usePaymentsEnabled } from '@/lib/entry'
 
 // ── Tier definitions ──────────────────────────────────────────────────────────
 
@@ -56,6 +58,10 @@ const TIERS = [
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function PricingPage() {
+  const router   = useRouter()
+  const payments = usePaymentsEnabled()
+  // Demo phase: there is nothing to buy, so old bookmarks and links land on the home page.
+  useEffect(() => { if (payments === false) router.replace('/') }, [payments, router])
   const [selectedTier, setSelectedTier]   = useState<string | null>(null)
   const [email,        setEmail]          = useState('')
   const [loading,      setLoading]        = useState(false)
@@ -92,13 +98,15 @@ export default function PricingPage() {
     }
   }
 
+  if (payments !== true) return null
+
   return (
     <div className="min-h-screen bg-pixel-bg">
 
       {/* Header */}
       <div className="border-b border-pixel-border bg-pixel-panel/40 px-4 py-4">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <Link href="/" className="font-press text-xs text-pixel-gold hover:text-pixel-gold/80 transition-colors">
+          <Link href="/" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-press text-xs text-pixel-gold hover:text-pixel-gold/80 transition-colors">
             ◀ BACK
           </Link>
           <span className="font-press text-xs text-pixel-muted">◆ THE GREAT ARCHITECT</span>
@@ -205,7 +213,7 @@ export default function PricingPage() {
                              disabled:opacity-40 disabled:cursor-not-allowed"
                 />
                 <p className="font-press text-xs text-pixel-muted mt-2 leading-relaxed">
-                  Your blueprint will be delivered to this email. Make sure it's correct.
+                  Your blueprint will be delivered to this email. Make sure it&apos;s correct.
                 </p>
               </div>
 

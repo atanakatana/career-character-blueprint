@@ -1,14 +1,17 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { Suspense, useState, useEffect, useCallback } from 'react'
 import { useSearchParams }                   from 'next/navigation'
 import Link                                  from 'next/link'
 
 import { PixelLayout }          from '@/components/layout/PixelLayout'
 import { CharacterCreationForm } from '@/components/form/CharacterCreationForm'
 import { PixelPanel }           from '@/components/ui/PixelPanel'
-import { PixelButton }          from '@/components/ui/PixelButton'
+import { PixelButton, buttonVariants } from '@/components/ui/PixelButton'
+import { cn }                   from '@/lib/utils'
 import { config }               from '@/lib/config'
+import { getMe }                from '@/lib/api'
+import { useLoggedIn, usePaymentsEnabled } from '@/lib/entry'
 
 type GateState = 'checking' | 'email-needed' | 'polling' | 'verified' | 'not-paid'
 
@@ -18,7 +21,90 @@ interface PaymentStatus {
   paid_at?: string
 }
 
+/**
+ * `useSearchParams()` opts the page out of static prerendering, so Next requires a Suspense
+ * boundary above it (otherwise `next build` fails on this route). The fallback is the same
+ * loading gate the page shows while it verifies payment.
+ */
 export default function CreatePage() {
+  return (
+    <Suspense fallback={<LoadingGate label="Loading…" />}>
+      <CreateFlow />
+    </Suspense>
+  )
+}
+
+function CreateFlow() {
+  const payments = usePaymentsEnabled()
+  // Free demo: no payment check at all. Signed-in accounts go straight to the form with their own email.
+  if (payments === null) return <GateLayout><LoadingGate /></GateLayout>
+  if (payments === false) return <DemoCreate />
+  return <PaidCreate />
+}
+
+/** Demo phase: sign in (or sign up), then answer the questions. The report is tied to the account's email. */
+function DemoCreate() {
+  const loggedIn = useLoggedIn()
+  const [email, setEmail] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    if (loggedIn !== true) return
+    let alive = true
+    getMe().then((me) => { if (alive) setEmail(me.email) }).catch(() => { if (alive) setFailed(true) })
+    return () => { alive = false }
+  }, [loggedIn])
+
+  if (loggedIn === null || (loggedIn && !email && !failed)) return <GateLayout><LoadingGate label="Getting ready…" /></GateLayout>
+
+  if (loggedIn === false) {
+    return (
+      <GateLayout>
+        <PixelPanel>
+          <div className="text-center space-y-5 py-4">
+            <div className="font-vt text-5xl text-pixel-gold">◆</div>
+            <div>
+              <p className="font-press text-xs text-pixel-gold mb-3">ONE QUICK STEP</p>
+              <p className="font-body text-sm text-pixel-muted leading-relaxed">
+                Create a free account so your blueprint and your LifeQuest tracker are saved in one place.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Link href="/register?next=%2Fcreate" className={cn(buttonVariants({ variant: 'primary', size: 'md' }), 'w-full')}>▶ Create free account</Link>
+              <Link href="/login?next=%2Fcreate" className={cn(buttonVariants({ variant: 'ghost', size: 'md' }), 'w-full')}>I already have an account</Link>
+            </div>
+          </div>
+        </PixelPanel>
+      </GateLayout>
+    )
+  }
+
+  if (failed || !email) {
+    return (
+      <GateLayout>
+        <PixelPanel>
+          <div className="text-center space-y-4 py-4">
+            <p className="font-body text-sm text-pixel-muted">We couldn&apos;t load your account. Please try again.</p>
+            <Link href="/dashboard" className={cn(buttonVariants({ variant: 'secondary', size: 'md' }), 'w-full')}>◀ Back to dashboard</Link>
+          </div>
+        </PixelPanel>
+      </GateLayout>
+    )
+  }
+
+  return (
+    <PixelLayout>
+      <div className="max-w-xl mx-auto px-4 sm:px-6 py-12">
+        <p className="mb-6 font-body font-semibold text-label text-pixel-muted">
+          Signed in as <span className="text-pixel-text">{email}</span> · free during the demo
+        </p>
+        <CharacterCreationForm prefillEmail={email} />
+      </div>
+    </PixelLayout>
+  )
+}
+
+function PaidCreate() {
   const params = useSearchParams()
 
   const [gateState,    setGateState]   = useState<GateState>('checking')
@@ -150,21 +236,24 @@ export default function CreatePage() {
 
 function GateLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-pixel-bg flex items-center justify-center px-4">
-      <div className="w-full max-w-md">{children}</div>
-    </div>
+    <main id="main-content" className="min-h-screen bg-pixel-bg flex items-center justify-center px-4">
+      <div className="w-full max-w-md">
+        <h1 className="sr-only">Create your Career Blueprint</h1>
+        {children}
+      </div>
+    </main>
   )
 }
 
 // ── Gate screens ──────────────────────────────────────────────────────────────
 
-function LoadingGate() {
+function LoadingGate({ label = 'Checking payment…' }: { label?: string }) {
   return (
     <PixelPanel>
       <div className="text-center py-6 space-y-4">
         <div className="font-vt text-5xl text-pixel-gold animate-pixel-float">◆</div>
-        <p className="font-press text-xs text-pixel-muted uppercase tracking-widest">
-          Checking payment…
+        <p role="status" className="font-press text-xs text-pixel-muted uppercase tracking-widest">
+          {label}
         </p>
       </div>
     </PixelPanel>
@@ -208,7 +297,7 @@ function NotPaidGate({ onRetry }: { onRetry: () => void }) {
         <div>
           <p className="font-press text-xs text-pixel-text mb-3">PAYMENT NOT CONFIRMED</p>
           <p className="font-body text-sm text-pixel-muted leading-relaxed">
-            We couldn't verify your payment. This can happen if the payment is still processing.
+            We couldn&apos;t verify your payment. This can happen if the payment is still processing.
             Wait a moment and try verifying with your email below.
           </p>
         </div>
@@ -240,7 +329,7 @@ function EmailGate({ value, onChange, onVerify, error }: {
           <div className="font-vt text-5xl text-pixel-gold mb-3">◆</div>
           <p className="font-press text-xs text-pixel-gold mb-2">ACCESS REQUIRED</p>
           <p className="font-body text-sm text-pixel-muted leading-relaxed">
-            Enter the email address you used to complete payment. We'll verify your access.
+            Enter the email address you used to complete payment. We&apos;ll verify your access.
           </p>
         </div>
 
@@ -253,7 +342,7 @@ function EmailGate({ value, onChange, onVerify, error }: {
             onKeyDown={e => e.key === 'Enter' && onVerify()}
             placeholder="your@email.com"
             className="w-full bg-pixel-bg border-2 border-pixel-border text-pixel-text
-                       font-body text-sm px-3 py-2.5
+                       font-body text-base lg:text-sm px-3 py-2.5
                        focus:outline-none focus:border-pixel-gold
                        placeholder:text-pixel-muted/50"
           />
@@ -266,8 +355,8 @@ function EmailGate({ value, onChange, onVerify, error }: {
         </PixelButton>
 
         <div className="text-center">
-          <Link href="/pricing" className="font-press text-xs text-pixel-muted hover:text-pixel-gold transition-colors">
-            Haven't paid yet? → Go to pricing
+          <Link href="/pricing" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-press text-xs text-pixel-muted hover:text-pixel-gold transition-colors">
+            Haven&apos;t paid yet? → Go to pricing
           </Link>
         </div>
       </div>

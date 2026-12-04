@@ -2,7 +2,7 @@
 
 import { PixelInput }    from '@/components/ui/PixelInput'
 import { PixelTextarea } from '@/components/ui/PixelTextarea'
-import type { FormState, FormErrors } from '@/lib/validation'
+import { MIN_STORY_LENGTH, type FormState, type FormErrors } from '@/lib/validation'
 
 interface Props {
   data:     FormState
@@ -43,6 +43,7 @@ export function Step4_Career({ data, errors, onChange }: Props) {
           hint="Specific patterns, environments, or types of work that deplete you. The AI uses this to identify environments to avoid."
           rows={4}
           maxCount={2000}
+          minCount={MIN_STORY_LENGTH}
         />
 
         <PixelTextarea
@@ -54,11 +55,12 @@ export function Step4_Career({ data, errors, onChange }: Props) {
           hint="Describe the work, environment, impact, and lifestyle you're building toward. Be as specific as possible."
           rows={4}
           maxCount={2000}
+          minCount={MIN_STORY_LENGTH}
         />
       </div>
 
       <div className="border border-pixel-border bg-pixel-bg/30 p-3">
-        <p className="font-press text-[0.4rem] text-pixel-gold mb-1">ℹ Why we ask</p>
+        <p className="font-body font-semibold text-label text-pixel-gold mb-1">ℹ Why we ask</p>
         <p className="font-body text-xs text-pixel-muted leading-relaxed">
           Career context is what separates a generic personality report from a real blueprint.
           Your occupation, burnout patterns, and vision are fed directly to the AI alongside 

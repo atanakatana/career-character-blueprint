@@ -46,6 +46,15 @@ class Settings(BaseSettings):
     MBTI_EXTERNAL_URL: str = "https://www.16personalities.com/"
     HD_EXTERNAL_URL: str = "https://www.jovianarchive.com/get_your_chart"
 
+    # ── Payments on/off ────────────────────────────────────────────────────
+    # True (default) = the normal rules: a paid Payment is required to submit a
+    # blueprint, and tier2 unlocks the Habit Tracker. False = demo phase: every
+    # signed-in account may submit and use the tracker, and the pricing UI is
+    # hidden. The Mayar code, tables and admin page stay in place so payments can
+    # be switched back on by flipping this one setting. Keep True in production
+    # until payments are intentionally off.
+    PAYMENTS_ENABLED: bool = True
+
     # ── Mayar.id Payment Gateway ────────────────────────────────────────────
     MAYAR_API_KEY:    Optional[str] = None
     MAYAR_PRODUCTION: bool          = False  # False = sandbox (api.mayar.club)

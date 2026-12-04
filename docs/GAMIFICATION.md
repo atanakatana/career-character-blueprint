@@ -6,14 +6,14 @@ prototype (a single HTML file persisting to `localStorage`) and re-implemented o
 the project's own stack: **FastAPI + PostgreSQL + Next.js**, with the server as the
 only source of truth for XP, gold, streaks, bosses and inventory.
 
-- Frontend entry: `/dashboard/tracker` (tabs: Quest · Boss · Karakter · Skill · Toko · Jurnal · Kalender · Statistik · Lamaran)
+- Frontend entry: `/dashboard/tracker` (Hari Ini · Boss · Karakter · Skill · Toko · Jurnal · Kalender · Statistik · Lamaran; sidebar on desktop, tab bar on phones — see §12)
 - Backend: `/api/game/*` (all Pro-only except `GET /api/game/access`)
 - Game rules / maths: `backend/app/game/`
 
 ## 1. Architecture
 
 ```
-frontend/src/app/dashboard/tracker/    layout.tsx = Pro gate + onboarding + HUD + tabs; one page per tab
+frontend/src/app/dashboard/tracker/    layout.tsx = Pro gate + onboarding, then <TrackerShell/>; one page per tab
 frontend/src/components/game/          QuestCard, QuestBoard, QuestDetailModal, BossArena, SkillTree, RewardShop,
                                        CharacterProfile/Equipment/Sprite, CompanionWidget, JournalEditor,
                                        ProductivityCalendar, ProgressDashboard, JobHunt, Hud (LevelBadge,
@@ -138,7 +138,7 @@ Without a Blueprint everything still works; those extras are simply absent. Onbo
 | Method & path | Notes |
 |---|---|
 | `GET /access` | `{pro, tier}`; never 403 |
-| `GET /state`, `GET /content` | profile, progress, streak, attributes, equipped, modifier, career · static options |
+| `GET /state`, `GET /content` | profile, progress, streak, attributes, equipped, modifier, career, **world** (camp) · static options |
 | `PUT /character` | onboarding & edits (partial); `POST/DELETE /rest-day` |
 | `GET /quests` | today's board; `POST /quests/{key}/complete` `{evidence}`; `GET /quests/history`; `POST /quests/generate` |
 | `GET/POST /habits`, `PATCH/DELETE /habits/{id}` | custom quests / recurring habits (DELETE = archive) |
@@ -162,7 +162,7 @@ Extracted (not regenerated) from the reference file into `frontend/public/game/`
 - LPC layers: **Liberated Pixel Cup** artists (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 per asset). Full authors and licences
   are in `frontend/public/game/lpc/credits.json` and rendered at **/dashboard/tracker/credits**. Derivatives must keep
   attribution and the share-alike terms.
-- Pets, weapon icons, boss sprites, guide: shipped inside the Reluma prototype; their individual upstream licences are
+- Camp art (`world/`: camp background, Poro's cart and sprite sheet, Poro's portrait), pets, weapon icons, boss sprites, guide: shipped inside the Reluma prototype; their individual upstream licences are
   **not recorded in that file**. **Action for the owner: confirm provenance/licensing before public launch.**
 - No new art was generated (existing assets were sufficient). Items without a sprite (armour/boots/helm) use emoji glyphs
   in lists; the equipped look is drawn from the LPC layers.
@@ -194,4 +194,34 @@ falls back to a fixed example plan), `DEV_UNLOCK_HABIT_TRACKER` (dev only).
 - Elite boss phases, recurring/ICS calendar events, prestige, finance tools, audio, and asset licence provenance (§8) are open.
 - Item sprites for armour/boots/helm in the shop are glyphs; quest/boss art is reused, not newly generated.
 - Frontend has no automated tests (none exist in the repo); verified manually in a browser (desktop + 375 px mobile).
-- `next build` currently fails on `/create` (pre-existing: `useSearchParams()` needs a `<Suspense>` boundary); unrelated to this feature.
+- `next build` previously failed on `/create` (missing Suspense boundary); fixed during the UI pass (see UIUX-ENHANCEMENT.md).
+
+## 12. UI refresh (ReLuma Mk40 "Ringkas" reference)
+
+Frontend-only pass; no API, schema or reward logic changed. Reference material: `ReLuma/` (HTML + Documentation/Source-Kit zips;
+the documentation is Indonesian, see its `handoff/01-BLUEPRINT-PRODUK.md` "Tata letak Ringkas").
+
+- `components/game/TrackerShell.tsx` — sidebar (≥ `lg`: hero card, gold/SP, nav grouped Utama / Karier / Dunia / Bantuan) and a
+  phone tab bar (Hari Ini · Boss · Karakter · Jurnal · Lainnya sheet). Replaces the old horizontal tab strip.
+- `Hud.tsx` — top meter bar with a segmented XP bar; `icons.tsx` — small inline SVG icon set (no new dependency).
+- `QuestBoard.tsx` ("Hari Ini") — big done/total count with pips, then quest cards; side column with `TodayWidgets.tsx`
+  (`BossMini`, `StatTiles`, `AgendaMini` = next 14 days from `/calendar`, `CareerTeaser`). All values come from existing endpoints.
+- `QuestCard.tsx` — category colour strip, XP/gold chips, difficulty pips; `BossArena.tsx` — arena stage, segmented HP, weakness chip.
+- Deliberately **not** ported from the reference: the camp/village map, NPCs, Poro dialogue, audio/BGM, finance tracker, CV scanner and
+  credit wallet (see §2). Reference state lived in `localStorage`; ours stays server-authoritative.
+- `PageHeader.tsx` gives every screen the same icon tile / kicker / title block. Skill tree (branch colour strip + node connector line),
+  Shop (rarity-coloured cards, coin icon), Journal (coloured timeline markers), Calendar, Stats (KPI accent tiles) and Job Hunt
+  (status-coloured pipeline tiles and cards) were restyled with it. Logic and API calls in those components are unchanged.
+- Not restyled: the Character editor and the Onboarding flow keep their previous look inside the new shell.
+
+## 13. Camp (world)
+
+The reference's "camp" scene, first slice: **stage 0 only, Poro and Liora**. Route `/dashboard/tracker/camp`, sidebar item "Camp" (under *Dunia*; on phones it sits in the "Lainnya" sheet).
+
+- **Server-derived, not stored.** `game/world.py` is pure: a stage or NPC opens when whole 24 h periods since `habit_trackers.created_at` ≥ `min_days` **and** total `quest_completions` ≥ `min_quests`. Both inputs only grow, so nothing regresses, and elapsed time is UTC so changing timezone can't speed it up. Result is `state.world` (stage, `next_stage`, NPCs present with position and dialogue, NPCs `arriving` with `hours_left`). No migration and no new table. Tests: `tests/test_world.py` (pure) and one case in `tests/test_game_api.py`.
+- **Content is data** in `game/content.py` (`WORLD_STAGES`, `WORLD_NPCS`). Adding a stage or NPC is a row there; positions are percentages of the 3:2 art. Only stage 0 exists, so `next_stage` is `null` and the page says no further stage is available yet.
+- **Start date is the tracker's creation date**, which is created lazily on the first `/state` call (before onboarding, if the user opened the tracker first). A dedicated onboarded-at column would be more exact but needs a schema change; not done.
+- **Liora is rendered with the player's own LPC layers** (female, braid hair, `c-leather`). The reference's wand layer is not in our manifest, so she has none. Poro uses his own 4×4 sheet (idle row).
+- **Frontend**: `components/game/CampScene.tsx` (scene, walking, dialogue), `PoroSprite.tsx`, geometry in `lib/game/world.ts` (walkable polygon, hero start, cart, embers). Walking is cosmetic: click inside the polygon moves the hero (CSS transition, instant under reduced motion), a single idle pose slides rather than animating a walk cycle because we only have the 2-frame idle layers. NPCs are real buttons (keyboard reachable; walking itself is pointer-only). Embers are `motion-safe:` only. "Perbesar" zooms to 130% and centres on the hero.
+- **Dialogue is static text** and only states true things (Poro → shop, Liora → quest board). Liora does **not** gate any feature here, unlike the reference where she unlocks advanced screens after 24 h; everything is already available.
+- **Not built**: stages 1–13 (village, kingdom), the other 12 NPCs, NPC walk animation, the Today-page camp card, the 90-day journey map, audio. Provenance of the camp art is not recorded in the reference (see §8).

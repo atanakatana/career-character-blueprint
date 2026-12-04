@@ -22,6 +22,7 @@ GOOD = "Saya mengerjakan sesi fokus dua puluh lima menit penuh"
 @pytest.fixture(autouse=True)
 def _real_gating(monkeypatch):
     monkeypatch.setattr(settings, "DEV_UNLOCK_HABIT_TRACKER", False)
+    monkeypatch.setattr(settings, "PAYMENTS_ENABLED", True)  # a local .env may have payments switched off
     monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
 
 
@@ -114,6 +115,25 @@ async def test_state_is_created_lazily_with_sane_defaults(client, user):
     assert s["streak"]["status"] == "new" and s["timezone"] == "Asia/Jakarta"
     assert [a["key"] for a in s["attributes"]] == list(C.CATEGORIES)
     assert s["career"]["linked"] is False
+
+
+async def test_state_carries_the_camp_and_it_grows_with_time_not_with_the_client(client, db_session, user, clock):
+    s = await state(client, user)
+    assert s["world"]["stage"]["id"] == "camp" and s["world"]["quests_done"] == 0
+    assert [n["id"] for n in s["world"]["npcs"]] == ["poro"]
+    assert [n["id"] for n in s["world"]["arriving"]] == ["liora"]
+
+    # Liora arrives 24 h after the tracker was created: move its start back, not the client.
+    await db_session.execute(update(HabitTracker).values(created_at=clock.now - timedelta(hours=25)))
+    await db_session.commit()
+    s = await state(client, user)
+    assert [n["id"] for n in s["world"]["npcs"]] == ["poro", "liora"]
+    assert s["world"]["days_since_start"] == 1 and s["world"]["arriving"] == []
+
+    # The world follows real quest completions, and the state a completion returns includes it.
+    key = (await board(client, user))["quests"][0]["key"]
+    done = (await complete(client, user, key)).json()
+    assert done["state"]["world"]["quests_done"] == 1
 
 
 async def test_onboarding_validates_and_persists(client, user):

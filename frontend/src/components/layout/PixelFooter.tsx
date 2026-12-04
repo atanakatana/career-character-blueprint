@@ -8,7 +8,7 @@ export function PixelFooter() {
           Character Career Blueprint
         </span>
         <div className="flex items-center gap-4">
-          <span className="font-press text-[0.42rem] text-pixel-muted">
+          <span className="font-body font-semibold text-label text-pixel-muted">
             © {year} · All rights reserved
           </span>
         </div>

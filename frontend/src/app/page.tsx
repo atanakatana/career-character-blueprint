@@ -6,7 +6,7 @@ import { HowItWorksSection }          from '@/components/landing/HowItWorksSecti
 import { FeaturesSection }            from '@/components/landing/FeaturesSection'
 import { PredictionProcessSection }   from '@/components/landing/PredictionProcessSection'
 import { BlueprintPreviewSection }    from '@/components/landing/BlueprintPreviewSection'
-import { PricingSection }             from '@/components/landing/PricingSection'
+import { PricingGate }               from '@/components/landing/PricingSection'
 import { FaqSection }                 from '@/components/landing/FaqSection'
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function LandingPage() {
       <FeaturesSection />
       <PredictionProcessSection />
       <BlueprintPreviewSection />
-      <PricingSection />
+      <PricingGate />
       <FaqSection />
     </PixelLayout>
   )

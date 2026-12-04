@@ -2,11 +2,12 @@
 
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ChevronDown, Play, Sparkles } from 'lucide-react'
+import { Play, Sparkles } from 'lucide-react'
 import { useMousePosition } from '@/hooks/useMousePosition'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { ParticleField, MagneticButton } from '@/components/ui/motion'
 import { EASE_OUT_EXPO } from '@/lib/motion'
+import { useEntry, usePaymentsEnabled } from '@/lib/entry'
 
 /** Headline is revealed word-by-word for a cinematic "title card" feel. */
 const HEADLINE = ['Discover', 'Your', 'Career', 'Character', 'Blueprint']
@@ -33,8 +34,10 @@ export function HeroSection() {
   const layer = (depth: number) =>
     reduced ? {} : { transform: `translate3d(${mx * depth}px, ${my * depth}px, 0)` }
 
-  const goCreate = () => router.push('/create')
-  const watchDemo = () =>
+  const entry = useEntry()
+  const payments = usePaymentsEnabled()
+  const goStart = () => router.push(entry.href)
+  const scrollToHowItWorks = () =>
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
 
   return (
@@ -111,7 +114,7 @@ export function HeroSection() {
               transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
             >
               <Sparkles className="h-3 w-3 text-pixel-gold" />
-              <span className="font-press text-[0.42rem] tracking-wider text-pixel-gold">
+              <span className="font-body font-semibold text-label tracking-wider text-pixel-gold">
                 MBTI · HUMAN DESIGN · AI
               </span>
             </motion.div>
@@ -133,7 +136,7 @@ export function HeroSection() {
 
             {/* VT tagline */}
             <motion.p
-              className="mt-5 font-vt text-vt-xl leading-tight tracking-wide text-pixel-muted"
+              className="mt-5 font-vt text-vt-xl leading-tight tracking-wide text-[#d5dee9]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.7 }}
@@ -143,7 +146,7 @@ export function HeroSection() {
 
             {/* Body */}
             <motion.p
-              className="mt-5 max-w-md font-body text-base leading-relaxed text-pixel-muted"
+              className="mt-4 max-w-lg font-body text-base leading-relaxed text-pixel-muted"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE_OUT_EXPO, delay: 0.85 }}
@@ -156,38 +159,35 @@ export function HeroSection() {
 
             {/* CTAs */}
             <motion.div
-              className="mt-9 flex flex-col items-start gap-4 sm:flex-row sm:items-center"
+              className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE_OUT_EXPO, delay: 1 }}
             >
+              {/* One primary action; the secondary one is a quiet text link, not a second button. */}
               <MagneticButton
-                onClick={goCreate}
-                aria-label="Start your journey"
-                className="pixel-btn-primary px-7 py-3.5 text-press-sm"
+                onClick={goStart}
+                aria-label={entry.label}
+                className="pixel-btn-primary justify-center whitespace-nowrap px-7 py-3.5 text-press-base min-h-touch"
                 glow="rgba(245,197,66,0.6)"
               >
-                <span className="inline-flex items-center gap-2">▶ Start Your Journey</span>
+                <span className="inline-flex items-center gap-2">▶ {entry.label}</span>
               </MagneticButton>
 
-              <MagneticButton
-                onClick={watchDemo}
-                aria-label="Watch demo"
-                className="pixel-btn-secondary px-6 py-3.5 text-press-sm"
-                glow="rgba(77,166,255,0.5)"
-                strength={0.25}
+              <button
+                type="button"
+                onClick={scrollToHowItWorks}
+                className="inline-flex items-center justify-center gap-2 min-h-touch-sm max-lg:min-h-touch px-3 font-body font-semibold text-label-lg text-pixel-muted underline underline-offset-4 hover:text-pixel-gold"
               >
-                <span className="inline-flex items-center gap-2">
-                  <Play className="h-3 w-3" /> Watch Demo
-                </span>
-              </MagneticButton>
+                <Play className="h-3 w-3" aria-hidden="true" /> See how it works
+              </button>
             </motion.div>
 
             <motion.p
-              className="mt-5 font-press text-[0.42rem] text-pixel-muted"
+              className="mt-4 font-body font-semibold text-label text-pixel-muted"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}
             >
-              9 questions · Delivered by email · Built around you
+              {payments === false ? 'Free during the demo · ' : ''}9 questions · Delivered by email · Built around you
             </motion.p>
           </div>
 
@@ -208,27 +208,6 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      {!reduced && (
-        <motion.button
-          onClick={watchDemo}
-          aria-label="Scroll to explore"
-          className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 flex-col items-center gap-1.5 text-pixel-muted hidden sm:flex"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.6 }}
-        >
-          <span className="font-press text-[0.36rem] tracking-widest">SCROLL</span>
-          <span className="flex h-8 w-5 justify-center rounded-full border border-pixel-border pt-1.5">
-            <motion.span
-              className="h-1.5 w-1 rounded-full bg-pixel-gold"
-              animate={{ y: [0, 8, 0], opacity: [1, 0.2, 1] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            />
-          </span>
-          <ChevronDown className="h-3 w-3" />
-        </motion.button>
-      )}
     </section>
   )
 }
@@ -243,14 +222,14 @@ function HeroCodex({ reduced }: { reduced: boolean }) {
 
         {/* Header */}
         <div className="mb-3 flex items-center justify-between">
-          <span className="font-press text-[0.42rem] tracking-wider text-pixel-gold">◆ CAREER CODEX</span>
-          <span className="pixel-tag-muted animate-pixel-pulse">LIVE</span>
+          <span className="font-body font-semibold text-label tracking-wider text-pixel-gold">◆ CAREER CODEX</span>
+          <span className="pixel-tag-muted">SAMPLE</span>
         </div>
         <div className="pixel-divider my-0" />
 
         {/* Identity */}
         <div className="mb-4 mt-4 space-y-2">
-          <p className="font-press text-[0.38rem] uppercase tracking-widest text-pixel-muted">Character Class</p>
+          <p className="font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Character Class</p>
           <p className="font-pixel text-xl leading-tight text-pixel-gold">The Empathic Architect</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <span className="pixel-tag">INFJ</span>
@@ -266,8 +245,8 @@ function HeroCodex({ reduced }: { reduced: boolean }) {
           {STAT_BARS.map((s, i) => (
             <div key={s.label}>
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-press text-[0.38rem] text-pixel-muted">{s.label}</span>
-                <span className="font-press text-[0.38rem] text-pixel-gold">{s.value}%</span>
+                <span className="font-body font-semibold text-label text-pixel-muted">{s.label}</span>
+                <span className="font-body font-semibold text-label text-pixel-gold">{s.value}%</span>
               </div>
               <div className="h-2 overflow-hidden border border-pixel-border bg-pixel-bg">
                 <motion.div
@@ -283,8 +262,8 @@ function HeroCodex({ reduced }: { reduced: boolean }) {
         </div>
 
         <div className="mt-4 pt-3 border-t border-pixel-border">
-          <span className="font-press text-[0.38rem] text-pixel-muted">▸ Your blueprint is waiting</span>
-          <span className="font-press text-[0.38rem] text-pixel-gold animate-pixel-blink">&nbsp;█</span>
+          <span className="font-body font-semibold text-label text-pixel-muted">▸ Your blueprint is waiting</span>
+          <span className="font-body font-semibold text-label text-pixel-gold animate-pixel-blink">&nbsp;█</span>
         </div>
       </div>
     </div>

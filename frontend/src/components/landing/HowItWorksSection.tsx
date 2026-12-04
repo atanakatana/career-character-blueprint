@@ -37,7 +37,7 @@ export function HowItWorksSection() {
         >
           <div className="mb-4 flex items-center justify-center gap-4">
             <span className="h-px w-12 bg-pixel-border" />
-            <span className="font-press text-press-xs text-pixel-gold">YOUR QUEST</span>
+            <span className="font-body font-semibold text-label tracking-widest text-pixel-gold">YOUR QUEST</span>
             <span className="h-px w-12 bg-pixel-border" />
           </div>
           <h2 className="font-pixel text-3xl text-pixel-text sm:text-4xl">
@@ -101,10 +101,10 @@ export function HowItWorksSection() {
                 </div>
                 <div className="pixel-panel-subtle flex-1 p-4">
                   <div className="mb-1 flex items-center gap-2">
-                    <span className={`font-press text-[0.4rem] ${s.color}`}>STEP {s.n}</span>
-                    <span className="font-press text-[0.36rem] text-pixel-muted">· {s.detail}</span>
+                    <span className={`font-body font-semibold text-label ${s.color}`}>STEP {s.n}</span>
+                    <span className="font-body font-semibold text-label text-pixel-muted">· {s.detail}</span>
                   </div>
-                  <h3 className="font-press text-press-xs text-pixel-text">{s.title}</h3>
+                  <h3 className="font-pixel text-base text-pixel-text">{s.title}</h3>
                   <p className="mt-2 font-body text-sm leading-relaxed text-pixel-muted">{s.desc}</p>
                 </div>
               </div>
@@ -130,10 +130,10 @@ function StepNode({ step }: { step: Step }) {
         </div>
       </div>
 
-      <span className={`font-press text-[0.4rem] ${step.color}`}>STEP {step.n}</span>
-      <h3 className="mt-2 font-press text-press-xs leading-relaxed text-pixel-text">{step.title}</h3>
+      <span className={`font-body font-semibold text-label ${step.color}`}>STEP {step.n}</span>
+      <h3 className="mt-2 font-pixel text-base leading-relaxed text-pixel-text">{step.title}</h3>
       <p className="mx-auto mt-3 max-w-[15rem] font-body text-sm leading-relaxed text-pixel-muted">{step.desc}</p>
-      <p className="mt-3 font-press text-[0.36rem] uppercase tracking-widest text-pixel-muted">{step.detail}</p>
+      <p className="mt-3 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">{step.detail}</p>
     </motion.div>
   )
 }

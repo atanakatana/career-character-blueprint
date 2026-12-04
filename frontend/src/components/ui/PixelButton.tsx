@@ -16,9 +16,10 @@ const buttonVariants = cva(
         danger:    'pixel-btn-danger',
       },
       size: {
-        sm: 'text-[0.45rem] px-3 py-2 gap-1.5',
-        md: 'text-press-xs px-5 py-2.5 gap-2',
-        lg: 'text-press-sm px-7 py-3.5 gap-2.5',
+        // Press Start 2P floor is 12px (matches the type floor); min-heights follow the touch-target tokens (40px desktop, 44px phones).
+        sm: 'text-press-base px-3 py-2 gap-1.5 min-h-touch-sm max-lg:min-h-touch',
+        md: 'text-press-base px-5 py-2.5 gap-2 min-h-touch-sm max-lg:min-h-touch',
+        lg: 'text-press-lg px-7 py-3.5 gap-2.5 min-h-touch',
       },
     },
     defaultVariants: {

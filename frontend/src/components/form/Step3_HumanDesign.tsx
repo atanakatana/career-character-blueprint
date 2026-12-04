@@ -51,7 +51,7 @@ export function Step3_HumanDesign({ data, errors, onChange }: Props) {
       <div>
         <p className="font-vt text-vt-xl text-pixel-gold mb-1">Human Design</p>
         <p className="font-body text-sm text-pixel-muted">
-          Human Design reveals how you're designed to use your energy, make decisions, 
+          Human Design reveals how you&apos;re designed to use your energy, make decisions, 
           and interact with the world. These three fields come from your free chart.
         </p>
       </div>

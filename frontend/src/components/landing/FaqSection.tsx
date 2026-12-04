@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Plus } from 'lucide-react'
 import { MagneticButton, ParticleField } from '@/components/ui/motion'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useEntry, usePaymentsEnabled } from '@/lib/entry'
 import { fadeUp, staggerContainer, staggerItem, VIEWPORT, EASE_OUT_EXPO } from '@/lib/motion'
 
 const FAQS = [
@@ -17,16 +18,28 @@ const FAQS = [
   { q: 'Is my data private?', a: 'Your inputs are used only to generate your report. Your blueprint lives behind a unique unguessable link that only you receive by email.' },
 ]
 
+// Same questions while the demo is free: the payment answer changes and the tracker is no longer a paid tier.
+const FAQS_DEMO = FAQS.map((f) =>
+  f.q === 'What happens after I pay?'
+    ? { q: 'How much does it cost?', a: 'Nothing right now: the app is in its demo phase. Create a free account, answer the questions, and your blueprint is sent to your email, typically within 24 hours, as a private shareable link.' }
+    : f.q === 'What is the RPG Habit Tracker?'
+      ? { q: f.q, a: 'LifeQuest is a personal dashboard where your blueprint\'s recommendations become completable daily quests: you earn EXP, keep streaks, level up, and track progress toward your career goals. It is included free during the demo.' }
+      : f,
+)
+
 export function FaqSection() {
   const reduced = usePrefersReducedMotion()
   const router = useRouter()
+  const entry = useEntry()
+  const payments = usePaymentsEnabled()
+  const faqs = payments === false ? FAQS_DEMO : FAQS
   const [open, setOpen] = useState<number | null>(0)
 
   return (
     <section id="faq" className="relative px-4 py-28 sm:px-6" aria-label="Frequently asked questions">
       <div className="mx-auto max-w-3xl">
         <motion.div className="mb-12 text-center" variants={fadeUp} initial="hidden" whileInView="visible" viewport={VIEWPORT}>
-          <p className="mb-3 font-press text-[0.42rem] uppercase tracking-widest text-pixel-muted">Before you begin</p>
+          <p className="mb-3 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Before you begin</p>
           <h2 className="font-pixel text-3xl text-pixel-text sm:text-4xl">
             Frequently asked <span className="fx-gradient-text">questions</span>
           </h2>
@@ -37,7 +50,7 @@ export function FaqSection() {
           variants={staggerContainer} custom={0.06}
           initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-8%' }}
         >
-          {FAQS.map((item, i) => {
+          {faqs.map((item, i) => {
             const isOpen = open === i
             return (
               <motion.div key={item.q} variants={staggerItem}>
@@ -49,7 +62,7 @@ export function FaqSection() {
                     aria-controls={`faq-panel-${i}`}
                     className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left"
                   >
-                    <span className={`font-press text-[0.46rem] leading-relaxed ${isOpen ? 'text-pixel-gold' : 'text-pixel-text'}`}>
+                    <span className={`font-body font-semibold text-label leading-relaxed ${isOpen ? 'text-pixel-gold' : 'text-pixel-text'}`}>
                       {item.q}
                     </span>
                     <motion.span
@@ -105,11 +118,11 @@ export function FaqSection() {
           </p>
           <div className="mt-8 flex justify-center">
             <MagneticButton
-              onClick={() => router.push('/create')}
-              aria-label="Start your journey"
-              className="pixel-btn-primary px-7 py-3.5 text-press-sm"
+              onClick={() => router.push(entry.href)}
+              aria-label={entry.label}
+              className="pixel-btn-primary px-7 py-3.5 text-press-base min-h-touch"
             >
-              <span className="inline-flex items-center gap-2">▶ Start Your Journey</span>
+              <span className="inline-flex items-center gap-2">▶ {entry.label}</span>
             </MagneticButton>
           </div>
         </motion.div>

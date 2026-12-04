@@ -22,6 +22,20 @@ export interface CareerSummary {
   recommended_branches: { branch: string; reasons: string[] }[]
 }
 
+export interface WorldNpc {
+  id: string; name: string; role: string; kind: 'cast' | 'lpc'; x: number; y: number
+  line: string; action: { label: string; href: string }
+  look?: { gender: 'male' | 'female'; hair_style: string; hair_color: string; skin_tone: string; equipped?: Partial<Record<Slot, string>> }
+}
+export interface World {
+  stage: { index: number; id: string; name: string; scene: string }
+  next_stage: { name: string; days_left: number; quests_left: number } | null
+  days_since_start: number
+  quests_done: number
+  npcs: WorldNpc[]
+  arriving: { id: string; name: string; role: string; hours_left: number; quests_left: number }[]
+}
+
 export interface GameState {
   today: string
   week_key: string
@@ -46,6 +60,7 @@ export interface GameState {
   equipped: Partial<Record<Slot, string>>
   modifier: { id: string; name: string; desc: string }
   career: CareerSummary
+  world: World
 }
 
 export interface Quest {

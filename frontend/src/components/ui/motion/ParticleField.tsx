@@ -34,7 +34,7 @@ export function ParticleField({
   density = 8,
   parallax = 14,
   className,
-  colors = ['#F5C542', '#4DA6FF', '#5CE27A', '#8892A4'],
+  colors = ['#F5C542', '#4DA6FF', '#5CE27A', '#9AA5B8'],
 }: ParticleFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const reduced = usePrefersReducedMotion()

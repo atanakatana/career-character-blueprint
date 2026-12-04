@@ -8,6 +8,7 @@ from app.models.submission import Submission
 from app.models.payment import Payment
 from app.schemas.submission import SubmissionCreate, SubmissionResponse
 from app.celery_app import celery_app
+from app.config import settings
 
 router = APIRouter(prefix="/submissions", tags=["Submissions"])
 logger = logging.getLogger(__name__)
@@ -30,20 +31,22 @@ async def create_submission(
     and delivered via email when ready.
     """
     # ── 0. Verify payment ──────────────────────────────────────────────────
-    # The submission form is gated behind a Mayar.id payment.
+    # The submission form is gated behind a Mayar.id payment, unless payments are
+    # switched off (PAYMENTS_ENABLED=false, the demo phase).
     # A valid paid payment must exist for this email before we accept a submission.
-    payment: Payment | None = await db.scalar(
-        select(Payment)
-        .where(Payment.email == data.email.lower().strip())
-        .where(Payment.status == "paid")
-        .order_by(Payment.paid_at.desc())
-        .limit(1)
-    )
-    if payment is None:
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail="Payment required. Please complete payment at /pricing before submitting.",
+    if settings.PAYMENTS_ENABLED:
+        payment: Payment | None = await db.scalar(
+            select(Payment)
+            .where(Payment.email == data.email.lower().strip())
+            .where(Payment.status == "paid")
+            .order_by(Payment.paid_at.desc())
+            .limit(1)
         )
+        if payment is None:
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail="Payment required. Please complete payment at /pricing before submitting.",
+            )
 
     # ── 1. Persist the submission ──────────────────────────────────────────
     submission = Submission(**data.model_dump())

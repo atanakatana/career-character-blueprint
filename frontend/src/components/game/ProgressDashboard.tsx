@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { PixelPanel } from '@/components/ui/PixelPanel'
+import { PageHeader } from './PageHeader'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { CATEGORY_META, fmt, fmtDate } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import type { Analytics } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 type Range = Analytics['range']
 const RANGES: [Range, string][] = [['week', '7 hari'], ['month', '30 hari'], ['quarter', '90 hari']]
@@ -18,9 +20,9 @@ function Delta({ n }: { n: number }) {
 
 function Kpi({ label, value, delta }: { label: string; value: string; delta?: number }) {
   return (
-    <div className="pixel-panel-subtle p-3">
-      <p className="font-press text-[0.36rem] text-pixel-muted">{label}</p>
-      <p className="font-press text-[0.8rem] text-pixel-text my-1">{value}</p>
+    <div className="pixel-panel-subtle p-3 border-t-4 border-t-pixel-gold">
+      <p className="font-body font-semibold text-label text-pixel-muted">{label}</p>
+      <p className="font-press text-xl text-pixel-text my-1 leading-none">{value}</p>
       {delta !== undefined && <p className="font-body text-xs"><Delta n={delta} /></p>}
     </div>
   )
@@ -42,7 +44,7 @@ function BarChart({ data }: { data: Analytics['series'] }) {
             {d.journal && <rect x={pad + i * bw + bw * 0.35} y={H - pad + 4} width={bw * 0.3} height={4} fill="#4DA6FF" />}
           </g>
         })}
-        <text x={pad} y={12} fill="#8892A4" fontSize="10">maks {max} quest/hari</text>
+        <text x={pad} y={12} fill="#9AA5B8" fontSize="12">maks {max} quest/hari</text>
       </svg>
       <table className="sr-only"><caption>Data quest per hari</caption><thead><tr><th>Tanggal</th><th>Quest</th><th>XP</th></tr></thead>
         <tbody>{data.map((d) => <tr key={d.date}><td>{d.date}</td><td>{d.quests}</td><td>{d.xp}</td></tr>)}</tbody></table>
@@ -70,20 +72,16 @@ export function ProgressDashboard() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-pixel text-xl text-pixel-text">Statistik</h1>
-          <p className="font-body text-sm text-pixel-muted">Dihitung dari catatan nyata quest, jurnal, dan boss-mu — tidak ada angka yang diperkirakan.</p>
-        </div>
+      <PageHeader icon="stats" kicker="Karier" title="Statistik" subtitle="Dihitung dari catatan nyata quest, jurnal, dan boss-mu — tidak ada angka yang diperkirakan.">
         <div role="group" aria-label="Rentang waktu" className="flex gap-1">
           {RANGES.map(([r, label]) => (
             <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}
-              className={cn('px-3 py-2 border-2 font-press text-[0.4rem]', range === r ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{label}</button>
+              className={cn('px-3 py-2 min-h-touch-sm max-lg:min-h-touch border-2 font-body font-semibold text-label', range === r ? 'border-pixel-gold text-pixel-gold bg-pixel-panel shadow-pixel-sm' : 'border-pixel-border text-pixel-muted hover:text-pixel-text')}>{label}</button>
           ))}
         </div>
-      </header>
-      {a.error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{a.error}</p>}
-      {a.loading && !d && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
+      </PageHeader>
+      {a.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{a.error}</p>}
+      {a.loading && !d && <PixelLoader label="Memuat…" />}
       {d && (
         <>
           {!d.has_data && <PixelPanel variant="accent" padding="sm" role="status"><p className="font-body text-sm">Belum ada quest selesai di periode ini. Grafik akan terisi setelah kamu mengklaim quest pertamamu.</p></PixelPanel>}
@@ -95,17 +93,17 @@ export function ProgressDashboard() {
           </div>
           <p className="font-body text-xs text-pixel-muted">Capaian target = rata-rata porsi target harian ({d.totals.daily_target} quest/hari) yang tercapai. Streak saat ini {d.streak.current} hari · rekor {d.streak.longest} hari · boss tumbang {d.bosses.defeated}/{d.bosses.fought}.</p>
 
-          <PixelPanel padding="md" className="space-y-2"><h2 className="font-press text-[0.55rem] text-pixel-text">Quest per hari</h2><BarChart data={d.series} /><p className="font-body text-xs text-pixel-muted">Garis biru kecil = ada catatan jurnal.</p></PixelPanel>
-          <PixelPanel padding="md" className="space-y-2"><h2 className="font-press text-[0.55rem] text-pixel-text">XP kumulatif</h2><XpLine data={d.series} /></PixelPanel>
+          <PixelPanel padding="md" className="space-y-2"><h2 className="font-body font-semibold text-label-lg text-pixel-text">Quest per hari</h2><BarChart data={d.series} /><p className="font-body text-xs text-pixel-muted">Garis biru kecil = ada catatan jurnal.</p></PixelPanel>
+          <PixelPanel padding="md" className="space-y-2"><h2 className="font-body font-semibold text-label-lg text-pixel-text">XP kumulatif</h2><XpLine data={d.series} /></PixelPanel>
 
           <div className="grid gap-5 md:grid-cols-2">
             <PixelPanel padding="md" className="space-y-3">
-              <h2 className="font-press text-[0.55rem] text-pixel-text">Sebaran kategori</h2>
+              <h2 className="font-body font-semibold text-label-lg text-pixel-text">Sebaran kategori</h2>
               {d.categories.length === 0 ? <p className="font-body text-sm text-pixel-muted">Belum ada data.</p> : (
                 <ul className="space-y-2">
                   {d.categories.map((c) => (
                     <li key={c.category}>
-                      <div className="flex justify-between font-press text-[0.38rem]"><span style={{ color: CATEGORY_META[c.category].color }}>{c.label}</span><span>{c.count} · {Math.round(c.share * 100)}%</span></div>
+                      <div className="flex justify-between font-body font-semibold text-label"><span style={{ color: CATEGORY_META[c.category].color }}>{c.label}</span><span>{c.count} · {Math.round(c.share * 100)}%</span></div>
                       <div className="h-2 bg-pixel-panel border border-pixel-border"><div className="h-full" style={{ width: `${c.share * 100}%`, background: CATEGORY_META[c.category].color }} /></div>
                     </li>
                   ))}
@@ -113,11 +111,11 @@ export function ProgressDashboard() {
               )}
             </PixelPanel>
             <PixelPanel padding="md" className="space-y-3">
-              <h2 className="font-press text-[0.55rem] text-pixel-text">Perkembangan atribut</h2>
+              <h2 className="font-body font-semibold text-label-lg text-pixel-text">Perkembangan atribut</h2>
               <ul className="space-y-2">
                 {d.attributes.map((c) => (
                   <li key={c.key}>
-                    <div className="flex justify-between font-press text-[0.38rem]"><span style={{ color: CATEGORY_META[c.key].color }}>{c.label}</span><span>{c.value}/100</span></div>
+                    <div className="flex justify-between font-body font-semibold text-label"><span style={{ color: CATEGORY_META[c.key].color }}>{c.label}</span><span>{c.value}/100</span></div>
                     <div className="h-2 bg-pixel-panel border border-pixel-border"><div className="h-full" style={{ width: `${c.value}%`, background: CATEGORY_META[c.key].color }} /></div>
                   </li>
                 ))}
@@ -126,10 +124,10 @@ export function ProgressDashboard() {
           </div>
 
           <PixelPanel padding="md" className="space-y-3">
-            <h2 className="font-press text-[0.55rem] text-pixel-text">Perbandingan mingguan</h2>
+            <h2 className="font-body font-semibold text-label-lg text-pixel-text">Perbandingan mingguan</h2>
             <div className="overflow-x-auto">
               <table className="w-full font-body text-sm">
-                <thead><tr className="text-left font-press text-[0.36rem] text-pixel-muted"><th className="py-1">Minggu mulai</th><th>Quest</th><th>XP</th><th>Hari aktif</th></tr></thead>
+                <thead><tr className="text-left font-body font-semibold text-label text-pixel-muted"><th className="py-1">Minggu mulai</th><th>Quest</th><th>XP</th><th>Hari aktif</th></tr></thead>
                 <tbody>{d.weekly.map((w) => <tr key={w.week_start} className="border-t border-pixel-border"><td className="py-1.5">{fmtDate(w.week_start)}</td><td>{w.quests}</td><td>{fmt(w.xp)}</td><td>{w.active_days}/7</td></tr>)}</tbody>
               </table>
             </div>

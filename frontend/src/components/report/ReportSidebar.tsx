@@ -31,7 +31,7 @@ export function ReportSidebar({ sections }: ReportSidebarProps) {
       {/* Header */}
       <div className="border-2 border-pixel-gold bg-pixel-panel shadow-pixel">
         <div className="bg-pixel-bg border-b border-pixel-border px-3 py-2">
-          <span className="font-press text-[0.38rem] text-pixel-gold tracking-widest uppercase">
+          <span className="font-body font-semibold text-label text-pixel-gold tracking-widest uppercase">
             ◆ Contents
           </span>
         </div>
@@ -51,10 +51,10 @@ export function ReportSidebar({ sections }: ReportSidebarProps) {
                       : 'border-transparent text-pixel-muted hover:text-pixel-text hover:bg-pixel-panel-hover',
                   )}
                 >
-                  <span className="font-press text-[0.34rem] opacity-50 flex-shrink-0 w-5">
+                  <span className="font-body font-semibold text-label opacity-50 flex-shrink-0 w-5">
                     {s.num}
                   </span>
-                  <span className="font-press text-[0.38rem] leading-snug">
+                  <span className="font-body font-semibold text-label leading-snug">
                     {s.label}
                   </span>
                 </button>

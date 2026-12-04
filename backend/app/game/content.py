@@ -332,3 +332,27 @@ HAIR_COLORS = ("#1c130a", "#3a2a1a", "#7a4a1e", "#caa04a", "#c93a3a", "#8a2f2f",
 DEFAULT_JOBS = ("Software Engineer", "UI/UX Designer", "Data Analyst", "Content Writer",
                 "Digital Marketer", "Product Manager", "Video Editor")
 DEFAULT_TIMEZONE = "Asia/Jakarta"
+
+# ── World / camp ─────────────────────────────────────────────────────────────
+# The camp grows with the player. A stage opens only when BOTH gates are met
+# (days since the tracker was created AND total quests ever completed), and it
+# is derived on every read (game/world.py), so it can never regress and the
+# client can't move it. Only the first stage exists so far; later stages and
+# NPCs are rows in these tables, no service change needed.
+WORLD_STAGES = (
+    {"index": 0, "id": "camp", "name": "Persinggahan pertama", "scene": "camp", "min_days": 0, "min_quests": 0},
+)
+# `x`/`y` are percentages of the 3:2 scene art. `look` (kind "lpc") is rendered
+# with the same layered LPC sprites as the player; kind "cast" is a bespoke sheet.
+WORLD_NPCS = (
+    {"id": "poro", "name": "Poro", "role": "Pedagang", "kind": "cast", "min_days": 0, "min_quests": 0,
+     "x": 35, "y": 60,
+     "line": "Lapakku sudah buka. Gold dari quest yang kamu selesaikan bisa ditukar dengan perlengkapan di sini.",
+     "action": {"label": "Buka toko", "href": "/dashboard/tracker/shop"}},
+    {"id": "liora", "name": "Liora", "role": "Pengelola camp", "kind": "lpc", "min_days": 1, "min_quests": 0,
+     "x": 65, "y": 58,
+     "look": {"gender": "female", "hair_style": "braid", "hair_color": "#caa04a", "skin_tone": "#e0ac69",
+              "equipped": {"armor": "c-leather"}},
+     "line": "Selamat datang. Satu quest hari ini lebih berharga dari sepuluh rencana besar. Papan misimu sudah menunggu.",
+     "action": {"label": "Lihat papan misi", "href": "/dashboard/tracker"}},
+)

@@ -10,6 +10,8 @@ import { CATEGORY_META } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import type { Category, GameContent, GameState } from '@/lib/game/types'
 
+const STEPS = ['Identitas', 'Rupa', 'Fokus'] as const
+
 const STYLE_LABEL: Record<string, string> = {
   short: 'Pendek', spiky: 'Spiky', long: 'Panjang', pony: 'Ponytail', braid: 'Kepang',
 }
@@ -23,10 +25,10 @@ export function AppearancePicker({ content, value, onChange }: {
   const styles = a.hair_styles[value.gender]
   const swatch = (color: string, selected: boolean, set: () => void, label: string) => (
     <button key={color} type="button" onClick={set} aria-label={label} aria-pressed={selected}
-      className={cn('w-8 h-8 border-2', selected ? 'border-pixel-gold' : 'border-pixel-border')} style={{ background: color }} />
+      className={cn('w-8 h-8 max-lg:w-11 max-lg:h-11 border-2', selected ? 'border-pixel-gold' : 'border-pixel-border')} style={{ background: color }} />
   )
-  const group = 'font-press text-[0.4rem] text-pixel-muted uppercase tracking-widest mb-2'
-  const chip = (on: boolean) => cn('px-3 py-2 border-2 font-press text-[0.42rem]',
+  const group = 'font-body font-semibold text-label text-pixel-muted uppercase tracking-widest mb-2'
+  const chip = (on: boolean) => cn('px-3 py-2 min-h-touch-sm max-lg:min-h-touch border-2 font-body font-semibold text-label',
     on ? 'border-pixel-gold text-pixel-gold bg-pixel-panel-hover' : 'border-pixel-border text-pixel-text')
   return (
     <div className="space-y-4">
@@ -108,14 +110,38 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
   const toggle = (c: Category) => setPrefs((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]))
 
   return (
-    <div className="max-w-xl mx-auto px-4 py-8">
+    <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
       <PixelPanel padding="lg" className="space-y-5">
-        <div className="text-center space-y-1">
-          <p className="font-press text-[0.42rem] text-pixel-gold">✦ LIFEQUEST · LANGKAH {step + 1}/3</p>
-          <h1 className="font-pixel text-lg text-pixel-text">
+        <div className="space-y-3">
+          <ol className="grid grid-cols-3 gap-2" aria-label="Langkah pembuatan karakter">
+            {STEPS.map((label, i) => (
+              <li key={label} aria-current={i === step ? 'step' : undefined} className="space-y-1.5">
+                <span className={cn('block h-2 border', i <= step ? 'bg-pixel-gold border-pixel-gold-dark' : 'bg-[#0b111c] border-[#40536f]')} aria-hidden />
+                <span className={cn('block font-body font-semibold text-label uppercase', i === step ? 'text-pixel-gold' : 'text-pixel-muted')}>
+                  {i + 1}. {label}{i < step ? ' ✓' : ''}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <h1 className="font-pixel text-xl text-pixel-text">
             {step === 0 ? 'Siapa petualang ini?' : step === 1 ? 'Rupa sang petualang' : 'Apa yang ingin kamu asah?'}
           </h1>
         </div>
+
+        <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[200px_minmax(0,1fr)] gap-5 items-start">
+          {/* Live preview: visible on every step so the character you are making never leaves the screen. */}
+          <aside aria-label="Pratinjau karakter" className="pixel-panel-subtle p-3 flex md:flex-col items-center gap-3 md:gap-2 text-left md:text-center md:sticky md:top-20">
+            <div className="shrink-0 bg-[#141c2b] border-2 border-pixel-border">
+              <CharacterSprite look={{ gender: look.gender, hairStyle: look.hair_style, hairColor: look.hair_color, skinTone: look.skin_tone }}
+                size={step === 1 ? 144 : 104} label={`Pratinjau ${name.trim() || 'karakter'}`} />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <p className="font-pixel text-lg text-pixel-text truncate">{name.trim() || 'Petualang tanpa nama'}</p>
+              <p className="font-body text-xs text-pixel-muted break-words">{job.trim() || 'Tujuan karier belum diisi'}</p>
+            </div>
+          </aside>
+
+          <div className="space-y-5 min-w-0">
 
         {step === 0 && (
           <div className="space-y-4">
@@ -125,19 +151,14 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
             <div className="flex flex-wrap gap-2" role="group" aria-label="Saran tujuan karier">
               {suggestions.map((s) => (
                 <button key={s} type="button" onClick={() => setJob(s)} aria-pressed={job === s}
-                  className={cn('px-2 py-1.5 border-2 font-body text-xs', job === s ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{s}</button>
+                  className={cn('px-3 py-1.5 min-h-touch-sm max-lg:min-h-touch border-2 font-body text-sm', job === s ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{s}</button>
               ))}
             </div>
           </div>
         )}
 
         {step === 1 && (
-          <div className="grid sm:grid-cols-[auto_1fr] gap-5 items-start">
-            <div className="flex justify-center pixel-panel-subtle p-3">
-              <CharacterSprite look={{ gender: look.gender, hairStyle: look.hair_style, hairColor: look.hair_color, skinTone: look.skin_tone }} size={160} />
-            </div>
-            <AppearancePicker content={content} value={look} onChange={setLook} />
-          </div>
+          <AppearancePicker content={content} value={look} onChange={setLook} />
         )}
 
         {step === 2 && (
@@ -153,7 +174,7 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
                 return (
                   <button key={c.key} type="button" aria-pressed={on} onClick={() => toggle(c.key)}
                     className={cn('text-left p-3 border-2', on ? 'border-pixel-gold bg-pixel-panel-hover' : 'border-pixel-border')}>
-                    <span className="font-press text-[0.45rem]" style={{ color: meta.color }}>{meta.glyph} {meta.label}</span>
+                    <span className="font-body font-semibold text-label" style={{ color: meta.color }}>{meta.glyph} {meta.label}</span>
                     <span className="block font-body text-xs text-pixel-muted mt-1">{c.desc}</span>
                   </button>
                 )
@@ -169,7 +190,9 @@ export function Onboarding({ state, content, onDone }: { state: GameState; conte
           </div>
         )}
 
-        {error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{error}</p>}
+        {error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{error}</p>}
+          </div>
+        </div>
 
         <div className="flex justify-between gap-3">
           <PixelButton variant="ghost" disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>Kembali</PixelButton>

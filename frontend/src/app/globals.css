@@ -15,9 +15,22 @@
   --color-blue:         #4DA6FF;
   --color-green:        #5CE27A;
   --color-text:         #F5F5F5;
-  --color-muted:        #8892A4;
+  --color-muted:        #9AA5B8;   /* was #8892A4: 4.2:1 on hover panels, now 5.3:1 */
   --color-border:       #2E3B52;
+  --color-field-border: #5B7190;
   --color-error:        #FF6B6B;
+
+  /* Type floor — nothing user-facing renders below this (see docs/UIUX-ENHANCEMENT.md) */
+  --text-label:         0.75rem;
+  --text-body:          0.875rem;
+
+  /* Touch targets: 40px desktop, 44px phones (set under max-width: 1023px) */
+  --touch-min:          2.5rem;
+
+  /* Motion */
+  --dur-fast:           80ms;
+  --dur-base:           160ms;
+  --dur-slow:           320ms;
 
   /* Pixel grid unit */
   --pixel:              4px;
@@ -32,6 +45,10 @@
   --shadow-gold-sm:     2px 2px 0px var(--color-gold-dark);
   --shadow-inset:       inset 2px 2px 0px rgba(255,255,255,0.08),
                         inset -2px -2px 0px rgba(0,0,0,0.3);
+}
+
+@media (max-width: 1023px) {
+  :root { --touch-min: 2.75rem; }
 }
 
 /* =====================================================
@@ -143,7 +160,7 @@ html { scroll-behavior: smooth; }
   .pixel-btn-danger {
     @apply pixel-btn;
     background-color: var(--color-error);
-    color: #fff;
+    color: var(--color-bg);   /* white on this red was 2.8:1; dark text is 6.6:1 */
     border: 2px solid #b91c1c;
     box-shadow: 4px 4px 0px #7f1d1d;
   }
@@ -162,7 +179,7 @@ html { scroll-behavior: smooth; }
     width: 100%;
     background-color: var(--color-bg);
     color: var(--color-text);
-    border: 2px solid var(--color-border);
+    border: 2px solid var(--color-field-border);   /* WCAG 1.4.11: field edge >= 3:1 */
     font-family: var(--font-inter), sans-serif;
     font-size: 0.9rem;
     padding: 0.6rem 0.8rem;
@@ -173,6 +190,10 @@ html { scroll-behavior: smooth; }
     border-color: var(--color-gold);
     box-shadow: 0 0 0 1px var(--color-gold);
   }
+  /* iOS Safari zooms the whole page when a field under 16px gets focus. */
+  @media (max-width: 1023px) {
+    .pixel-input { font-size: 1rem; }
+  }
   .pixel-input::placeholder { color: var(--color-muted); }
   .pixel-input:disabled {
     opacity: 0.5;
@@ -182,12 +203,13 @@ html { scroll-behavior: smooth; }
   /* ── TAGS / BADGES ──────────────────────────────── */
   .pixel-tag {
     display: inline-block;
-    font-family: var(--font-press), monospace;
-    font-size: 0.45rem;
+    font-family: var(--font-inter), sans-serif;
+    font-weight: 600;
+    font-size: var(--text-label);
     background-color: var(--color-gold);
     color: var(--color-bg);
-    padding: 3px 7px;
-    line-height: 1.8;
+    padding: 2px 8px;
+    line-height: 1.5;
     letter-spacing: 0.05em;
   }
   .pixel-tag-blue  { @apply pixel-tag; background-color: var(--color-blue); }

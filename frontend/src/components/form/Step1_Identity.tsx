@@ -15,7 +15,7 @@ export function Step1_Identity({ data, errors, onChange }: Props) {
       <div>
         <p className="font-vt text-vt-xl text-pixel-gold mb-1">Create Your Character</p>
         <p className="font-body text-sm text-pixel-muted">
-          This is who you'll be known as in your blueprint, and where we'll send it.
+          This is who you&apos;ll be known as in your blueprint, and where we&apos;ll send it.
         </p>
       </div>
 

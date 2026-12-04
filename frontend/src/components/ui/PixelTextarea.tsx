@@ -8,10 +8,12 @@ interface PixelTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>
   error?:    string
   hint?:     string
   maxCount?: number
+  /** Shows "min N" until the text is long enough (display only; validation lives in the form). */
+  minCount?: number
 }
 
 const PixelTextarea = forwardRef<HTMLTextAreaElement, PixelTextareaProps>(
-  ({ label, error, hint, maxCount, className, id: idProp, value, ...props }, ref) => {
+  ({ label, error, hint, maxCount, minCount, className, id: idProp, value, ...props }, ref) => {
     const autoId = useId()
     const id     = idProp ?? autoId
     const count  = typeof value === 'string' ? value.length : 0
@@ -21,16 +23,19 @@ const PixelTextarea = forwardRef<HTMLTextAreaElement, PixelTextareaProps>(
         <div className="flex items-center justify-between">
           <label
             htmlFor={id}
-            className="font-press text-[0.4rem] text-pixel-muted uppercase tracking-widest"
+            className="font-body font-semibold text-label text-pixel-muted uppercase tracking-widest"
           >
             {label}
           </label>
           {maxCount != null && (
             <span className={cn(
-              'font-press text-[0.36rem]',
+              'font-body font-semibold text-label',
               count > maxCount ? 'text-pixel-error' : 'text-pixel-muted',
             )}>
               {count}/{maxCount}
+              {minCount != null && count < minCount && (
+                <span className="text-pixel-gold"> · min {minCount}</span>
+              )}
             </span>
           )}
         </div>
@@ -50,7 +55,7 @@ const PixelTextarea = forwardRef<HTMLTextAreaElement, PixelTextareaProps>(
         />
 
         {error && (
-          <p id={`${id}-error`} role="alert" className="font-press text-[0.38rem] text-pixel-error">
+          <p id={`${id}-error`} role="alert" className="font-body font-semibold text-label text-pixel-error">
             {error}
           </p>
         )}

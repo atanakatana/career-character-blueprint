@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PixelLayout } from '@/components/layout/PixelLayout'
 import { PixelPanel }  from '@/components/ui/PixelPanel'
-import { PixelButton } from '@/components/ui/PixelButton'
+import { buttonVariants } from '@/components/ui/PixelButton'
 
 export const metadata: Metadata = {
   title: 'Blueprint Requested | Character Career Blueprint',
@@ -43,16 +43,16 @@ export default function ThankYouPage() {
               <div key={i} className="flex items-center gap-3">
                 <div className="flex-shrink-0 w-6 h-6 flex items-center justify-center border border-pixel-border">
                   {s.done ? (
-                    <span className="font-press text-[0.42rem] text-pixel-green">✓</span>
+                    <span className="font-body font-semibold text-label text-pixel-green">✓</span>
                   ) : s.active ? (
-                    <span className="font-press text-[0.42rem] text-pixel-gold animate-pixel-blink">
+                    <span className="font-body font-semibold text-label text-pixel-gold animate-pixel-blink">
                       ⬛
                     </span>
                   ) : (
-                    <span className="font-press text-[0.42rem] text-pixel-border">○</span>
+                    <span className="font-body font-semibold text-label text-pixel-border">○</span>
                   )}
                 </div>
-                <span className={`font-press text-[0.42rem] ${
+                <span className={`font-body font-semibold text-label ${
                   s.done   ? 'text-pixel-green' :
                   s.active ? 'text-pixel-gold'  :
                              'text-pixel-muted'
@@ -68,9 +68,9 @@ export default function ThankYouPage() {
           {/* Estimated time */}
           <div className="mt-4 space-y-3">
             <div className="flex items-start gap-2">
-              <span className="font-press text-[0.4rem] text-pixel-muted mt-0.5">⏱</span>
+              <span className="font-body font-semibold text-label text-pixel-muted mt-0.5">⏱</span>
               <div>
-                <p className="font-press text-[0.42rem] text-pixel-text mb-1">
+                <p className="font-body font-semibold text-label text-pixel-text mb-1">
                   Estimated time: less than 24 hours
                 </p>
                 <p className="font-body text-sm text-pixel-muted leading-relaxed">
@@ -81,14 +81,14 @@ export default function ThankYouPage() {
             </div>
 
             <div className="flex items-start gap-2">
-              <span className="font-press text-[0.4rem] text-pixel-muted mt-0.5">✉</span>
+              <span className="font-body font-semibold text-label text-pixel-muted mt-0.5">✉</span>
               <div>
-                <p className="font-press text-[0.42rem] text-pixel-text mb-1">
+                <p className="font-body font-semibold text-label text-pixel-text mb-1">
                   Check your inbox
                 </p>
                 <p className="font-body text-sm text-pixel-muted leading-relaxed">
                   Your blueprint link will arrive by email. Check your spam folder 
-                  if it doesn't appear within 3 days.
+                  if it doesn&apos;t appear within 3 days.
                 </p>
               </div>
             </div>
@@ -97,7 +97,7 @@ export default function ThankYouPage() {
 
         {/* What's inside reminder */}
         <PixelPanel variant="subtle" className="mb-8">
-          <p className="font-press text-[0.42rem] text-pixel-muted mb-3">
+          <p className="font-body font-semibold text-label text-pixel-muted mb-3">
             Your blueprint will include:
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
@@ -114,7 +114,7 @@ export default function ThankYouPage() {
               'Action Plan',
             ].map(item => (
               <div key={item} className="flex items-center gap-1.5">
-                <span className="font-press text-[0.36rem] text-pixel-green">▸</span>
+                <span className="font-body font-semibold text-label text-pixel-green">▸</span>
                 <span className="font-body text-xs text-pixel-muted">{item}</span>
               </div>
             ))}
@@ -123,12 +123,11 @@ export default function ThankYouPage() {
 
         {/* Navigation */}
         <div className="text-center space-y-3">
-          <Link href="/">
-            <PixelButton variant="ghost" size="md">
-              ◀&nbsp; Back to Home
-            </PixelButton>
-          </Link>
-          <p className="font-press text-[0.38rem] text-pixel-muted">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <Link href="/dashboard" className={buttonVariants({ variant: 'primary', size: 'md' })}>▶&nbsp; Go to my dashboard</Link>
+            <Link href="/" className={buttonVariants({ variant: 'ghost', size: 'md' })}>◀&nbsp; Back to home</Link>
+          </div>
+          <p className="font-body font-semibold text-label text-pixel-muted">
             You can close this tab — your blueprint will arrive by email.
           </p>
         </div>

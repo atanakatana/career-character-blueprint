@@ -6,15 +6,19 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelSelect } from '@/components/ui/PixelSelect'
 import { useGame } from './GameProvider'
+import { PageHeader } from './PageHeader'
+import { useConfirm } from './ConfirmDialog'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { JOB_STATUS_META, fmtDate } from '@/lib/game/ui'
 import type { JobStatus, JobsView } from '@/lib/game/types'
+import { PixelLoader } from '@/components/ui/PixelLoader'
 
 const ORDER: JobStatus[] = ['applied', 'interview', 'offer', 'rejected']
 
 export function JobHunt() {
-  const { setState } = useGame()
+  const { setState, toast } = useGame()
+  const { confirm, dialog } = useConfirm()
   const jobs = useAsync<JobsView>(() => gameApi.jobs())
   const [open, setOpen] = useState(false)
   const [f, setF] = useState({ company: '', role: '', jd_url: '', doc_url: '', notes: '' })
@@ -33,35 +37,31 @@ export function JobHunt() {
         company: f.company.trim(), role: f.role.trim(),
         ...(f.jd_url.trim() && { jd_url: f.jd_url.trim() }), ...(f.doc_url.trim() && { doc_url: f.doc_url.trim() }), ...(f.notes.trim() && { notes: f.notes.trim() }),
       })
-      apply(r); setF({ company: '', role: '', jd_url: '', doc_url: '', notes: '' }); setOpen(false)
+      apply(r); setF({ company: '', role: '', jd_url: '', doc_url: '', notes: '' }); setOpen(false); toast(`Lamaran ke ${f.company.trim()} dicatat`)
     } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menyimpan.') }
     finally { setBusy(false) }
   }
   const setStatus = async (id: string, status: JobStatus) => {
-    try { apply(await gameApi.updateJob(id, { status })) } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal memperbarui.') }
+    try { apply(await gameApi.updateJob(id, { status })); toast(`Status diubah ke ${JOB_STATUS_META[status].label}`) } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal memperbarui.') }
   }
   const del = async (id: string, company: string) => {
-    if (!window.confirm(`Hapus lamaran ke ${company}?`)) return
-    try { jobs.setData(await gameApi.deleteJob(id)) } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menghapus.') }
+    if (!(await confirm({ title: `Hapus lamaran ke ${company}?`, body: 'Riwayat status lamaran ini ikut terhapus.', confirmLabel: 'Hapus', danger: true }))) return
+    try { jobs.setData(await gameApi.deleteJob(id)); toast('Lamaran dihapus') } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menghapus.') }
   }
 
   const d = jobs.data
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-pixel text-xl text-pixel-text">Job Hunt</h1>
-          <p className="font-body text-sm text-pixel-muted">Catat tiap lamaran. XP kecil diberikan sekali per tahap (maks 3 hadiah lamaran per hari).</p>
-        </div>
+      <PageHeader icon="jobs" kicker="Karier" title="Job Hunt" subtitle="Catat tiap lamaran. XP kecil diberikan sekali per tahap (maks 3 hadiah lamaran per hari).">
         <PixelButton variant="primary" size="sm" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? 'Tutup' : '+ Lamaran Baru'}</PixelButton>
-      </header>
+      </PageHeader>
 
       {d && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3" role="group" aria-label="Ringkasan pipeline">
           {ORDER.map((s) => (
-            <div key={s} className="pixel-panel-subtle p-3">
-              <p className="font-press text-[0.36rem]" style={{ color: JOB_STATUS_META[s].color }}>{JOB_STATUS_META[s].label.toUpperCase()}</p>
-              <p className="font-pixel text-2xl text-pixel-text">{d.counts[s] ?? 0}</p>
+            <div key={s} className="pixel-panel-subtle p-3 border-t-4" style={{ borderTopColor: JOB_STATUS_META[s].color }}>
+              <p className="font-body font-semibold text-label" style={{ color: JOB_STATUS_META[s].color }}>{JOB_STATUS_META[s].label.toUpperCase()}</p>
+              <p className="font-press text-xl text-pixel-text">{d.counts[s] ?? 0}</p>
             </div>
           ))}
         </div>
@@ -79,14 +79,14 @@ export function JobHunt() {
           </form>
         </PixelPanel>
       )}
-      {msg && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{msg}</p>}
-      {jobs.error && <p role="alert" className="font-press text-[0.4rem] text-pixel-error">{jobs.error}</p>}
-      {jobs.loading && !d && <p role="status" className="font-press text-[0.4rem] text-pixel-muted">Memuat…</p>}
+      {msg && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{msg}</p>}
+      {jobs.error && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{jobs.error}</p>}
+      {jobs.loading && !d && <PixelLoader label="Memuat…" />}
       {d && d.jobs.length === 0 && <PixelPanel padding="md"><p className="font-body text-sm text-pixel-muted">Belum ada lamaran. Melamar itu sendiri adalah quest — catat yang pertama.</p></PixelPanel>}
 
       <ul className="space-y-3">
         {(d?.jobs ?? []).map((j) => (
-          <li key={j.id} className="pixel-panel-subtle p-4 space-y-2">
+          <li key={j.id} className="relative pixel-panel-subtle p-4 pl-5 space-y-2 overflow-hidden"><span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: JOB_STATUS_META[j.status].color }} />
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-pixel text-base text-pixel-text">{j.company}</p>
@@ -99,18 +99,19 @@ export function JobHunt() {
             </div>
             {j.needs_follow_up && <p className="font-body text-sm text-pixel-gold">⏰ Lebih dari seminggu tanpa kabar — pertimbangkan mengirim pesan tindak lanjut singkat.</p>}
             <div className="flex flex-wrap items-center gap-3">
-              {j.jd_url && <a className="font-press text-[0.38rem] text-pixel-blue underline" href={j.jd_url} target="_blank" rel="noopener noreferrer">Lowongan ↗</a>}
-              {j.doc_url && <a className="font-press text-[0.38rem] text-pixel-blue underline" href={j.doc_url} target="_blank" rel="noopener noreferrer">CV ↗</a>}
+              {j.jd_url && <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-blue underline" href={j.jd_url} target="_blank" rel="noopener noreferrer">Lowongan ↗</a>}
+              {j.doc_url && <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-blue underline" href={j.doc_url} target="_blank" rel="noopener noreferrer">CV ↗</a>}
               <PixelButton size="sm" variant="ghost" onClick={() => del(j.id, j.company)}>Hapus</PixelButton>
             </div>
             {j.notes && <p className="font-body text-sm text-pixel-muted whitespace-pre-wrap">{j.notes}</p>}
             <details>
-              <summary className="font-press text-[0.34rem] text-pixel-muted cursor-pointer">Riwayat status</summary>
+              <summary className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch font-body font-semibold text-label text-pixel-muted cursor-pointer">Riwayat status</summary>
               <ol className="mt-1 space-y-0.5">{j.history.map((h, i) => <li key={i} className="font-body text-xs text-pixel-muted">{JOB_STATUS_META[h.status]?.label ?? h.status} · {fmtDate(h.at, { day: 'numeric', month: 'short', year: 'numeric' })}</li>)}</ol>
             </details>
           </li>
         ))}
       </ul>
+      {dialog}
     </div>
   )
 }

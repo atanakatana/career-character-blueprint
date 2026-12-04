@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import type { Category } from '@/lib/game/types'
 
 export function CharacterProfile() {
-  const { state, content, setState } = useGame()
+  const { state, content, setState, toast } = useGame()
   const c = state.character
   const [edit, setEdit] = useState(false)
   const [name, setName] = useState(c.name ?? '')
@@ -25,11 +25,21 @@ export function CharacterProfile() {
 
   const lookOf = (l: typeof look) => ({ gender: l.gender, hairStyle: l.hair_style, hairColor: l.hair_color, skinTone: l.skin_tone, equipped: state.equipped })
 
+  /** Throw away unsaved edits and restore the form from the saved character. */
+  const reset = () => {
+    setName(c.name ?? ''); setJob(c.target_job ?? '')
+    setLook({ gender: c.gender, hair_style: c.hair_style, hair_color: c.hair_color, skin_tone: c.skin_tone })
+    setPrefs(c.preferred_categories); setErr('')
+  }
+  const dirty = name.trim() !== (c.name ?? '') || job.trim() !== (c.target_job ?? '') ||
+    look.gender !== c.gender || look.hair_style !== c.hair_style || look.hair_color !== c.hair_color || look.skin_tone !== c.skin_tone ||
+    prefs.length !== c.preferred_categories.length || prefs.some((x) => !c.preferred_categories.includes(x))
+
   const save = async () => {
     setBusy(true); setErr('')
     try {
       setState(await gameApi.saveCharacter({ character_name: name.trim(), target_job: job.trim(), ...look, preferred_categories: prefs }))
-      setEdit(false)
+      setEdit(false); toast('Karakter disimpan')
     } catch (e) { setErr(e instanceof Error ? e.message : 'Gagal menyimpan.') }
     finally { setBusy(false) }
   }
@@ -44,27 +54,27 @@ export function CharacterProfile() {
       <PixelPanel padding="lg" className="grid gap-6 md:grid-cols-[auto_1fr]">
         <div className="flex flex-col items-center gap-3">
           <div className="pixel-panel-subtle p-3"><CharacterSprite look={lookOf(edit ? look : { gender: c.gender, hair_style: c.hair_style, hair_color: c.hair_color, skin_tone: c.skin_tone })} size={192} label={`Karakter ${c.name ?? ''}`} /></div>
-          <PixelButton size="sm" variant="secondary" onClick={() => setEdit(!edit)} aria-expanded={edit}>{edit ? 'Tutup editor' : 'Ubah karakter'}</PixelButton>
+          <PixelButton size="sm" variant="secondary" onClick={() => { if (edit) reset(); setEdit(!edit) }} aria-expanded={edit}>{edit ? 'Batal' : 'Ubah karakter'}</PixelButton>
         </div>
 
         <div className="space-y-4 min-w-0">
           {!edit ? (
             <>
               <div>
-                <p className="font-press text-[0.4rem] text-pixel-gold">LV {p.level} · {p.rank.rank.toUpperCase()}</p>
+                <p className="font-body font-semibold text-label text-pixel-gold">LV {p.level} · {p.rank.rank.toUpperCase()}</p>
                 <h1 className="font-pixel text-xl text-pixel-text">{c.name}</h1>
                 <p className="font-body text-sm text-pixel-muted">Tujuan: {c.target_job}</p>
               </div>
               <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[['ATK', s.atk], ['GUARD', s.guard], ['CRIT', `${Math.round(s.crit_chance * 100)}%`], ['TAMENG', `${state.streak.shields}/${state.streak.shield_cap}`]].map(([k, v]) => (
                   <div key={k as string} className="pixel-panel-subtle p-2 text-center">
-                    <dt className="font-press text-[0.34rem] text-pixel-muted">{k}</dt>
-                    <dd className="font-press text-[0.6rem] text-pixel-text mt-1">{v}</dd>
+                    <dt className="font-body font-semibold text-label text-pixel-muted">{k}</dt>
+                    <dd className="font-body font-semibold text-label-lg text-pixel-text mt-1">{v}</dd>
                   </div>
                 ))}
               </dl>
               <div>
-                <div className="flex justify-between font-press text-[0.38rem] text-pixel-muted mb-1">
+                <div className="flex justify-between font-body font-semibold text-label text-pixel-muted mb-1">
                   <span>CAREER XP {fmt(p.career_xp)}</span><span>{nextRank ? `→ ${nextRank} (${fmt(p.rank.next_min!)})` : 'PANGKAT TERTINGGI'}</span>
                 </div>
                 <div className="h-2.5 border-2 border-pixel-border bg-pixel-panel" role="progressbar" aria-label="Progres pangkat karier" aria-valuenow={rankPct} aria-valuemin={0} aria-valuemax={100}>
@@ -82,25 +92,28 @@ export function CharacterProfile() {
                 {(Object.keys(CATEGORY_META) as Category[]).map((k) => {
                   const on = prefs.includes(k)
                   return <button key={k} type="button" aria-pressed={on} onClick={() => setPrefs((x) => (on ? x.filter((y) => y !== k) : [...x, k]))}
-                    className={cn('px-2 py-1.5 border-2 font-press text-[0.38rem]', on ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{CATEGORY_META[k].label}</button>
+                    className={cn('px-3 py-1.5 min-h-touch-sm max-lg:min-h-touch border-2 font-body font-semibold text-label', on ? 'border-pixel-gold text-pixel-gold' : 'border-pixel-border text-pixel-muted')}>{CATEGORY_META[k].label}</button>
                 })}
               </div>
-              {err && <p role="alert" className="font-press text-[0.38rem] text-pixel-error">{err}</p>}
-              <PixelButton variant="primary" size="sm" disabled={busy || !name.trim() || !job.trim()} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan'}</PixelButton>
+              {err && <p role="alert" className="font-body font-semibold text-label text-pixel-error">{err}</p>}
+              <div className="flex flex-wrap items-center gap-3">
+                <PixelButton variant="primary" size="sm" disabled={busy || !dirty || !name.trim() || !job.trim()} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan'}</PixelButton>
+                <span className="font-body text-xs text-pixel-muted" aria-live="polite">{dirty ? 'Ada perubahan yang belum disimpan.' : 'Belum ada perubahan.'}</span>
+              </div>
             </div>
           )}
         </div>
       </PixelPanel>
 
       <PixelPanel padding="md" className="space-y-3">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Atribut</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Atribut</h2>
         <p className="font-body text-xs text-pixel-muted">Naik +1 setiap quest kategori terkait diselesaikan, plus bonus dari skill tree. Maksimum 100.</p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {state.attributes.map((a) => {
             const m = CATEGORY_META[a.key]
             return (
               <li key={a.key} className="space-y-1">
-                <div className="flex justify-between font-press text-[0.4rem]"><span style={{ color: m.color }}>{m.glyph} {a.label}</span><span>{a.value}/{a.cap}</span></div>
+                <div className="flex justify-between font-body font-semibold text-label"><span style={{ color: m.color }}>{m.glyph} {a.label}</span><span>{a.value}/{a.cap}</span></div>
                 <div className="h-2.5 border-2 border-pixel-border bg-pixel-panel" role="progressbar" aria-label={`Atribut ${a.label}`} aria-valuenow={a.value} aria-valuemin={0} aria-valuemax={a.cap}>
                   <div className="h-full" style={{ width: `${a.value}%`, background: m.color }} />
                 </div>
@@ -112,7 +125,7 @@ export function CharacterProfile() {
       </PixelPanel>
 
       <PixelPanel padding="md" className="space-y-2">
-        <h2 className="font-press text-[0.55rem] text-pixel-text">Career Blueprint</h2>
+        <h2 className="font-body font-semibold text-label-lg text-pixel-text">Career Blueprint</h2>
         {state.career.linked ? (
           <>
             <p className="font-body text-sm text-pixel-text">

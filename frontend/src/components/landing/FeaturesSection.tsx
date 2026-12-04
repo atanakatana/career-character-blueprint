@@ -42,7 +42,7 @@ export function FeaturesSection() {
 
       <div className="relative mx-auto max-w-6xl">
         <motion.div className="mb-14 text-center" variants={fadeUp} initial="hidden" whileInView="visible" viewport={VIEWPORT}>
-          <p className="mb-3 font-press text-[0.42rem] uppercase tracking-widest text-pixel-muted">Inside the codex</p>
+          <p className="mb-3 font-body font-semibold text-label uppercase tracking-widest text-pixel-muted">Inside the codex</p>
           <h2 className="font-pixel text-3xl text-pixel-text sm:text-4xl">
             Nine lenses on <span className="fx-gradient-text">who you are</span>
           </h2>
@@ -66,7 +66,7 @@ export function FeaturesSection() {
                       <f.Icon className={`h-6 w-6 ${f.color}`} />
                     </div>
                   </div>
-                  <h3 className="font-press text-press-xs leading-relaxed text-pixel-text">{f.title}</h3>
+                  <h3 className="font-pixel text-base leading-relaxed text-pixel-text">{f.title}</h3>
                   <p className="mt-3 font-body text-sm leading-relaxed text-pixel-muted">{f.desc}</p>
                 </div>
               </TiltCard>
