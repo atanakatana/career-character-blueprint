@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PixelLayout } from '@/components/layout/PixelLayout'
 import { PixelPanel }  from '@/components/ui/PixelPanel'
-import { buttonVariants } from '@/components/ui/PixelButton'
+import { buttonVariants } from '@/components/ui/buttonVariants'
 
 export const metadata: Metadata = {
   title: 'Blueprint Requested | Character Career Blueprint',
