@@ -1,11 +1,13 @@
 'use client'
 
-import { useState }   from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter }  from 'next/navigation'
 import Link            from 'next/link'
 import { motion }      from 'framer-motion'
 import { PixelPanel }  from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { config }      from '@/lib/config'
+import { usePaymentsEnabled } from '@/lib/entry'
 
 // ── Tier definitions ──────────────────────────────────────────────────────────
 
@@ -56,6 +58,10 @@ const TIERS = [
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function PricingPage() {
+  const router   = useRouter()
+  const payments = usePaymentsEnabled()
+  // Demo phase: there is nothing to buy, so old bookmarks and links land on the home page.
+  useEffect(() => { if (payments === false) router.replace('/') }, [payments, router])
   const [selectedTier, setSelectedTier]   = useState<string | null>(null)
   const [email,        setEmail]          = useState('')
   const [loading,      setLoading]        = useState(false)
@@ -91,6 +97,8 @@ export default function PricingPage() {
       setLoading(false)
     }
   }
+
+  if (payments !== true) return null
 
   return (
     <div className="min-h-screen bg-pixel-bg">

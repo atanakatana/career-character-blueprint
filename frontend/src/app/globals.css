@@ -190,6 +190,10 @@ html { scroll-behavior: smooth; }
     border-color: var(--color-gold);
     box-shadow: 0 0 0 1px var(--color-gold);
   }
+  /* iOS Safari zooms the whole page when a field under 16px gets focus. */
+  @media (max-width: 1023px) {
+    .pixel-input { font-size: 1rem; }
+  }
   .pixel-input::placeholder { color: var(--color-muted); }
   .pixel-input:disabled {
     opacity: 0.5;

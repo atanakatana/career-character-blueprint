@@ -46,6 +46,8 @@ export default function DashboardPage() {
     return () => { alive = false }
   }, [])
 
+  const needsBlueprint = tracker.kind === 'ready' && !tracker.state.career.linked
+
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
       <AnimatedSection>
@@ -56,26 +58,46 @@ export default function DashboardPage() {
         {error && <p role="alert" className="mt-2 font-body text-sm text-pixel-error">{error}</p>}
       </AnimatedSection>
 
-      <AnimatedSection delay={0.1}>
-        <LifeQuestPanel tracker={tracker} />
-      </AnimatedSection>
-
-      <AnimatedSection delay={0.2}>
-        <PixelPanel variant="subtle" padding="md" className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <h2 className="font-pixel text-lg text-pixel-text">Career Blueprint</h2>
-            {tracker.kind === 'ready' && tracker.state.career.linked ? (
-              <p className="font-body text-sm text-pixel-muted">
-                <b className="text-pixel-text">{tracker.state.career.character_title}</b> · {tracker.state.career.mbti_type} · {tracker.state.career.hd_type}
-              </p>
-            ) : (
-              <p className="font-body text-sm text-pixel-muted">MBTI + Human Design career report, delivered to your inbox.</p>
-            )}
-          </div>
-          <Link href="/create" className={buttonVariants({ variant: 'secondary', size: 'md' })}>New Blueprint</Link>
-        </PixelPanel>
-      </AnimatedSection>
+      {/* New here? One clear first step: the blueprint comes first, LifeQuest second. Otherwise LifeQuest leads. */}
+      {needsBlueprint ? (
+        <>
+          <AnimatedSection delay={0.1}><BlueprintPanel tracker={tracker} first /></AnimatedSection>
+          <AnimatedSection delay={0.2}><LifeQuestPanel tracker={tracker} /></AnimatedSection>
+        </>
+      ) : (
+        <>
+          <AnimatedSection delay={0.1}><LifeQuestPanel tracker={tracker} /></AnimatedSection>
+          <AnimatedSection delay={0.2}><BlueprintPanel tracker={tracker} /></AnimatedSection>
+        </>
+      )}
     </div>
+  )
+}
+
+/** The career report. `first` = the visitor has no blueprint yet, so this is the one primary action on the page. */
+function BlueprintPanel({ tracker, first = false }: { tracker: Tracker; first?: boolean }) {
+  const linked = tracker.kind === 'ready' && tracker.state.career.linked ? tracker.state.career : null
+  return (
+    <PixelPanel variant={first ? 'default' : 'subtle'} padding={first ? 'lg' : 'md'} className="flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0 space-y-1">
+        {first && <p className={KICKER}>Step 1 · Start here</p>}
+        <h2 className="font-pixel text-lg text-pixel-text">Career Blueprint</h2>
+        {linked ? (
+          <p className="font-body text-sm text-pixel-muted">
+            <b className="text-pixel-text">{linked.character_title}</b> · {linked.mbti_type} · {linked.hd_type}
+          </p>
+        ) : (
+          <p className="font-body text-sm text-pixel-muted">
+            {first
+              ? 'Answer 9 questions about your MBTI and Human Design. Your career report arrives by email, usually within 24 hours.'
+              : 'MBTI + Human Design career report, delivered to your inbox.'}
+          </p>
+        )}
+      </div>
+      <Link href="/create" className={buttonVariants({ variant: first ? 'primary' : 'secondary', size: 'md' })}>
+        {first ? 'Create my blueprint' : linked ? 'New blueprint' : 'Create blueprint'}
+      </Link>
+    </PixelPanel>
   )
 }
 

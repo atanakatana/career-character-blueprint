@@ -22,6 +22,13 @@ router = APIRouter(prefix="/payments", tags=["Payments"])
 logger = logging.getLogger(__name__)
 
 
+# ── Public switch (frontend reads this to show or hide pricing) ───────────────
+
+@router.get("/config", summary="Are payments switched on? (public)")
+async def payments_config() -> dict:
+    return {"payments_enabled": settings.PAYMENTS_ENABLED}
+
+
 # ── Create payment link ───────────────────────────────────────────────────────
 
 @router.post(
@@ -37,6 +44,9 @@ async def create_payment(
     Creates a Mayar.id payment link and records a pending payment.
     Returns the checkout URL for the frontend to redirect the customer.
     """
+    if not settings.PAYMENTS_ENABLED:
+        raise HTTPException(status_code=403, detail="payments_disabled")
+
     tier = body.tier.lower()
     if tier not in TIER_CONFIG:
         raise HTTPException(status_code=400, detail=f"Invalid tier '{tier}'. Must be 'tier1' or 'tier2'.")
@@ -228,7 +238,11 @@ async def check_payment_status(
     """
     Used by the form page to verify the customer has paid before showing
     the submission form. Returns the most recent paid payment for this email.
+    With payments switched off everyone counts as paid (tier2).
     """
+    if not settings.PAYMENTS_ENABLED:
+        return PaymentStatusResponse(has_valid_payment=True, tier="tier2")
+
     payment: Payment | None = await db.scalar(
         select(Payment)
         .where(Payment.email == email.lower().strip())

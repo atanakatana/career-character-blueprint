@@ -84,6 +84,8 @@ const config: Config = {
         'pixel-shake': 'pixel-shake 0.4s steps(5) 1',
         // Damage number: rises and fades; used as `motion-safe:` so reduced-motion users get a static number.
         'pixel-hit': 'pixel-hit 1s ease-out forwards',
+        // Camp fire sparks: gated with `motion-safe:` so reduced-motion users see none.
+        'camp-ember': 'camp-ember 4s linear infinite',
       },
       keyframes: {
         'pixel-blink': {
@@ -106,6 +108,11 @@ const config: Config = {
           '0%, 100%': { transform: 'translateX(0)' },
           '20%, 60%': { transform: 'translateX(-5px)' },
           '40%, 80%': { transform: 'translateX(5px)' },
+        },
+        'camp-ember': {
+          '0%':   { opacity: '0', transform: 'translate(0, 0)' },
+          '15%':  { opacity: '0.85' },
+          '100%': { opacity: '0', transform: 'translate(7px, -28px)' },
         },
         'pixel-hit': {
           '0%':   { opacity: '0', transform: 'translate(-50%, 8px)' },

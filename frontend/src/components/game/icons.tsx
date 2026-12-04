@@ -7,7 +7,7 @@ import type { SVGProps } from 'react'
  */
 export type IconName =
   | 'today' | 'boss' | 'hero' | 'skills' | 'shop' | 'journal' | 'calendar' | 'stats' | 'jobs'
-  | 'more' | 'coin' | 'flame' | 'shield' | 'spark' | 'moon' | 'credits' | 'sword' | 'check' | 'close'
+  | 'more' | 'coin' | 'flame' | 'shield' | 'spark' | 'moon' | 'credits' | 'sword' | 'check' | 'close' | 'camp'
 
 const PATHS: Record<IconName, React.ReactNode> = {
   today: <><path d="M4 4h16v16H4z" /><path d="M4 9h16" /><path d="M8 13h3M8 16h6" /></>,
@@ -29,6 +29,7 @@ const PATHS: Record<IconName, React.ReactNode> = {
   sword: <><path d="M5 19l9-9M14 10l5-5V4h-1l-5 5" /><path d="M4 16l4 4M7 13l4 4" /></>,
   check: <><path d="M5 12l5 5 9-10" /></>,
   close: <><path d="M6 6l12 12M18 6L6 18" /></>,
+  camp: <><path d="M3 20h18" /><path d="M5 20l7-14 7 14" /><path d="M10 20l2-5 2 5" /></>,
 }
 
 export function Icon({ name, size = 18, ...rest }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, 'name'>) {

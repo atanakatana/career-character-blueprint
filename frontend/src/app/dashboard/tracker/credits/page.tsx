@@ -24,7 +24,7 @@ export default function CreditsPage() {
           <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-blue underline" href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator" target="_blank" rel="noopener noreferrer">Repositori LPC ↗</a>{' · '}
           <a className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-blue underline" href="https://opengameart.org/content/lpc-collection" target="_blank" rel="noopener noreferrer">Koleksi LPC di OpenGameArt ↗</a>
         </p>
-        <p className="font-body text-xs text-pixel-muted">Sprite boss dan companion berasal dari prototipe LifeQuest Reluma; sumber aslinya tercatat di docs/GAMIFICATION.md.</p>
+        <p className="font-body text-xs text-pixel-muted">Sprite boss, companion, dan ilustrasi camp (latar, lapak, dan Poro) berasal dari prototipe LifeQuest Reluma; sumber dan lisensi aslinya belum tercatat di prototipe itu (lihat docs/GAMIFICATION.md).</p>
       </PixelPanel>
       <PixelPanel padding="md" className="space-y-2">
         <h2 className="font-body font-semibold text-label-lg text-pixel-text">Penulis aset LPC ({authors.length})</h2>

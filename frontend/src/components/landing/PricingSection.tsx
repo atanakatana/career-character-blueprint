@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { usePaymentsEnabled } from '@/lib/entry'
 import { Gem, Shield, Crown, Check, Lock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { TiltCard, MagneticButton } from '@/components/ui/motion'
@@ -72,6 +73,11 @@ const TIERS: Tier[] = [
     ],
   },
 ]
+
+/** Pricing is only on the page while the server says payments are on (demo phase = hidden). */
+export function PricingGate() {
+  return usePaymentsEnabled() === true ? <PricingSection /> : null
+}
 
 export function PricingSection() {
   const reduced = usePrefersReducedMotion()

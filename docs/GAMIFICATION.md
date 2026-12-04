@@ -138,7 +138,7 @@ Without a Blueprint everything still works; those extras are simply absent. Onbo
 | Method & path | Notes |
 |---|---|
 | `GET /access` | `{pro, tier}`; never 403 |
-| `GET /state`, `GET /content` | profile, progress, streak, attributes, equipped, modifier, career · static options |
+| `GET /state`, `GET /content` | profile, progress, streak, attributes, equipped, modifier, career, **world** (camp) · static options |
 | `PUT /character` | onboarding & edits (partial); `POST/DELETE /rest-day` |
 | `GET /quests` | today's board; `POST /quests/{key}/complete` `{evidence}`; `GET /quests/history`; `POST /quests/generate` |
 | `GET/POST /habits`, `PATCH/DELETE /habits/{id}` | custom quests / recurring habits (DELETE = archive) |
@@ -162,7 +162,7 @@ Extracted (not regenerated) from the reference file into `frontend/public/game/`
 - LPC layers: **Liberated Pixel Cup** artists (CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 per asset). Full authors and licences
   are in `frontend/public/game/lpc/credits.json` and rendered at **/dashboard/tracker/credits**. Derivatives must keep
   attribution and the share-alike terms.
-- Pets, weapon icons, boss sprites, guide: shipped inside the Reluma prototype; their individual upstream licences are
+- Camp art (`world/`: camp background, Poro's cart and sprite sheet, Poro's portrait), pets, weapon icons, boss sprites, guide: shipped inside the Reluma prototype; their individual upstream licences are
   **not recorded in that file**. **Action for the owner: confirm provenance/licensing before public launch.**
 - No new art was generated (existing assets were sufficient). Items without a sprite (armour/boots/helm) use emoji glyphs
   in lists; the equipped look is drawn from the LPC layers.
@@ -213,3 +213,15 @@ the documentation is Indonesian, see its `handoff/01-BLUEPRINT-PRODUK.md` "Tata 
   Shop (rarity-coloured cards, coin icon), Journal (coloured timeline markers), Calendar, Stats (KPI accent tiles) and Job Hunt
   (status-coloured pipeline tiles and cards) were restyled with it. Logic and API calls in those components are unchanged.
 - Not restyled: the Character editor and the Onboarding flow keep their previous look inside the new shell.
+
+## 13. Camp (world)
+
+The reference's "camp" scene, first slice: **stage 0 only, Poro and Liora**. Route `/dashboard/tracker/camp`, sidebar item "Camp" (under *Dunia*; on phones it sits in the "Lainnya" sheet).
+
+- **Server-derived, not stored.** `game/world.py` is pure: a stage or NPC opens when whole 24 h periods since `habit_trackers.created_at` ≥ `min_days` **and** total `quest_completions` ≥ `min_quests`. Both inputs only grow, so nothing regresses, and elapsed time is UTC so changing timezone can't speed it up. Result is `state.world` (stage, `next_stage`, NPCs present with position and dialogue, NPCs `arriving` with `hours_left`). No migration and no new table. Tests: `tests/test_world.py` (pure) and one case in `tests/test_game_api.py`.
+- **Content is data** in `game/content.py` (`WORLD_STAGES`, `WORLD_NPCS`). Adding a stage or NPC is a row there; positions are percentages of the 3:2 art. Only stage 0 exists, so `next_stage` is `null` and the page says no further stage is available yet.
+- **Start date is the tracker's creation date**, which is created lazily on the first `/state` call (before onboarding, if the user opened the tracker first). A dedicated onboarded-at column would be more exact but needs a schema change; not done.
+- **Liora is rendered with the player's own LPC layers** (female, braid hair, `c-leather`). The reference's wand layer is not in our manifest, so she has none. Poro uses his own 4×4 sheet (idle row).
+- **Frontend**: `components/game/CampScene.tsx` (scene, walking, dialogue), `PoroSprite.tsx`, geometry in `lib/game/world.ts` (walkable polygon, hero start, cart, embers). Walking is cosmetic: click inside the polygon moves the hero (CSS transition, instant under reduced motion), a single idle pose slides rather than animating a walk cycle because we only have the 2-frame idle layers. NPCs are real buttons (keyboard reachable; walking itself is pointer-only). Embers are `motion-safe:` only. "Perbesar" zooms to 130% and centres on the hero.
+- **Dialogue is static text** and only states true things (Poro → shop, Liora → quest board). Liora does **not** gate any feature here, unlike the reference where she unlocks advanced screens after 24 h; everything is already available.
+- **Not built**: stages 1–13 (village, kingdom), the other 12 NPCs, NPC walk animation, the Today-page camp card, the 90-day journey map, audio. Provenance of the camp art is not recorded in the reference (see §8).

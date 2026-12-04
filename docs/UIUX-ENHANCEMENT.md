@@ -1,6 +1,8 @@
 # UI/UX Enhancement — LifeQuest (Reluma Mk42) integration
 
-Status: **UI-01 to UI-06 all done.** Remaining ideas are listed in §6. Frontend only. No API, schema, reward or business-rule change.
+Status: **UI-01 to UI-06 all done.** Remaining ideas are listed in §6. Those sprints were frontend only. No API, schema, reward or business-rule change.
+
+After UI-06 the camp was added as a separate feature. It does touch the backend (a derived `world` block in `/api/game/state`, no schema change); see [GAMIFICATION.md §13](GAMIFICATION.md).
 
 Reference: `ReLuma/` archive and `LifeQuest-Reluma-Mk42.html` (design spec only; nothing imports it).
 Mk42 vs the Mk40 the tracker was built on (see [GAMIFICATION.md §12](GAMIFICATION.md)): adds an optional *Ritme & Tarot*
@@ -106,6 +108,25 @@ The assessment already had a progress bar and inline errors, so the work was the
 - **Live minimum:** step 4 textareas show "9/2000 · min 20" until the answer is long enough (display only).
 - Review step: "✎ Edit" buttons now meet the touch minimum.
 - **Hero:** value-proposition tagline is brighter than the body copy (clear headline → tagline → body → CTA order); CTAs are full-width on phones and never wrap their labels; **"Watch Demo" renamed "See How It Works"** (it never played a demo, it scrolls to that section); the sample card's pulsing **"LIVE" tag is now "SAMPLE"** (it is static example data).
+
+### Phone pass (2026-12-03)
+Every route was measured at 375px and the tracker also at 320px: no horizontal overflow anywhere. The fixes were the remaining gaps:
+- **Inputs are 16px on phones** (`.pixel-input` below `lg`, and the payment-email field on `/create`). iOS Safari zooms the page when a field under 16px gets focus. Desktop sizes are unchanged.
+- **Tap targets:** calendar month arrows 34→44px wide, the navbar logo link and the "Habit Tracker" shortcut meet the 44px phone minimum.
+- **Compact player card:** below `lg`, the XP label, bar and count share one line (`XPProgressBar inlineOnPhone`), cutting the card from about 165px to 110px, so quests start higher on every tracker page.
+- **`themeColor`** (`#10141F`) so the phone's browser bar matches the app.
+- Not done on purpose: `viewport-fit=cover`. It draws under the notch in landscape and would need left/right inset padding on every page. The bottom tab bar keeps its `env(safe-area-inset-bottom)` padding for installed (standalone) use.
+- Not verified: a real iPhone/Android device (checked in the browser pane's phone emulation only), and `min-h-screen` → `dvh` on centred pages.
+
+### Entry flow and demo mode (2026-12-03)
+Payments are off for the demo phase by one server setting, `PAYMENTS_ENABLED=false` (code default is `true`; `.env.example` shows `false`). **Nothing was deleted:** Mayar, the `payments` table, the webhook, the admin page and the paid code paths remain and are used again when the switch is `true`.
+- **Backend:** `get_paid_tier` returns tier2 for everyone, `POST /api/submissions` skips the paid check, `/api/payments/status/{email}` answers "paid, tier2", `/api/payments/create` returns 403 `payments_disabled`, and new public `GET /api/payments/config` tells the UI. 4 new tests (`tests/test_payments_switch.py`) cover both positions.
+- **One way in:** the header shows `Log in` + one start button (signed in: `Dashboard`); the hero has one primary button and a quiet "See how it works" link (the duplicate scroll button is gone). The primary label follows the state: **Start free** → `/register`, **Open my dashboard** when signed in, the old paid path when payments are on.
+- **Landing:** pricing section hidden, FAQ answers rewritten for the free demo, every "start" button points to the same place. `/pricing` redirects to `/`.
+- **Sign-up to blueprint:** `/login` and `/register` honour `?next=` (same-origin paths only). `/create` asks a signed-out visitor to create or sign in to an account, then shows the form with the account email; no payment screen.
+- **Dashboard:** a visitor with no linked blueprint sees "Step 1 · Start here: Create my blueprint" first and LifeQuest second; otherwise LifeQuest leads as before. The thank-you page now offers "Go to my dashboard".
+- **Also:** a decorative glow no longer makes the home page scroll sideways on desktop.
+- Not done: there is no endpoint that tells the dashboard a blueprint is *pending*, so someone who already submitted can still see "Create my blueprint" until the report is linked.
 
 ## 3. Preserved
 Backend and all `/api/game` contracts; reward maths (server-authoritative); Pro gate; auth; onboarding flow and assessment form

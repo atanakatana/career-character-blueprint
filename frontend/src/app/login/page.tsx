@@ -8,9 +8,11 @@ import { PixelInput } from '@/components/ui/PixelInput'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { loginUser } from '@/lib/api'
 import { setToken } from '@/lib/auth'
+import { safeNext, useNextParam } from '@/lib/entry'
 
 export default function LoginPage() {
   const router = useRouter()
+  const next = useNextParam()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -29,7 +31,7 @@ export default function LoginPage() {
     try {
       const auth = await loginUser({ email: email.trim(), password })
       setToken(auth.access_token)
-      router.push('/dashboard')
+      router.push(safeNext(new URLSearchParams(window.location.search).get('next')))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Please try again.')
       setLoading(false)
@@ -70,7 +72,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center font-body text-sm text-pixel-muted">
         New here?{' '}
-        <Link href="/register" className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-gold hover:underline">
+        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="inline-flex items-center min-h-touch-sm max-lg:min-h-touch text-pixel-gold hover:underline">
           Create an account
         </Link>
       </p>

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { AnimatedCounter, MagneticButton } from '@/components/ui/motion'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import { useEntry } from '@/lib/entry'
 import { fadeUp, wipeUp, VIEWPORT, EASE_OUT_EXPO } from '@/lib/motion'
 
 // ── Mock report data ──────────────────────────────────────────────────────────
@@ -35,6 +36,7 @@ type Tab = typeof TABS[number]
 export function BlueprintPreviewSection() {
   const reduced = usePrefersReducedMotion()
   const router = useRouter()
+  const entry = useEntry()
   const [tab, setTab] = useState<Tab>('Profile')
 
   return (
@@ -203,11 +205,11 @@ export function BlueprintPreviewSection() {
               {/* CTA footer */}
               <div className="border-t border-pixel-border bg-pixel-bg/40 px-4 py-6 text-center sm:px-6">
                 <MagneticButton
-                  onClick={() => router.push('/create')}
-                  aria-label="Generate my blueprint"
+                  onClick={() => router.push(entry.href)}
+                  aria-label={entry.label}
                   className="pixel-btn-primary px-7 py-3.5 text-press-base min-h-touch"
                 >
-                  <span className="inline-flex items-center gap-2">▶ Generate My Blueprint</span>
+                  <span className="inline-flex items-center gap-2">▶ {entry.label}</span>
                 </MagneticButton>
                 <p className="mt-3 font-body font-semibold text-label text-pixel-muted">9 questions · Delivered to your email</p>
               </div>

@@ -68,9 +68,9 @@ export function ProductivityCalendar() {
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <PixelPanel padding="md" className="space-y-3">
           <div className="flex items-center justify-between">
-            <PixelButton size="sm" variant="ghost" onClick={() => shift(-1)} aria-label="Bulan sebelumnya">◀</PixelButton>
+            <PixelButton size="sm" variant="ghost" className="min-w-touch-sm max-lg:min-w-touch" onClick={() => shift(-1)} aria-label="Bulan sebelumnya">◀</PixelButton>
             <h2 className="font-body font-semibold text-label-lg text-pixel-text" aria-live="polite">{MONTHS[ym.month - 1]} {ym.year}</h2>
-            <PixelButton size="sm" variant="ghost" onClick={() => shift(1)} aria-label="Bulan berikutnya">▶</PixelButton>
+            <PixelButton size="sm" variant="ghost" className="min-w-touch-sm max-lg:min-w-touch" onClick={() => shift(1)} aria-label="Bulan berikutnya">▶</PixelButton>
           </div>
           <div role="grid" aria-label={`Kalender ${MONTHS[ym.month - 1]} ${ym.year}`} className="grid grid-cols-7 gap-1">
             {WEEKDAYS.map((w) => <div key={w} role="columnheader" className="font-body font-semibold text-label text-pixel-muted text-center py-1">{w}</div>)}

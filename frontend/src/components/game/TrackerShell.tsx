@@ -29,6 +29,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     { href: `${ROOT}/stats`, label: 'Statistik', icon: 'stats' },
   ] },
   { label: 'Dunia', items: [
+    { href: `${ROOT}/camp`, label: 'Camp', icon: 'camp' },
     { href: `${ROOT}/character`, label: 'Karakter', icon: 'hero' },
     { href: `${ROOT}/skills`, label: 'Skill', icon: 'skills' },
     { href: `${ROOT}/shop`, label: 'Toko', icon: 'shop' },

@@ -25,6 +25,7 @@ docker compose exec backend pytest tests/test_game_rewards.py -k crit   # one fi
 - AI: `ai/gateway.py` routes to providers in `ai/providers/`. Prompts are built from the JSON in `backend/knowledge/` (MBTI types, HD types/authorities/profiles). That is a deliberate replacement for RAG, so see `knowledge/README.md` before changing its shape.
 - Config is `config.py` (pydantic-settings, reads `.env`). Add new settings there with safe defaults.
 - Auth is a JWT bearer token. The frontend stores it in `localStorage` as `relumma_token`.
+- `PAYMENTS_ENABLED` (config, default `true`) is the demo-phase switch. When `false`, `get_paid_tier` reports tier2 for everyone, `POST /api/submissions` skips the payment check, `/api/payments/create` returns 403 `payments_disabled`, and the frontend (`lib/entry.ts`, reads `GET /api/payments/config`) hides pricing and sends visitors to register. Mayar code, tables and the admin page stay. Flip it back to `true` to charge again; production must set it deliberately.
 - Pro entitlement means a paid `tier2` `Payment` matched by email. Use the `get_pro_user` dependency in `core/dependencies.py`, which returns 403 `upgrade_required`. `DEV_UNLOCK_HABIT_TRACKER=true` bypasses it for the tracker only; never enable it outside a local `.env`.
 - Migrations are numbered by hand (`alembic/versions/00N_*.py`). Existing rows must survive: write data-preserving upgrades.
 
@@ -37,6 +38,7 @@ Full design in [docs/GAMIFICATION.md](docs/GAMIFICATION.md). The invariants to p
 - **Level, attributes and skill points are derived** from stored records. The reward ledger (`reward_transactions`) is append-only.
 - **Time is per player.** "Today" comes from the player's timezone. Tests move the clock by monkeypatching `app.game.tracker.utcnow`.
 - Static content (quest pool, bosses, shop, skills, achievements) is data in `game/content.py`. Tune balance there, not in the services.
+- The camp (`game/world.py`, `state.world`, `/dashboard/tracker/camp`) is derived on every read from tracker age + quest count and stores nothing; stages and NPCs are rows in `content.py`. See GAMIFICATION.md §13.
 - Career personalisation reads the user's latest completed report by email (`game/career.py`). It must not invent MBTI or Human Design interpretations.
 
 ## Tests

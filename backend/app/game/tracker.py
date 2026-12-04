@@ -18,7 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.game import bosses, career, rewards
+from app.game import bosses, career, rewards, world
 from app.game import content as C
 from app.models.game import (
     InventoryItem, QuestCompletion, RestDay, RewardTransaction, UserAchievement, UserSkill,
@@ -244,6 +244,7 @@ async def build_state(db: AsyncSession, tracker: HabitTracker, career_profile: d
     modifier = rewards.modifier_for_week(week)
     unlocked_ach = set(await db.scalars(select(UserAchievement.achievement_id).where(UserAchievement.tracker_id == tracker.id)))
     atk = rewards.player_atk(level, gear["atk"], attrs)
+    quests_done = await db.scalar(select(func.count()).where(QuestCompletion.tracker_id == tracker.id)) or 0
 
     return {
         "today": today.isoformat(),
@@ -297,6 +298,7 @@ async def build_state(db: AsyncSession, tracker: HabitTracker, career_profile: d
         "equipped": gear["equipped"],
         "modifier": {k: modifier[k] for k in ("id", "name", "desc")},
         "career": career.public_summary(career_profile),
+        "world": world.build_world(tracker.created_at, utcnow(), quests_done),
     }
 
 

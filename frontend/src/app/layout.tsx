@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Pixelify_Sans, Press_Start_2P, VT323, Inter } from 'next/font/google'
 import './globals.css'
 
@@ -37,6 +37,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost'
 const DESCRIPTION =
   'Discover your personalized career path through AI-powered guidance ' +
   'combining MBTI, Human Design, and career psychology. Get your Career Blueprint delivered to your inbox.'
+
+// Colours the phone's browser bar to match the app. `viewportFit: 'cover'` is deliberately not set:
+// it would draw under the notch in landscape and need left/right inset padding everywhere.
+export const viewport: Viewport = {
+  themeColor: '#10141F',
+}
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -93,7 +99,7 @@ export default function RootLayout({
         ${inter.variable}
       `}
     >
-      <body className="bg-pixel-bg text-pixel-text font-body antialiased min-h-screen">
+      <body className="bg-pixel-bg text-pixel-text font-body antialiased min-h-screen overflow-x-clip">
         {children}
       </body>
     </html>

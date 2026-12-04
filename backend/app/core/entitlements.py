@@ -16,12 +16,14 @@ async def get_paid_tier(db: AsyncSession, email: str) -> str | None:
     tier2 is a superset of tier1's entitlements, so if a customer somehow
     has both (e.g. bought tier1, later upgraded), tier2 wins.
 
+    If settings.PAYMENTS_ENABLED is off (demo phase), everyone is tier2.
+
     If settings.DEV_UNLOCK_HABIT_TRACKER is on, skip the Payment lookup
     entirely and report tier2 for anyone — local/testing convenience only,
     never set outside a dev .env. Does not touch the real payment gate in
     submissions.py.
     """
-    if settings.DEV_UNLOCK_HABIT_TRACKER:
+    if not settings.PAYMENTS_ENABLED or settings.DEV_UNLOCK_HABIT_TRACKER:
         return "tier2"
 
     result = await db.execute(

@@ -15,14 +15,16 @@ export function LevelBadge({ level, className }: { level: number; className?: st
 }
 
 /** Segmented "pixel" bar: the fill is cut into ticks so progress reads in discrete steps. */
-export function XPProgressBar({ into, need, className }: { into: number; need: number; className?: string }) {
+export function XPProgressBar({ into, need, className, inlineOnPhone = false }: { into: number; need: number; className?: string; inlineOnPhone?: boolean }) {
   const pct = Math.min(100, Math.round((into / Math.max(1, need)) * 100))
+  // `inlineOnPhone` puts "XP  [bar]  15 / 220" on one line below lg (the label row dissolves into the flex row).
   return (
-    <div className={cn('space-y-1', className)}>
-      <div className="flex justify-between font-body font-semibold text-label text-pixel-muted">
-        <span>XP</span><span>{fmt(into)} / {fmt(need)}</span>
+    <div className={cn('space-y-1', inlineOnPhone && 'max-lg:flex max-lg:items-center max-lg:gap-2 max-lg:space-y-0', className)}>
+      <div className={cn('flex justify-between font-body font-semibold text-label text-pixel-muted', inlineOnPhone && 'max-lg:contents')}>
+        <span className={cn(inlineOnPhone && 'max-lg:order-1')}>XP</span>
+        <span className={cn(inlineOnPhone && 'max-lg:order-3')}>{fmt(into)} / {fmt(need)}</span>
       </div>
-      <div className="relative h-3 w-full border-2 border-pixel-border bg-[#0b111c]" role="progressbar"
+      <div className={cn('relative h-3 w-full border-2 border-pixel-border bg-[#0b111c]', inlineOnPhone && 'max-lg:order-2 max-lg:flex-1 max-lg:min-w-0')} role="progressbar"
         aria-label="Progres XP level ini" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full bg-gradient-to-b from-[#ffe08a] to-pixel-gold motion-safe:transition-[width] motion-safe:duration-500" style={{ width: `${pct}%` }} />
         <div aria-hidden className="absolute inset-0 pointer-events-none"
@@ -71,14 +73,14 @@ export function Hud({ state }: { state: GameState }) {
   const p = state.progress
   return (
     <section aria-label="Status karakter"
-      className="pixel-panel p-3 sm:p-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(200px,320px)_auto] lg:items-center">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-        <LevelBadge level={p.level} />
-        <span className="font-pixel text-lg text-pixel-text truncate">{state.character.name}</span>
-        <span className="font-body font-semibold text-label text-pixel-muted uppercase">{p.rank.rank}</span>
+      className="pixel-panel p-3 sm:p-4 grid gap-2 sm:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(200px,320px)_auto] lg:items-center">
+      <div className="flex items-center gap-x-3 min-w-0">
+        <LevelBadge level={p.level} className="shrink-0" />
+        <span className="font-pixel text-lg text-pixel-text truncate min-w-0">{state.character.name}</span>
+        <span className="font-body font-semibold text-label text-pixel-muted uppercase shrink-0">{p.rank.rank}</span>
       </div>
-      <XPProgressBar into={p.xp_into_level} need={p.xp_for_next} />
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      <XPProgressBar into={p.xp_into_level} need={p.xp_for_next} inlineOnPhone />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
         <GoldCounter gold={p.gold} />
         <StreakIndicator streak={state.streak} compact />
         {p.skill_points > 0 && (

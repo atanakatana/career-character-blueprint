@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PixelLayout } from '@/components/layout/PixelLayout'
 import { PixelPanel }  from '@/components/ui/PixelPanel'
-import { PixelButton } from '@/components/ui/PixelButton'
+import { buttonVariants } from '@/components/ui/PixelButton'
 
 export const metadata: Metadata = {
   title: 'Blueprint Requested | Character Career Blueprint',
@@ -123,11 +123,10 @@ export default function ThankYouPage() {
 
         {/* Navigation */}
         <div className="text-center space-y-3">
-          <Link href="/" className="inline-block">
-            <PixelButton variant="ghost" size="md">
-              ◀&nbsp; Back to Home
-            </PixelButton>
-          </Link>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <Link href="/dashboard" className={buttonVariants({ variant: 'primary', size: 'md' })}>▶&nbsp; Go to my dashboard</Link>
+            <Link href="/" className={buttonVariants({ variant: 'ghost', size: 'md' })}>◀&nbsp; Back to home</Link>
+          </div>
           <p className="font-body font-semibold text-label text-pixel-muted">
             You can close this tab — your blueprint will arrive by email.
           </p>
