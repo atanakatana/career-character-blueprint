@@ -119,8 +119,8 @@ docker compose exec backend alembic upgrade head
 
 ## 5. Pro access
 
-`get_pro_user` (`app/core/dependencies.py`) wraps the existing `has_habit_tracker_access` (paid `tier2` Payment for the
-account's email). Every `/api/game` endpoint except `/access` depends on it → **403 `upgrade_required`**. The frontend
+`get_pro_user` (`app/core/dependencies.py`) wraps the existing `has_habit_tracker_access` (a paid `tier2` Payment
+claimed by the account; rows paid before claim links existed still match by email). Every `/api/game` endpoint except `/access` depends on it → **403 `upgrade_required`**. The frontend
 shows `UpgradeScreen` on that response; it is not trusted for authorisation.
 `DEV_UNLOCK_HABIT_TRACKER=true` (dev only, existing flag) still bypasses the payment lookup.
 

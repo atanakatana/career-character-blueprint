@@ -1,5 +1,5 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional
+from pydantic import BaseModel, EmailStr, Field
+from typing import Literal, Optional
 from datetime import datetime
 from uuid import UUID
 
@@ -7,12 +7,21 @@ from uuid import UUID
 # ── Request schemas ───────────────────────────────────────────────────────────
 
 class PaymentCreateRequest(BaseModel):
-    email: str
-    tier:  str   # 'tier1' | 'tier2'
+    email: EmailStr   # the account link goes here, so it must be a real address
+    tier:  str        # 'tier1' | 'tier2'
 
 
-class DevMockConfirmRequest(BaseModel):
-    order_id: str
+class DummyConfirmRequest(BaseModel):
+    order_id: str = Field(..., max_length=64)
+    outcome:  Literal["paid", "failed", "cancelled"]
+
+
+class ClaimRequest(BaseModel):
+    token: str = Field(..., min_length=1, max_length=200)
+
+
+class RecoverRequest(BaseModel):
+    email: EmailStr
 
 
 # ── Response schemas ──────────────────────────────────────────────────────────
@@ -24,10 +33,29 @@ class PaymentCreateResponse(BaseModel):
     amount:      int
 
 
-class DevMockConfirmResponse(BaseModel):
-    email:  str
-    tier:   str
-    amount: int
+class DummyConfirmResponse(BaseModel):
+    status:    str
+    claim_url: Optional[str] = None
+
+
+class OrderResponse(BaseModel):
+    order_id:     str
+    tier:         str
+    amount:       int
+    status:       str   # pending | paid | failed | cancelled | expired
+    claimed:      bool
+    email_masked: str
+    test_mode:    bool
+
+
+class ClaimLookupResponse(BaseModel):
+    email:       str
+    tier:        str
+    has_account: bool
+
+
+class ClaimResponse(BaseModel):
+    tier: str
 
 
 class PaymentStatusResponse(BaseModel):
@@ -43,6 +71,8 @@ class PaymentAdminItem(BaseModel):
     tier:             str
     status:           str
     amount:           int
+    provider:         str
+    claimed_at:       Optional[datetime]
     mayar_product_id: Optional[str]
     payment_url:      Optional[str]
     paid_at:          Optional[datetime]

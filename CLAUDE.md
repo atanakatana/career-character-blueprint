@@ -26,7 +26,8 @@ docker compose exec backend pytest tests/test_game_rewards.py -k crit   # one fi
 - Config is `config.py` (pydantic-settings, reads `.env`). Add new settings there with safe defaults.
 - Auth is a JWT bearer token. The frontend stores it in `localStorage` as `relumma_token`.
 - `PAYMENTS_ENABLED` (config, default `true`) is the demo-phase switch. When `false`, `get_paid_tier` reports tier2 for everyone, `POST /api/submissions` skips the payment check, `/api/payments/create` returns 403 `payments_disabled`, and the frontend (`lib/entry.ts`, reads `GET /api/payments/config`) hides pricing and sends visitors to register. Mayar code, tables and the admin page stay. Flip it back to `true` to charge again; production must set it deliberately.
-- Pro entitlement means a paid `tier2` `Payment` matched by email. Use the `get_pro_user` dependency in `core/dependencies.py`, which returns 403 `upgrade_required`. `DEV_UNLOCK_HABIT_TRACKER=true` bypasses it for the tracker only; never enable it outside a local `.env`.
+- While payments are on, payment comes before the account: checkout (`PAYMENT_PROVIDER` = `mayar` or `dummy`, a test checkout refused in production) → server confirms → one-time claim link → registration binds the payment to the account (`services/checkout.py`). Only the token's hash is stored. A missing Mayar key enables no mock.
+- Pro entitlement means a paid `tier2` `Payment` claimed by the account (`claimed_user_id`); rows paid before claim links (`claim_required=false`) still match by email, and `dummy` rows count only under `PAYMENT_PROVIDER=dummy`. Use the `get_pro_user` dependency in `core/dependencies.py`, which returns 403 `upgrade_required`. `DEV_UNLOCK_HABIT_TRACKER=true` bypasses it for the tracker only; never enable it outside a local `.env`.
 - Migrations are numbered by hand (`alembic/versions/00N_*.py`). Existing rows must survive: write data-preserving upgrades.
 
 ### Game module (`app/game/`, routes in `api/routes/game.py`)
@@ -59,5 +60,5 @@ Full design in [docs/GAMIFICATION.md](docs/GAMIFICATION.md). The invariants to p
 ## Misc
 
 - `ReLuma/` holds the original LifeQuest reference HTML and handoff archives. It is source material only; nothing imports it.
-- `scripts/` in `backend/` has `seed.py` and `grant_demo_payment.py` for local dev data. `/dev-mock-payment` is a dev-only frontend route.
+- `scripts/` in `backend/` has `seed.py` and `grant_demo_payment.py` for local dev data. `/checkout/test` is the dummy checkout page.
 - Never commit `.env`. Production uses `docker-compose.prod.yml` + `nginx/nginx.prod.conf` (see `DEPLOYMENT.md`).

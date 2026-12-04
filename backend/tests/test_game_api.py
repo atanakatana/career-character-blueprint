@@ -24,6 +24,7 @@ GOOD = "Saya mengerjakan sesi fokus dua puluh lima menit penuh"
 def _real_gating(monkeypatch):
     monkeypatch.setattr(settings, "DEV_UNLOCK_HABIT_TRACKER", False)
     monkeypatch.setattr(settings, "PAYMENTS_ENABLED", True)  # a local .env may have payments switched off
+    monkeypatch.setattr(settings, "PAYMENT_PROVIDER", "mayar")
     monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
 
 
@@ -47,10 +48,13 @@ def auth(token):
 
 
 async def make_user(client, db_session, email, tier="tier2"):
-    await client.post("/api/auth/register", json={"email": email, "password": "hunter22pw", "nickname": "Hero"})
+    with pytest.MonkeyPatch.context() as m:  # sign-up without a claim link, for brevity
+        m.setattr(settings, "PAYMENTS_ENABLED", False)
+        await client.post("/api/auth/register", json={"email": email, "password": "hunter22pw", "nickname": "Hero"})
     token = (await client.post("/api/auth/login", json={"email": email, "password": "hunter22pw"})).json()["access_token"]
     if tier:
-        db_session.add(Payment(email=email, tier=tier, status="paid", amount=1, paid_at=datetime.now(timezone.utc)))
+        db_session.add(Payment(email=email, tier=tier, status="paid", amount=1, claim_required=False,
+                               paid_at=datetime.now(timezone.utc)))
         await db_session.commit()
     return token
 

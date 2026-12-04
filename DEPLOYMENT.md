@@ -323,6 +323,40 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml \
 
 ---
 
+## Payments, the test checkout and migration 006
+
+| Setting | Meaning |
+|---|---|
+| `PAYMENTS_ENABLED` | `true` (default): payment comes before the account. `false`: free demo, anyone can sign up |
+| `PAYMENT_PROVIDER` | `mayar` (default) or `dummy`, a test checkout where no money moves |
+| `DUMMY_CLAIM_LINK_ON_SCREEN` | `dummy` only: show the account link on the checkout page as well as emailing it |
+
+**Test checkout, for user testing only.** Set `PAYMENTS_ENABLED=true` and `PAYMENT_PROVIDER=dummy`.
+Anyone who can reach the site can "pay", and while the link is shown on screen they can claim any
+email address that has no account. The backend refuses to start with `dummy` when
+`ENVIRONMENT=production`. Test purchases grant nothing once the provider is `mayar`.
+
+**Email.** Without `RESEND_API_KEY` claim emails are only logged (recipient and subject, never the
+link), so "email me my link" cannot work.
+
+**Migration 006** adds the columns for the provider and the claim link. Back up first, then run:
+
+```bash
+docker compose exec backend alembic upgrade head
+```
+
+It keeps existing rows. Paid ones still count by email address; rows made by the old mock or by
+`grant_demo_payment.py` are marked as test purchases and no longer count under `mayar`.
+
+**Rollback:** while the new code is still deployed, run the downgrade, then deploy the previous
+version. The downgrade drops only the new columns, including which account claimed each purchase.
+
+```bash
+docker compose exec backend alembic downgrade 005
+```
+
+---
+
 ## 11 — Health check
 
 The backend exposes a detailed health endpoint:

@@ -1,8 +1,8 @@
 import logging
-from datetime import datetime, timezone
+from datetime import timedelta
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,23 +10,33 @@ from app.config import settings
 from app.database import get_db
 from app.models.payment import Payment
 from app.models.admin_user import AdminUser
-from app.core.dependencies import get_current_admin
+from app.models.user import User
+from app.core.dependencies import get_current_admin, get_current_user
 from app.schemas.payment import (
     PaymentCreateRequest, PaymentCreateResponse,
     PaymentStatusResponse, PaymentAdminItem,
-    MayarWebhookPayload, DevMockConfirmRequest, DevMockConfirmResponse,
+    MayarWebhookPayload, DummyConfirmRequest, DummyConfirmResponse,
+    OrderResponse, ClaimRequest, ClaimLookupResponse, ClaimResponse, RecoverRequest,
 )
-from app.services.mayar import create_payment_link, MayarError, TIER_CONFIG
+from app.services import checkout
+from app.services.mayar import MayarError, TIER_CONFIG
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
 logger = logging.getLogger(__name__)
+
+# How soon after one claim link another may be requested by email.
+RECOVER_COOLDOWN = timedelta(minutes=2)
+RECOVER_REPLY = {"detail": "If there is a purchase for this address, we have emailed a new link to it."}
 
 
 # ── Public switch (frontend reads this to show or hide pricing) ───────────────
 
 @router.get("/config", summary="Are payments switched on? (public)")
 async def payments_config() -> dict:
-    return {"payments_enabled": settings.PAYMENTS_ENABLED}
+    return {
+        "payments_enabled": settings.PAYMENTS_ENABLED,
+        "test_mode": settings.PAYMENTS_ENABLED and settings.PAYMENT_PROVIDER == "dummy",
+    }
 
 
 # ── Create payment link ───────────────────────────────────────────────────────
@@ -34,14 +44,14 @@ async def payments_config() -> dict:
 @router.post(
     "/create",
     response_model=PaymentCreateResponse,
-    summary="Create a Mayar.id payment link for a given tier",
+    summary="Start a checkout for a given tier",
 )
 async def create_payment(
     body: PaymentCreateRequest,
     db:   AsyncSession = Depends(get_db),
 ) -> PaymentCreateResponse:
     """
-    Creates a Mayar.id payment link and records a pending payment.
+    Creates a checkout with the configured provider and records a pending payment.
     Returns the checkout URL for the frontend to redirect the customer.
     """
     if not settings.PAYMENTS_ENABLED:
@@ -54,7 +64,7 @@ async def create_payment(
     order_id = str(uuid4())
 
     try:
-        result = await create_payment_link(
+        result = await checkout.create_checkout(
             order_id=order_id,
             email=body.email.lower().strip(),
             tier=tier,
@@ -70,6 +80,7 @@ async def create_payment(
         email=body.email.lower().strip(),
         tier=tier,
         status="pending",
+        provider=settings.PAYMENT_PROVIDER,
         amount=result["amount"],
         mayar_product_id=result["mayar_product_id"],
         mayar_order_id=order_id,
@@ -91,44 +102,145 @@ async def create_payment(
     )
 
 
-# ── Dev-only: confirm a mock payment ───────────────────────────────────────────
+# ── Order status (the checkout pages) ──────────────────────────────────────────
+
+def _mask(email: str) -> str:
+    local, _, domain = email.partition("@")
+    return f"{local[:1]}***@{domain}"
+
+
+async def _order(db: AsyncSession, order_id: str, *, lock: bool = False) -> Payment | None:
+    query = select(Payment).where(Payment.mayar_order_id == order_id)
+    if lock:
+        query = query.with_for_update()
+    return await db.scalar(query.limit(1))
+
+
+@router.get("/orders/{order_id}", response_model=OrderResponse, summary="Status of one order, by its reference")
+async def get_order(order_id: str, db: AsyncSession = Depends(get_db)) -> OrderResponse:
+    payment = await _order(db, order_id)
+    if payment is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="order_not_found")
+    return OrderResponse(
+        order_id=order_id,
+        tier=payment.tier,
+        amount=payment.amount,
+        status=checkout.order_status(payment),
+        claimed=payment.claimed_at is not None,
+        email_masked=_mask(payment.email),
+        test_mode=payment.provider == "dummy",
+    )
+
+
+# ── Dummy checkout (test mode only; no money moves) ──────────────────────────
 
 @router.post(
-    "/dev-mock-confirm",
-    response_model=DevMockConfirmResponse,
-    summary="[DEV ONLY] Mark a mock payment as paid, standing in for a real Mayar webhook",
+    "/dummy/confirm",
+    response_model=DummyConfirmResponse,
+    summary="[TEST MODE] Decide the outcome of a dummy checkout",
 )
-async def dev_mock_confirm(
-    body: DevMockConfirmRequest,
+async def dummy_confirm(
+    body:       DummyConfirmRequest,
+    background: BackgroundTasks,
+    db:         AsyncSession = Depends(get_db),
+) -> DummyConfirmResponse:
+    """
+    Exists only while PAYMENT_PROVIDER=dummy and payments are on; otherwise 404.
+    A finished order never changes outcome, so repeating the call is harmless.
+    """
+    if not settings.PAYMENTS_ENABLED or settings.PAYMENT_PROVIDER != "dummy":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+
+    payment = await _order(db, body.order_id, lock=True)
+    if payment is None or payment.provider != "dummy":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="order_not_found")
+
+    current = checkout.order_status(payment)
+    link = None
+    if current == "pending":
+        payment.status = current = body.outcome
+        payment.webhook_payload = {"source": "dummy-checkout", "outcome": body.outcome}
+        if current == "paid":
+            payment.paid_at = checkout.utcnow()
+            link = checkout.issue_claim(payment)
+    elif current == "paid" and payment.claimed_at is None and settings.DUMMY_CLAIM_LINK_ON_SCREEN:
+        # The buyer closed the page before creating the account: hand out a fresh link.
+        link = checkout.issue_claim(payment)
+    else:
+        payment.status = current
+
+    await db.commit()
+    if link:
+        background.add_task(checkout.send_claim_email, payment.email, link)
+    logger.info("[Payment] Dummy checkout: order=%s status=%s", body.order_id, current)
+
+    return DummyConfirmResponse(
+        status=current,
+        claim_url=link if settings.DUMMY_CLAIM_LINK_ON_SCREEN else None,
+    )
+
+
+# ── Claim a purchase ──────────────────────────────────────────────────────────
+
+@router.post("/claim/lookup", response_model=ClaimLookupResponse, summary="What a claim link is for")
+async def lookup_claim(body: ClaimRequest, db: AsyncSession = Depends(get_db)) -> ClaimLookupResponse:
+    payment = await checkout.find_claim(db, body.token)
+    if payment is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid_claim")
+    has_account = await db.scalar(select(User.id).where(User.email == payment.email)) is not None
+    return ClaimLookupResponse(email=payment.email, tier=payment.tier, has_account=has_account)
+
+
+@router.post("/claim", response_model=ClaimResponse, summary="Add a purchase to the signed-in account")
+async def claim_purchase(
+    body: ClaimRequest,
+    user: User         = Depends(get_current_user),
     db:   AsyncSession = Depends(get_db),
-) -> DevMockConfirmResponse:
+) -> ClaimResponse:
+    payment = await checkout.find_claim(db, body.token, lock=True)
+    if payment is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid_claim")
+    if payment.email != user.email:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="claim_email_mismatch")
+    checkout.bind_to_account(payment, user)
+    await db.commit()
+    return ClaimResponse(tier=payment.tier)
+
+
+@router.post("/recover", summary="Email a new claim link for a paid purchase")
+async def recover_purchase(
+    body:       RecoverRequest,
+    background: BackgroundTasks,
+    db:         AsyncSession = Depends(get_db),
+) -> dict:
     """
-    Only usable while MAYAR_API_KEY is unset — the exact same condition
-    under which create_payment_link() hands out a mock payment_url instead
-    of a real Mayar checkout link (see app/services/mayar.py). Once a real
-    key is configured, this 404s and real Mayar webhooks take over; it
-    can't be hit by accident in a real environment.
+    For a buyer who paid and lost the link. The reply is the same whether or not
+    a purchase exists, and the link only ever goes to the purchase's own email.
     """
-    if settings.MAYAR_API_KEY:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Dev mock payment confirmation is disabled while a real MAYAR_API_KEY is configured.",
-        )
+    if not settings.PAYMENTS_ENABLED:
+        return RECOVER_REPLY
 
     payment: Payment | None = await db.scalar(
-        select(Payment).where(Payment.mayar_order_id == body.order_id)
+        select(Payment)
+        .where(Payment.email == body.email.lower().strip())
+        .where(Payment.status == "paid")
+        .where(Payment.provider.in_(checkout.counted_providers()))
+        .where(Payment.claimed_at.is_(None))
+        .order_by(Payment.tier.desc(), Payment.paid_at.desc())
+        .limit(1)
+        .with_for_update()
     )
     if payment is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unknown order_id")
+        return RECOVER_REPLY
 
-    if payment.status != "paid":
-        payment.status = "paid"
-        payment.paid_at = datetime.now(timezone.utc)
-        payment.webhook_payload = {"source": "dev-mock-confirm", "order_id": body.order_id}
-        await db.commit()
-        logger.info("[Payment] Dev mock payment confirmed: order=%s email=%s", body.order_id, payment.email)
+    expires = payment.claim_expires_at
+    if expires and checkout.utcnow() - (expires - checkout.CLAIM_TTL) < RECOVER_COOLDOWN:
+        return RECOVER_REPLY
 
-    return DevMockConfirmResponse(email=payment.email, tier=payment.tier, amount=payment.amount)
+    link = checkout.issue_claim(payment)
+    await db.commit()
+    background.add_task(checkout.send_claim_email, payment.email, link)
+    return RECOVER_REPLY
 
 
 # ── Mayar.id webhook ──────────────────────────────────────────────────────────
@@ -139,8 +251,9 @@ async def dev_mock_confirm(
     summary="Receive payment notifications from Mayar.id",
 )
 async def mayar_webhook(
-    request: Request,
-    db:      AsyncSession = Depends(get_db),
+    request:    Request,
+    background: BackgroundTasks,
+    db:         AsyncSession = Depends(get_db),
 ) -> dict:
     """
     Receives webhook events from Mayar.id.
@@ -155,6 +268,9 @@ async def mayar_webhook(
     Configure the webhook URL in your Mayar dashboard:
       Integration → Webhook → URL: https://yourdomain.com/api/payments/webhook
     """
+    if settings.PAYMENT_PROVIDER != "mayar":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+
     try:
         raw = await request.json()
     except Exception:
@@ -187,7 +303,9 @@ async def mayar_webhook(
 
     # Find the payment record by Mayar product ID
     payment: Payment | None = await db.scalar(
-        select(Payment).where(Payment.mayar_product_id == mayar_product_id)
+        select(Payment)
+        .where(Payment.mayar_product_id == mayar_product_id, Payment.provider == "mayar")
+        .with_for_update()
     )
 
     if payment is None:
@@ -201,20 +319,15 @@ async def mayar_webhook(
         logger.info("[Webhook] Already marked paid: %s", mayar_product_id)
         return {"ok": True, "detail": "already paid"}
 
-    # Mark as paid
+    # Mark as paid. The email stays the one the order was created with: nothing in
+    # this unsigned request may redirect the purchase to another address.
     payment.status          = "paid"
-    payment.paid_at         = datetime.now(timezone.utc)
+    payment.paid_at         = checkout.utcnow()
     payment.webhook_payload = raw
-
-    # Reconcile email if Mayar provided it
-    if customer_email and customer_email != payment.email:
-        logger.info(
-            "[Webhook] Email mismatch: stored=%s mayar=%s — updating to Mayar's",
-            payment.email, customer_email,
-        )
-        payment.email = customer_email
+    link = checkout.issue_claim(payment)
 
     await db.commit()
+    background.add_task(checkout.send_claim_email, payment.email, link)
 
     logger.info(
         "[Webhook] Payment confirmed: product_id=%s email=%s tier=%s amount=%s",
@@ -247,6 +360,7 @@ async def check_payment_status(
         select(Payment)
         .where(Payment.email == email.lower().strip())
         .where(Payment.status == "paid")
+        .where(Payment.provider.in_(checkout.counted_providers()))
         .order_by(Payment.paid_at.desc())
         .limit(1)
     )

@@ -163,6 +163,8 @@ export interface RegisterPayload {
   email:    string
   password: string
   nickname: string
+  /** From a purchase link; the server requires it while payments are on. */
+  claim_token?: string
 }
 
 export interface LoginPayload {

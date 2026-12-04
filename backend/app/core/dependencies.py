@@ -79,10 +79,10 @@ async def get_pro_user(
 ) -> User:
     """
     FastAPI dependency for every Pro-only game endpoint: an authenticated user
-    whose email holds a paid tier2 Payment (the existing entitlement — no
+    holding a paid tier2 Payment (the existing entitlement — no
     separate subscription system). Enforced server-side on each request; the
     frontend's upgrade screen is only a courtesy.
     """
-    if not await has_habit_tracker_access(db, user.email):
+    if not await has_habit_tracker_access(db, user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="upgrade_required")
     return user

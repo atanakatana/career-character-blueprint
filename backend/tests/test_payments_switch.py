@@ -22,24 +22,27 @@ def _no_real_tasks(monkeypatch):
         id = "test-task"
     monkeypatch.setattr(submissions_route.celery_app, "send_task", lambda *a, **k: _Task())
     monkeypatch.setattr(settings, "DEV_UNLOCK_HABIT_TRACKER", False)
+    monkeypatch.setattr(settings, "PAYMENT_PROVIDER", "mayar")  # a local .env may use the dummy checkout
 
 
-async def login(client):
-    await client.post("/api/auth/register", json={"email": EMAIL, "password": "hunter22pw", "nickname": "Demo"})
+async def login(client, monkeypatch):
+    with monkeypatch.context() as m:  # an account made while sign-up was open
+        m.setattr(settings, "PAYMENTS_ENABLED", False)
+        await client.post("/api/auth/register", json={"email": EMAIL, "password": "hunter22pw", "nickname": "Demo"})
     token = (await client.post("/api/auth/login", json={"email": EMAIL, "password": "hunter22pw"})).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 
 
 async def test_config_reports_the_switch(client, monkeypatch):
     monkeypatch.setattr(settings, "PAYMENTS_ENABLED", False)
-    assert (await client.get("/api/payments/config")).json() == {"payments_enabled": False}
+    assert (await client.get("/api/payments/config")).json() == {"payments_enabled": False, "test_mode": False}
     monkeypatch.setattr(settings, "PAYMENTS_ENABLED", True)
-    assert (await client.get("/api/payments/config")).json() == {"payments_enabled": True}
+    assert (await client.get("/api/payments/config")).json() == {"payments_enabled": True, "test_mode": False}
 
 
 async def test_on_unpaid_account_is_blocked_everywhere(client, monkeypatch):
     monkeypatch.setattr(settings, "PAYMENTS_ENABLED", True)
-    headers = await login(client)
+    headers = await login(client, monkeypatch)
     assert (await client.post("/api/submissions", json=FORM)).status_code == 402
     assert (await client.get("/api/payments/status/" + EMAIL)).json()["has_valid_payment"] is False
     assert (await client.get("/api/game/access", headers=headers)).json()["pro"] is False
@@ -48,7 +51,7 @@ async def test_on_unpaid_account_is_blocked_everywhere(client, monkeypatch):
 
 async def test_off_everyone_may_submit_and_use_the_tracker(client, monkeypatch):
     monkeypatch.setattr(settings, "PAYMENTS_ENABLED", False)
-    headers = await login(client)
+    headers = await login(client, monkeypatch)
     assert (await client.post("/api/submissions", json=FORM)).status_code == 202
     assert (await client.get("/api/payments/status/" + EMAIL)).json() == {
         "has_valid_payment": True, "tier": "tier2", "paid_at": None}

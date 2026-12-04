@@ -2,10 +2,11 @@
 """
 TEMPORARY demo helper — do not use this in production.
 
-Manually marks a "paid" Payment for an email, bypassing Mayar entirely, so
-you can exercise the Pro-gated habit tracker (register/login -> /dashboard
--> /dashboard/tracker) without a real payment. Not an API endpoint, not
-reachable by end users — just a CLI script you run yourself.
+Records a dummy "paid" Payment for an email, bypassing the checkout, so you can
+exercise the Pro-gated habit tracker without paying. It counts only while
+PAYMENT_PROVIDER=dummy. If the email has an account the purchase is bound to it;
+otherwise the script prints the one-time link that creates the account. Not an
+API endpoint, not reachable by end users — just a CLI script you run yourself.
 
 Usage:
     docker compose exec backend python -m scripts.grant_demo_payment <email> <tier1|tier2>
@@ -23,6 +24,8 @@ from sqlalchemy import select
 
 from app.database import AsyncSessionLocal
 from app.models.payment import Payment
+from app.models.user import User
+from app.services.checkout import bind_to_account, issue_claim
 from app.config import settings
 
 VALID_TIERS = {"tier1": settings.TIER1_PRICE, "tier2": settings.TIER2_PRICE}
@@ -47,6 +50,7 @@ async def grant(email: str, tier: str) -> None:
             email=email,
             tier=tier,
             status="paid",
+            provider="dummy",
             amount=VALID_TIERS[tier],
             mayar_product_id=f"manual-demo-{uuid4().hex[:12]}",
             mayar_order_id=f"manual-demo-{uuid4().hex[:12]}",
@@ -54,10 +58,18 @@ async def grant(email: str, tier: str) -> None:
             paid_at=datetime.now(timezone.utc),
             webhook_payload={"source": "grant_demo_payment.py", "note": "Manual demo grant — not a real Mayar payment"},
         )
+        user = await db.scalar(select(User).where(User.email == email))
+        if user is not None:
+            bind_to_account(payment, user)
+            next_step = "Log in and visit /dashboard/tracker."
+        else:
+            next_step = f"Create the account here (works once, 72 hours): {issue_claim(payment)}"
         db.add(payment)
         await db.commit()
 
-        print(f"✓ Granted {tier} to {email} (payment {payment.id}). Register/login with this email at /register, /login, then visit /dashboard/tracker.")
+        print(f"✓ Granted {tier} to {email} (payment {payment.id}). {next_step}")
+        if settings.PAYMENT_PROVIDER != "dummy":
+            print("! PAYMENT_PROVIDER is not 'dummy', so this grant has no effect until it is.")
 
 
 def main() -> None:
