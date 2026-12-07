@@ -98,6 +98,15 @@ export function BossSprite({ boss, anim = 'idle', size = 160 }: { boss: BossInfo
   )
 }
 
+/**
+ * The move each weapon attacks with: the one its Mk42 art exists for (lpc-attack / lpc-weapons manifests). Mk42's
+ * Ringkas arena always plays a slash, which left the spear, bow and staves hanging still while the body swung;
+ * Mk42's older arena mapped weapons to moves (legacy-base.html WEAPON_ANIM), and this follows the art.
+ */
+const ATTACK: Record<string, 'thrust' | 'shoot'> = { 'w-tombak': 'thrust', 'w-arcane': 'thrust', 'w-orb': 'thrust', 'w-busur': 'shoot' }
+/** ms per frame so each move fits the 650 ms strike (slash 6, thrust 8, shoot 13 frames). */
+const ATTACK_MS = { slash: 70, thrust: 70, shoot: 50 } as const
+
 const MOTES = [[8, 34], [17, 58], [27, 22], [38, 47], [49, 30], [58, 62], [67, 18], [76, 44], [86, 28], [93, 55]]
 
 /**
@@ -128,8 +137,10 @@ export function BossArena() {
   const c = state.character
   const heroLook = { gender: c.gender, hairStyle: c.hair_style, hairColor: c.hair_color, skinTone: c.skin_tone, equipped: state.equipped }
   const heroSig = JSON.stringify(heroLook)
-  // The sword swing must be ready before the button is pressed, or the first frames arrive late.
-  useEffect(() => { if (!reduced) preloadCharacterSprite(heroLook, 'slash') }, [heroSig, reduced]) // eslint-disable-line react-hooks/exhaustive-deps
+  const weapon = state.equipped.weapon
+  const attack = (weapon && ATTACK[weapon]) || 'slash'
+  // The attack must be ready before the button is pressed, or the first frames arrive late.
+  useEffect(() => { if (!reduced) preloadCharacterSprite(heroLook, attack) }, [heroSig, attack, reduced]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const playStrike = (damage: number) => {
     const ar = arenaRef.current, h = heroRef.current, bs = bossRef.current
@@ -209,11 +220,15 @@ export function BossArena() {
               </span>
             )}
 
-            {/* Hero (Mk42 .r35-fighter): faces the boss in a combat stance (Mk42 heroSprite dir:'right', anim:'combat');
-                Pamungkas plays the 6-frame sword swing at 70 ms/frame (reluma-mk35.js r35Strike). */}
-            <div ref={heroRef} className={cn('absolute bottom-[80px] left-[8%] z-[3] text-center', striking && 'animate-lq-strike')}>
+            {/* Hero (Mk42 .r35-fighter): faces the boss; bare-handed in Mk42's combat stance, armed in the first frame of
+                the weapon's attack. Pamungkas plays that attack (reluma-mk35.js r35Strike timing). An archer shoots
+                from where they stand; every other weapon lunges like Mk42. */}
+            <div ref={heroRef} className={cn('absolute bottom-[80px] left-[8%] z-[3] text-center', striking && attack !== 'shoot' && 'animate-lq-strike')}>
               <CharacterSprite look={heroLook} size={192} label={`${c.name ?? 'Karaktermu'}`}
-                pose={striking ? 'slash' : 'combat'} frameMs={striking ? 70 : 500} loop={!striking}
+                // Armed: the ready stance is the attack's first frame, so hand and weapon come from the same strip
+                // (Mk42's 'combat' stance has no weapon art and borrowed a walking frame, hand and blade apart).
+                pose={striking || weapon ? attack : 'combat'} hold={!striking && !!weapon}
+                frameMs={striking ? ATTACK_MS[attack] : 500} loop={!striking}
                 className="!h-[clamp(96px,21cqw,180px)] !w-[clamp(96px,21cqw,180px)]" />
               <span className="mt-0.5 inline-block max-w-[140px] truncate bg-[#10141fcc] px-1.5 py-0.5 font-body text-xs font-semibold text-[#EAEFFF]">{c.name}</span>
             </div>

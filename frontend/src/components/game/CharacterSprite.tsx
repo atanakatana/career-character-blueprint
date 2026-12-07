@@ -10,28 +10,41 @@ import { lpcAssetIds, multiply, recolor, reskin, type LpcManifest, type Look } f
  * walk-down / walk-right / idle-right: Mk42's 9-frame walk and right-facing idle of the same layers
  * (public/game/mk42/lpc-walk, made by _reports/tools/extract_lpc_walk.py), used in the camp. Mk42 has no left or
  * up strips: the camp mirrors the right-facing ones for left.
+ * thrust / shoot: Mk42's right-facing attack strips (public/game/mk42/lpc-attack), so each weapon attacks with the
+ * move it has art for (Tombak, Arcane, Orb thrust; Busur shoots; the rest slash).
  */
-export type SpritePose = 'front' | 'combat' | 'slash' | 'walk-down' | 'walk-right' | 'idle-right'
+export type SpritePose = 'front' | 'combat' | 'slash' | 'thrust' | 'shoot' | 'walk-down' | 'walk-right' | 'idle-right'
 const MANIFEST_URL: Record<SpritePose, string> = {
   front: '/game/lpc/manifest.json',
   combat: '/game/mk42/lpc-right/combat.json',
   slash: '/game/mk42/lpc-right/slash.json',
+  thrust: '/game/mk42/lpc-attack/thrust.json',
+  shoot: '/game/mk42/lpc-attack/shoot.json',
   'walk-down': '/game/mk42/lpc-walk/walk-down.json',
   'walk-right': '/game/mk42/lpc-walk/walk-right.json',
   'idle-right': '/game/mk42/lpc-walk/idle-right.json',
 }
+/**
+ * Weapon layers from Mk42 for every pose (public/game/mk42/lpc-weapons, made by
+ * _reports/tools/extract_lpc_weapons.py), merged over the pose's manifest. The base manifests only carry
+ * w-latihan, so the other 11 weapons were never drawn. The slash file also swaps w-latihan's held frame for
+ * Mk42's oversize swing strip. Same LpcManifest format; lpc.ts is unchanged (weapons have no tint).
+ */
+const WEAPON_URL = (pose: SpritePose) => `/game/mk42/lpc-weapons/${pose}.json`
 
 const manifestCache = new Map<string, Promise<LpcManifest>>()
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>()
 const frameCache = new Map<string, Promise<HTMLCanvasElement[]>>()
 
 function loadManifest(pose: SpritePose): Promise<LpcManifest> {
-  const url = MANIFEST_URL[pose]
-  let p = manifestCache.get(url)
+  let p = manifestCache.get(pose)
   if (!p) {
-    p = fetch(url).then((r) => r.json())
-    p.catch(() => manifestCache.delete(url))
-    manifestCache.set(url, p)
+    // A missing weapon file must not cost the whole sprite: the base pose still draws without it.
+    const weapons = fetch(WEAPON_URL(pose)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+    p = Promise.all([fetch(MANIFEST_URL[pose]).then((r) => r.json()), weapons])
+      .then(([base, extra]) => ({ ...base, ...extra }) as LpcManifest)
+    p.catch(() => manifestCache.delete(pose))
+    manifestCache.set(pose, p)
   }
   return p
 }
@@ -62,10 +75,13 @@ async function composeFrames(look: Look, pose: SpritePose): Promise<HTMLCanvasEl
   if (!layers.length) throw new Error('no layers')
   layers.sort((a, b) => a.z - b.z)
   const n = Math.max(...layers.map((l) => l.frames))
+  // Oversize weapon strips (128/192 px swings) get a larger frame instead of being cropped to the 64 px cell
+  // (Mk42 crops them, which hides most of the swing). The body stays the middle 64 px; see Props/render.
+  const full = Math.max(64, ...layers.map((l) => l.size))
   const out: HTMLCanvasElement[] = []
   for (let f = 0; f < n; f++) {
     const frame = document.createElement('canvas')
-    frame.width = frame.height = 64
+    frame.width = frame.height = full
     const g = frame.getContext('2d')!
     g.imageSmoothingEnabled = false
     for (const l of layers) {
@@ -81,7 +97,7 @@ async function composeFrames(look: Look, pose: SpritePose): Promise<HTMLCanvasEl
         else if (l.tint) multiply(data.data, l.tint)
         og.putImageData(data, 0, 0)
       }
-      g.drawImage(one, (64 - l.size) / 2, (64 - l.size) / 2)
+      g.drawImage(one, (full - l.size) / 2, (full - l.size) / 2)
     }
     out.push(frame)
   }
@@ -177,6 +193,8 @@ interface Props {
   frameMs?: number
   /** false: play the frames once and hold the last one. */
   loop?: boolean
+  /** Show the first frame only (a ready stance taken from an attack strip). */
+  hold?: boolean
 }
 
 /**
@@ -184,7 +202,7 @@ interface Props {
  * when the user prefers reduced motion. Falls back to a plain silhouette box
  * if the sprite sheets fail to load, so the page never breaks.
  */
-export function CharacterSprite({ look, size = 128, className, label, pose = 'front', frameMs = 500, loop = true }: Props) {
+export function CharacterSprite({ look, size = 128, className, label, pose = 'front', frameMs = 500, loop = true, hold = false }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduced = usePrefersReducedMotion()
   const [frames, setFrames] = useState<HTMLCanvasElement[] | null>(null)
@@ -208,20 +226,32 @@ export function CharacterSprite({ look, size = 128, className, label, pose = 'fr
     let i = 0
     const draw = () => { g.clearRect(0, 0, c.width, c.height); g.drawImage(frames[loop ? i % frames.length : Math.min(i, frames.length - 1)], 0, 0, c.width, c.height) }
     draw()
-    if (reduced || frames.length < 2) return
+    if (reduced || hold || frames.length < 2) return
     const t = setInterval(() => {
       i++
       draw()
       if (!loop && i >= frames.length - 1) clearInterval(t)
     }, frameMs)
     return () => clearInterval(t)
-  }, [frames, reduced, frameMs, loop])
+  }, [frames, reduced, frameMs, loop, hold])
 
   if (failed) {
     return (
       <div role="img" aria-label={label ?? 'Karakter'} className={className}
         style={{ width: size, height: size }}>
         <div className="w-full h-full flex items-center justify-center border-2 border-pixel-border text-pixel-muted font-body text-sm font-bold">?</div>
+      </div>
+    )
+  }
+  // A frame larger than 64 px (oversize weapon) is drawn past the sprite's box on every side, so the body keeps
+  // its size and place and the swing shows in full; the box itself (and anything laid out around it) is unchanged.
+  const px = frames?.[0]?.width ?? 64
+  if (px > 64) {
+    const over = `${(-(px - 64) / 2 / 64) * 100}%`, span = `${(px / 64) * 100}%`
+    return (
+      <div role="img" aria-label={label ?? 'Karakter'} className={className} style={{ width: size, height: size, position: 'relative' }}>
+        <canvas ref={ref} width={px} height={px} aria-hidden="true"
+          style={{ position: 'absolute', left: over, top: over, width: span, height: span, maxWidth: 'none', imageRendering: 'pixelated', pointerEvents: 'none' }} />
       </div>
     )
   }
