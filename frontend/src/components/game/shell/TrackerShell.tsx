@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
@@ -214,6 +214,30 @@ function MoreSheet({ path, state, onClose }: { path: string | null; state: GameS
   )
 }
 
+/**
+ * Menu navigation starts the new page at the top. Next's App Router only scrolls when the new page's first
+ * element is off screen (layout-router handlePotentialScroll). Pages that fetch first (Boss, Lamaran,
+ * Statistik, Skill, Toko) render a short "Memuat…" line: the browser clamps the old scroll position to that
+ * short page, the line is on screen, Next skips the scroll, and the loaded page opens part-way down.
+ * Back/forward is left alone so the browser can restore where the player was. Instant, not the site's
+ * smooth scroll: the page has just been replaced.
+ */
+function useScrollTopOnNavigate(path: string | null) {
+  const popped = useRef(false)
+  const shown = useRef(path)
+  useEffect(() => {
+    const onPop = () => { popped.current = true }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  useEffect(() => {
+    if (shown.current === path) return
+    shown.current = path
+    if (popped.current) { popped.current = false; return }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [path])
+}
+
 export function TrackerShell({ children }: { children: React.ReactNode }) {
   const { state } = useGame()
   const path = usePathname()
@@ -221,6 +245,7 @@ export function TrackerShell({ children }: { children: React.ReactNode }) {
   // Stable callbacks: <Modal> re-runs its focus effect whenever onClose changes identity.
   const openMore = useCallback(() => setMoreOpen(true), [])
   const closeMore = useCallback(() => setMoreOpen(false), [])
+  useScrollTopOnNavigate(path)
 
   return (
     <div className="lq-app lg:grid lg:grid-cols-[252px_minmax(0,1fr)]">
