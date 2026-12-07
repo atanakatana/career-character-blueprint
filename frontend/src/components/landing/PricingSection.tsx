@@ -133,7 +133,7 @@ export function PricingSection() {
                 <PricingCard
                   tier={t}
                   reduced={reduced}
-                  active={selected === t.id}
+                  active={t.id !== null && selected === t.id}
                   onSelect={() => {
                     if (t.comingSoon || !t.id) return
                     setSelected(selected === t.id ? null : t.id)
@@ -199,9 +199,10 @@ function PricingCard({ tier, active, onSelect, reduced }: {
     <div className="group relative h-full">
       {/* rotating gradient border for the popular / legendary cards */}
       {!reduced && (
-        <div className="pointer-events-none absolute -inset-[2px] overflow-hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        <div className="pointer-events-none absolute -inset-[2px] overflow-hidden opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100"
              style={{ opacity: active ? 1 : undefined }} aria-hidden>
-          <div className="fx-spin-slow absolute left-1/2 top-1/2 h-[200%] w-[200%] -translate-x-1/2 -translate-y-1/2"
+          {/* Centred with negative offsets, not translate: the spin keyframes own `transform`. */}
+          <div className="fx-spin-slow absolute -left-1/2 -top-1/2 h-[200%] w-[200%]"
                style={{ background: tier.gradient }} />
         </div>
       )}
@@ -216,8 +217,13 @@ function PricingCard({ tier, active, onSelect, reduced }: {
           ${active ? tier.border : 'border-pixel-border'} ${tier.comingSoon ? 'cursor-default' : ''}`}
         style={{ boxShadow: '4px 4px 0 rgba(0,0,0,0.7)' }}
       >
-        {/* shimmer */}
-        {!reduced && <span className="fx-shimmer" aria-hidden />}
+        {/* shimmer, clipped to this card: the card itself can't be overflow-hidden (the ribbon sticks out),
+            and an unclipped shimmer starts 120% to the left, over the previous card, stealing its hover and clicks */}
+        {!reduced && (
+          <span className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+            <span className="fx-shimmer" />
+          </span>
+        )}
 
         {/* popular / rarity ribbon */}
         {tier.popular && (
@@ -265,7 +271,7 @@ function PricingCard({ tier, active, onSelect, reduced }: {
             </div>
           ) : (
             <div className={`flex items-center justify-center border-2 py-3 font-body font-semibold text-label transition-colors
-              ${active ? `${tier.border} ${tier.accent} bg-pixel-bg` : 'border-pixel-border text-pixel-muted group-hover:border-pixel-gold group-hover:text-pixel-gold'}`}>
+              ${active ? `${tier.border} ${tier.accent} bg-pixel-bg` : 'border-pixel-border text-pixel-muted [@media(hover:hover)]:group-hover:border-pixel-gold [@media(hover:hover)]:group-hover:text-pixel-gold'}`}>
               {active ? '◆ SELECTED' : '▶ SELECT'}
             </div>
           )}

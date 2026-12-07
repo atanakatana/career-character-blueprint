@@ -56,7 +56,10 @@ export function BlueprintPreviewSection() {
           </p>
         </motion.div>
 
-        <motion.div variants={wipeUp} initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-8%' }}>
+        {/* The in-view trigger sits on a plain wrapper: an element hidden by clip-path has no visible area, so
+            observing the clipped panel itself never fired on phones (the panel is taller than the screen). */}
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-8%' }}>
+        <motion.div variants={wipeUp}>
           <div className="fx-conic-border">
             <div className="pixel-panel overflow-hidden">
 
@@ -216,6 +219,7 @@ export function BlueprintPreviewSection() {
 
             </div>
           </div>
+        </motion.div>
         </motion.div>
       </div>
     </section>
