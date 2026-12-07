@@ -111,7 +111,7 @@ export function SkillTree() {
     <div className="space-y-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <Kicker>Dunia · Skill Tree</Kicker>
+          <Kicker>Dunia · Skill</Kicker>
           <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">Skill Tree</h1>
           <p className="max-w-[62ch] font-body text-[15px] leading-relaxed text-lq-body">1 SP didapat tiap naik level. Tiap node menaikkan atribut cabangnya, dan atribut itu punya efek nyata.</p>
         </div>

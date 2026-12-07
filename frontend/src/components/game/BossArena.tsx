@@ -173,7 +173,7 @@ export function BossArena() {
     <div className="space-y-6">
       <header className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <Kicker>Gerbang Tantangan · {b.boss.tag}</Kicker>
+          <Kicker>Utama · Boss</Kicker>
           <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">{b.boss.name}</h1>
           <p className="max-w-[70ch] font-body text-[15px] leading-relaxed text-lq-body">{b.boss.desc}</p>
         </div>

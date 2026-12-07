@@ -74,8 +74,8 @@ export function ProgressDashboard() {
   return (
     <div className="space-y-6">
       <header className="min-w-0">
-        <Kicker>Karier · Rekap</Kicker>
-        <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">Rekap Perkembangan</h1>
+        <Kicker>Karier · Statistik</Kicker>
+        <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">Statistik</h1>
         <p className="max-w-[60ch] font-body text-[15px] leading-relaxed text-lq-body">Dihitung dari catatan nyata quest, jurnal, dan boss-mu — tidak ada angka yang diperkirakan.</p>
       </header>
 

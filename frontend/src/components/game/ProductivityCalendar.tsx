@@ -62,7 +62,7 @@ export function ProductivityCalendar() {
   return (
     <div className="space-y-6">
       <header>
-        <Kicker>Jurnal · Kalender</Kicker>
+        <Kicker>Utama · Kalender</Kicker>
         <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">Kalender &amp; Agenda</h1>
         <p className="max-w-[60ch] font-body text-[15px] leading-relaxed text-lq-body">Interview, deadline, tagihan: catat di sini supaya tidak perlu diingat-ingat.</p>
       </header>

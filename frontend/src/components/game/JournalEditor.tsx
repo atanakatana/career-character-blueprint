@@ -64,7 +64,7 @@ export function JournalEditor() {
   return (
     <div className="space-y-6">
       <header>
-        <Kicker>Jurnal · Diary</Kicker>
+        <Kicker>Utama · Jurnal</Kicker>
         <h1 className="my-2 font-pixel text-[32px] font-semibold leading-tight text-white sm:text-[40px]">Jurnal</h1>
         <p className="max-w-[60ch] font-body text-[15px] leading-relaxed text-lq-body">Catat refleksi harianmu. Satu kalimat pun cukup. Menulis jurnal tidak memberi XP — ini ruang untukmu.</p>
       </header>
