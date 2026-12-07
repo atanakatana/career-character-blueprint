@@ -125,7 +125,7 @@ export default function PricingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className={`border-2 ${tier.color} bg-pixel-panel relative cursor-pointer transition-all
+              className={`border-2 ${tier.color} bg-pixel-panel relative flex flex-col cursor-pointer transition-all
                 ${selectedTier === tier.id ? 'ring-2 ring-pixel-gold ring-offset-2 ring-offset-pixel-bg' : 'hover:brightness-110'}`}
               style={{ boxShadow: '4px 4px 0px rgba(0,0,0,0.7)' }}
               onClick={() => setSelectedTier(selectedTier === tier.id ? null : tier.id)}
@@ -145,8 +145,8 @@ export default function PricingPage() {
                 <p className="font-pixel text-3xl text-pixel-text mt-2">{tier.price}</p>
               </div>
 
-              {/* Features */}
-              <div className="px-5 py-5 space-y-2">
+              {/* Features: fills the card, so the SELECTED bar sits at the bottom of the taller grid row */}
+              <div className="flex-1 px-5 py-5 space-y-2">
                 {tier.features.map((f, j) => (
                   <div key={j} className="flex gap-3 items-start">
                     <span className="text-pixel-green text-lg flex-shrink-0 leading-none mt-0.5">✓</span>
