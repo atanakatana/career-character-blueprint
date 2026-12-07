@@ -10,6 +10,7 @@ import type { World, WorldNpc } from '@/lib/game/types'
 import { CharacterSprite, preloadCharacterSprite, type SpritePose } from './CharacterSprite'
 import { Modal } from './Modal'
 import { PoroSprite } from './PoroSprite'
+import { WithCompanion } from './WithCompanion'
 import { GameButton, GameIcon, GamePanel, gameButtonVariants } from './ui'
 
 const npcLook = (n: WorldNpc): Look | null => n.look ? {
@@ -163,11 +164,14 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
               left: `${pos.x}%`, top: `${pos.y}%`, zIndex: Math.round(pos.y),
               transition: move.ms ? `left ${move.ms}ms linear, top ${move.ms}ms linear` : undefined,
             }}>
-            {/* Left is the right-facing art mirrored; the name tag below stays readable. */}
-            <div style={move.facing === 'left' ? { transform: 'scaleX(-1)' } : undefined}>
-              <CharacterSprite look={hero} size={heroPx} pose={pose} frameMs={move.walking ? WALK_FRAME_MS : 500}
-                label={`Karakter ${heroName ?? ''}`.trim()} />
-            </div>
+            {/* Left is the right-facing art mirrored; the name tag below stays readable. The companion sits outside
+                the mirror, at the hero's lower right like Mk42, at 42 % (Mk42's camp CSS blew it up to hero size). */}
+            <WithCompanion pet={hero.equipped?.pet}>
+              <div style={move.facing === 'left' ? { transform: 'scaleX(-1)' } : undefined}>
+                <CharacterSprite look={hero} size={heroPx} pose={pose} frameMs={move.walking ? WALK_FRAME_MS : 500}
+                  label={`Karakter ${heroName ?? ''}`.trim()} />
+              </div>
+            </WithCompanion>
             <span className="mt-0.5 max-w-[10rem] overflow-hidden text-ellipsis whitespace-nowrap border border-pixel-gold-dark bg-[#0c192eea] px-2 py-0.5 font-body text-xs font-semibold text-pixel-gold">{heroName ?? 'Kamu'}</span>
           </div>
         </div>

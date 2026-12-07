@@ -11,6 +11,7 @@ import { Modal } from '../Modal'
 import { useGame } from '../GameProvider'
 import { RewardModal } from '../RewardModal'
 import { ToastHost } from '../ToastHost'
+import { WithCompanion } from '../WithCompanion'
 import { GameIcon, GameMeter, Kicker } from '../ui'
 import { NAV_GROUPS, TAB_ITEMS, navItemFor, type NavItem } from './nav'
 
@@ -75,8 +76,10 @@ function Sidebar({ state, path }: { state: GameState; path: string | null }) {
       <Link href="/dashboard/tracker/character" aria-label={`Buka karakter ${name}`}
         className="flex w-full items-center gap-2.5 border-2 border-pixel-border bg-pixel-panel px-2.5 py-2 text-left shadow-lq-sm hover:border-lq-line">
         <span className="grid h-14 w-14 flex-none place-items-center overflow-hidden bg-lq-inner">
-          <CharacterSprite size={56}
-            look={{ gender: c.gender, hairStyle: c.hair_style, hairColor: c.hair_color, skinTone: c.skin_tone, equipped: state.equipped }} />
+          <WithCompanion pet={state.equipped.pet}>
+            <CharacterSprite size={56}
+              look={{ gender: c.gender, hairStyle: c.hair_style, hairColor: c.hair_color, skinTone: c.skin_tone, equipped: state.equipped }} />
+          </WithCompanion>
         </span>
         <span className="flex min-w-0 flex-col">
           <strong className="truncate font-pixel text-lg leading-tight text-pixel-text">{name}</strong>

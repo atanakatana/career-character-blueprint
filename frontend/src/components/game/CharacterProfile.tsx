@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { CharacterSprite } from './CharacterSprite'
+import { WithCompanion } from './WithCompanion'
 import { AppearancePicker } from './AppearancePicker'
 import { Modal } from './Modal'
 import { useGame } from './GameProvider'
@@ -78,7 +79,9 @@ export function CharacterProfile() {
         </div>
         <div className={cn(dashed, 'mt-3 w-full')} />
         <div className={cn('my-5 [filter:drop-shadow(0_0_18px_#4da6ff44)]', !reduced && 'animate-pixel-float')}>
-          <CharacterSprite look={spriteLook} size={170} label={`Karakter ${c.name ?? ''}${dirty ? ' (pratinjau, belum disimpan)' : ''}`} />
+          <WithCompanion pet={spriteLook.equipped?.pet}>
+            <CharacterSprite look={spriteLook} size={170} label={`Karakter ${c.name ?? ''}${dirty ? ' (pratinjau, belum disimpan)' : ''}`} />
+          </WithCompanion>
         </div>
         <div className={cn(dashed, 'w-full')} />
         <h2 id="ch-name" className="mt-4 break-words text-center font-pixel text-[26px] font-semibold leading-tight text-white">{c.name}</h2>

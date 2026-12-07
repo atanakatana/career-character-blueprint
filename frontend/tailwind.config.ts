@@ -117,6 +117,8 @@ const config: Config = {
         // Companion greeted ("Sapa"): two small hops + a pixel heart that pops and floats away (reskin-v2 addition)
         'lq-hop':        'lq-hop .7s ease-out',
         'lq-heart':      'lq-heart 1.4s ease-out forwards',
+        // Companion beside the hero (Mk42 legacy-base.html paintSprites, @keyframes lq-petbob 2.4s)
+        'lq-petbob':     'lq-petbob 2.4s ease-in-out infinite',
       },
       keyframes: {
         'pixel-blink': {
@@ -162,6 +164,11 @@ const config: Config = {
         'lq-mote': {
           '0%, 100%': { opacity: '0.9' },
           '50%':      { opacity: '0.28' },
+        },
+        // Mk42 bobs 7px on an ~80px pet; a percentage keeps the 24px sidebar pet from jumping as far.
+        'lq-petbob': {
+          '0%, 100%': { transform: 'translateY(0) scaleX(1)' },
+          '50%':      { transform: 'translateY(-8%) scaleX(1.03)' },
         },
         'lq-hop': {
           '0%, 40%, 70%, 100%': { transform: 'translateY(0)' },

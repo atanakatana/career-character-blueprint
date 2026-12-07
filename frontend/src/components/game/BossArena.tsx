@@ -8,6 +8,7 @@ import { useAsync } from '@/lib/game/useAsync'
 import { BOSS_ART, CATEGORY_META, fmt, fmtDate } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
 import { CharacterSprite, preloadCharacterSprite } from './CharacterSprite'
+import { WithCompanion } from './WithCompanion'
 import { useGame } from './GameProvider'
 import { GameButton, GamePanel, Kicker, SectionTitle, gameButtonVariants } from './ui'
 import type { BossInfo, BossView } from '@/lib/game/types'
@@ -224,12 +225,15 @@ export function BossArena() {
                 the weapon's attack. Pamungkas plays that attack (reluma-mk35.js r35Strike timing). An archer shoots
                 from where they stand; every other weapon lunges like Mk42. */}
             <div ref={heroRef} className={cn('absolute bottom-[80px] left-[8%] z-[3] text-center', striking && attack !== 'shoot' && 'animate-lq-strike')}>
-              <CharacterSprite look={heroLook} size={192} label={`${c.name ?? 'Karaktermu'}`}
-                // Armed: the ready stance is the attack's first frame, so hand and weapon come from the same strip
-                // (Mk42's 'combat' stance has no weapon art and borrowed a walking frame, hand and blade apart).
-                pose={striking || weapon ? attack : 'combat'} hold={!striking && !!weapon}
-                frameMs={striking ? ATTACK_MS[attack] : 500} loop={!striking}
-                className="!h-[clamp(96px,21cqw,180px)] !w-[clamp(96px,21cqw,180px)]" />
+              {/* The companion stands beside the hero and lunges with them, as in Mk42 (r35-fighter spriteBox). */}
+              <WithCompanion pet={heroLook.equipped?.pet} className="mx-auto block w-fit">
+                <CharacterSprite look={heroLook} size={192} label={`${c.name ?? 'Karaktermu'}`}
+                  // Armed: the ready stance is the attack's first frame, so hand and weapon come from the same strip
+                  // (Mk42's 'combat' stance has no weapon art and borrowed a walking frame, hand and blade apart).
+                  pose={striking || weapon ? attack : 'combat'} hold={!striking && !!weapon}
+                  frameMs={striking ? ATTACK_MS[attack] : 500} loop={!striking}
+                  className="!h-[clamp(96px,21cqw,180px)] !w-[clamp(96px,21cqw,180px)]" />
+              </WithCompanion>
               <span className="mt-0.5 inline-block max-w-[140px] truncate bg-[#10141fcc] px-1.5 py-0.5 font-body text-xs font-semibold text-[#EAEFFF]">{c.name}</span>
             </div>
 
