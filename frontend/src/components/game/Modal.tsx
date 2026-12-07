@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { PixelPanel } from '@/components/ui/PixelPanel'
 import { cn } from '@/lib/utils'
 
 interface ModalProps {
@@ -37,13 +36,14 @@ export function Modal({ title, onClose, children, className }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4" onMouseDown={onClose}>
-      <PixelPanel
-        ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} padding="lg"
-        className={cn('w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-none outline-none', className)}
+      {/* Mk42 portrait modal frame (reluma-theme.css .r-portrait-modal): gold border, hard shadow. */}
+      <div
+        ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
+        className={cn('w-full max-w-lg max-h-[92vh] overflow-y-auto border-2 border-pixel-gold bg-pixel-panel p-5 font-body text-pixel-text shadow-[5px_5px_0_#000a] outline-none sm:p-7', className)}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {children}
-      </PixelPanel>
+      </div>
     </div>
   )
 }

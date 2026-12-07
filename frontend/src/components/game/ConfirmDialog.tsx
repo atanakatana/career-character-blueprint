@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { PixelButton } from '@/components/ui/PixelButton'
+import { GameButton } from './ui'
 import { Modal } from './Modal'
 
 export interface ConfirmOptions {
@@ -38,11 +38,11 @@ export function useConfirm() {
   const dialog = opts && (
     <Modal title={opts.title} onClose={() => settle(false)}>
       <div className="space-y-4">
-        <h2 className="font-pixel text-xl text-pixel-text">{opts.title}</h2>
-        {opts.body && <p className="font-body text-sm text-pixel-muted">{opts.body}</p>}
+        <h2 className="font-pixel text-[22px] font-semibold leading-tight text-white">{opts.title}</h2>
+        {opts.body && <p className="font-body text-sm leading-relaxed text-lq-body">{opts.body}</p>}
         <div className="flex flex-wrap justify-end gap-3 pt-2">
-          <PixelButton variant="ghost" onClick={() => settle(false)}>Batal</PixelButton>
-          <PixelButton variant={opts.danger ? 'danger' : 'primary'} onClick={() => settle(true)}>{opts.confirmLabel ?? 'Ya, lanjutkan'}</PixelButton>
+          <GameButton variant="ghost" onClick={() => settle(false)}>Batal</GameButton>
+          <GameButton variant={opts.danger ? 'danger' : 'primary'} onClick={() => settle(true)}>{opts.confirmLabel ?? 'Ya, lanjutkan'}</GameButton>
         </div>
       </div>
     </Modal>
