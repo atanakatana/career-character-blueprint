@@ -7,12 +7,18 @@ import { lpcAssetIds, multiply, recolor, reskin, type LpcManifest, type Look } f
 /**
  * front: the repo's own LPC strips (facing the viewer). combat / slash: Mk42's right-facing strips of the same
  * LPC layers (public/game/mk42/lpc-right, same LpcManifest format), used in the boss arena.
+ * walk-down / walk-right / idle-right: Mk42's 9-frame walk and right-facing idle of the same layers
+ * (public/game/mk42/lpc-walk, made by _reports/tools/extract_lpc_walk.py), used in the camp. Mk42 has no left or
+ * up strips: the camp mirrors the right-facing ones for left.
  */
-export type SpritePose = 'front' | 'combat' | 'slash'
+export type SpritePose = 'front' | 'combat' | 'slash' | 'walk-down' | 'walk-right' | 'idle-right'
 const MANIFEST_URL: Record<SpritePose, string> = {
   front: '/game/lpc/manifest.json',
   combat: '/game/mk42/lpc-right/combat.json',
   slash: '/game/mk42/lpc-right/slash.json',
+  'walk-down': '/game/mk42/lpc-walk/walk-down.json',
+  'walk-right': '/game/mk42/lpc-walk/walk-right.json',
+  'idle-right': '/game/mk42/lpc-walk/idle-right.json',
 }
 
 const manifestCache = new Map<string, Promise<LpcManifest>>()
