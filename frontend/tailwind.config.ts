@@ -114,6 +114,9 @@ const config: Config = {
         'lq-strike':     'lq-strike .65s ease-in-out',
         'lq-dmg':        'lq-dmg 1.1s ease-out .28s both',
         'lq-mote':       'lq-mote 3.2s ease-in-out infinite',
+        // Companion greeted ("Sapa"): two small hops + a pixel heart that pops and floats away (reskin-v2 addition)
+        'lq-hop':        'lq-hop .7s ease-out',
+        'lq-heart':      'lq-heart 1.4s ease-out forwards',
       },
       keyframes: {
         'pixel-blink': {
@@ -159,6 +162,18 @@ const config: Config = {
         'lq-mote': {
           '0%, 100%': { opacity: '0.9' },
           '50%':      { opacity: '0.28' },
+        },
+        'lq-hop': {
+          '0%, 40%, 70%, 100%': { transform: 'translateY(0)' },
+          '20%':                { transform: 'translateY(-10px)' },
+          '55%':                { transform: 'translateY(-5px)' },
+        },
+        'lq-heart': {
+          '0%':   { opacity: '0', transform: 'translateY(6px) scale(.4)' },
+          '18%':  { opacity: '1', transform: 'translateY(0) scale(1.15)' },
+          '30%':  { opacity: '1', transform: 'translateY(0) scale(1)' },
+          '75%':  { opacity: '1', transform: 'translateY(-14px) scale(1)' },
+          '100%': { opacity: '0', transform: 'translateY(-22px) scale(1)' },
         },
       },
     },
