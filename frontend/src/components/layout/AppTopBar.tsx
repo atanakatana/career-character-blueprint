@@ -31,7 +31,8 @@ export function AppTopBar() {
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-2 focus:z-toast focus:px-3 focus:py-2 focus:bg-pixel-gold focus:text-pixel-bg font-pixel text-label-lg">
         Skip to content
       </a>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3">
+      {/* In the tracker the bar spans the screen so the logo lines up with the full-height LifeQuest sidebar. */}
+      <div className={cn('max-w-6xl mx-auto px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-3', inTracker && 'max-w-none px-3.5 sm:px-3.5')}>
         <Link href={inTracker ? TRACKER : '/dashboard'} className="flex items-center gap-2.5 min-w-0 min-h-touch-sm max-lg:min-h-touch group" aria-label={inTracker ? 'LifeQuest — Today' : 'Dashboard'}>
           {inTracker ? (
             // eslint-disable-next-line @next/next/no-img-element

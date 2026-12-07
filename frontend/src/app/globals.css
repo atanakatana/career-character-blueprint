@@ -414,3 +414,64 @@ html { scroll-behavior: smooth; }
   }
   html { scroll-behavior: auto; }
 }
+
+/* =====================================================
+   LIFEQUEST · MK42 SHELL  (scoped to the tracker only)
+   Background from _design-ref reluma-theme.css (.r-app:before/:after):
+   aurora glows + 44px grid + a few twinkling dots.
+   ===================================================== */
+.lq-app {
+  position: relative;
+  isolation: isolate;
+}
+.lq-app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 8% 10%, #f5c54218, transparent 42%),
+    radial-gradient(ellipse at 88% 32%, #4da6ff1a, transparent 40%),
+    radial-gradient(ellipse at 44% 98%, #5ce27a0d, transparent 40%),
+    linear-gradient(#4da6ff08 1px, transparent 1px),
+    linear-gradient(90deg, #4da6ff08 1px, transparent 1px);
+  background-size: auto, auto, auto, 44px 44px, 44px 44px;
+}
+.lq-app::after {
+  content: '';
+  position: fixed;
+  top: 12%;
+  left: 8%;
+  width: 4px;
+  height: 4px;
+  z-index: -1;
+  pointer-events: none;
+  background: #f5c54270;
+  box-shadow: 72vw 4vh #4da6ff66, 8vw 34vh #f5c54255, 38vw 5vh #5ce27a66, 75vw 58vh #f5c54266, 25vw 68vh #4da6ff66;
+  animation: lq-twinkle 5s ease-in-out infinite;
+}
+@keyframes lq-twinkle { 50% { opacity: 0.28; } }
+
+/* Pixelify Sans ships "fi"/"fl" ligatures that render like a capital A ("fitur" → "Atur").
+   Scoped to tracker pages (incl. their modals); the rest of the site is untouched. */
+body:has(.lq-app) .font-pixel { font-variant-ligatures: none; }
+
+/* Tracker pages scroll vertically only (Mk42 .r-app uses overflow: clip too). `clip` does not create a
+   scroll container, so the sticky sidebar keeps working. Catches stray overflow such as the 2px site
+   navbar at 320px or a long unbroken URL. Pinch-zoom stays enabled on purpose (accessibility). */
+html:has(.lq-app),
+body:has(.lq-app) { overflow-x: clip; }
+
+/* The phone tab bar is fixed to the bottom; keep the page (incl. footer) clear of it. */
+@media (max-width: 1023.98px) {
+  /* iOS Safari zooms in on focus when a field's text is under 16px, which leaves the page zoomed and
+     sideways-scrollable (and the fixed tab bar pushed off-screen). Fields here are 14.4px by default. */
+  body:has(.lq-app) :is(input, textarea, select) { font-size: max(16px, 1em); }
+  /* bar = 2px border + 4px top pad + 56px tabs + 4px bottom pad (= 66px) + a little air */
+  body:has(.lq-tabbar) { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-app::after { animation: none; }
+}

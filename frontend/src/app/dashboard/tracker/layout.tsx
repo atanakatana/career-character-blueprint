@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { GameProvider } from '@/components/game/GameProvider'
 import { Onboarding } from '@/components/game/Onboarding'
-import { TrackerShell } from '@/components/game/TrackerShell'
+import { TrackerShell } from '@/components/game/shell/TrackerShell'
 import { UpgradeScreen } from '@/components/game/UpgradeScreen'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { PixelLoader } from '@/components/ui/PixelLoader'
