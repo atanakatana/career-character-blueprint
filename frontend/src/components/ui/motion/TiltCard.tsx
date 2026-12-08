@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
-import { useRef, useState, type ReactNode, type MouseEvent } from 'react'
+import { useRef, useState, type ReactNode, type PointerEvent } from 'react'
 import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
@@ -42,8 +42,12 @@ export function TiltCard({
   const rotY = useSpring(useTransform(mx, [0, 1], [-max, max]), { stiffness: 200, damping: 20 })
   const [sheen, setSheen] = useState({ x: 50, y: 50 })
 
-  const onMove = (e: MouseEvent) => {
-    if (reduced || !ref.current) return
+  // Mouse only. A tap fires an enter with no matching leave, which left the card tilted, scaled and
+  // lit after selecting it on a phone, even after scrolling away.
+  const onEnter = (e: PointerEvent) => { if (e.pointerType === 'mouse') setHover(true) }
+
+  const onMove = (e: PointerEvent) => {
+    if (reduced || !ref.current || e.pointerType !== 'mouse') return
     const r = ref.current.getBoundingClientRect()
     const px = (e.clientX - r.left) / r.width
     const py = (e.clientY - r.top) / r.height
@@ -62,9 +66,9 @@ export function TiltCard({
   return (
     <motion.div
       ref={ref}
-      onMouseMove={onMove}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={onLeave}
+      onPointerMove={onMove}
+      onPointerEnter={onEnter}
+      onPointerLeave={onLeave}
       style={{ rotateX: rotX, rotateY: rotY, transformStyle: 'preserve-3d', transformPerspective: 900 }}
       animate={lift ? { scale: hover ? 1.03 : 1, z: hover ? 40 : 0 } : undefined}
       transition={{ type: 'spring', stiffness: 260, damping: 22 }}
