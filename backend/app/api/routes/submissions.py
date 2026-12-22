@@ -9,6 +9,7 @@ from app.models.payment import Payment
 from app.schemas.submission import SubmissionCreate, SubmissionResponse
 from app.celery_app import celery_app
 from app.config import settings
+from app.services.checkout import counted_providers
 
 router = APIRouter(prefix="/submissions", tags=["Submissions"])
 logger = logging.getLogger(__name__)
@@ -39,6 +40,7 @@ async def create_submission(
             select(Payment)
             .where(Payment.email == data.email.lower().strip())
             .where(Payment.status == "paid")
+            .where(Payment.provider.in_(counted_providers()))
             .order_by(Payment.paid_at.desc())
             .limit(1)
         )

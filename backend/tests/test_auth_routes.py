@@ -1,5 +1,7 @@
 import pytest
 
+from app.config import settings
+
 # Fixtures (engine/db_session/client in conftest.py) are session-loop-scoped
 # (see asyncio_default_fixture_loop_scope in pytest.ini) because the test
 # engine uses NullPool, which is loop-safe per-connection but still needs
@@ -8,6 +10,12 @@ import pytest
 # rolled back at teardown. Tests default to their own per-function loop
 # unless told otherwise — this aligns them with the fixtures.
 pytestmark = pytest.mark.asyncio(loop_scope="session")
+
+
+@pytest.fixture(autouse=True)
+def _open_signup(monkeypatch):
+    """Plain account behaviour; payment-first sign-up is covered in test_checkout.py."""
+    monkeypatch.setattr(settings, "PAYMENTS_ENABLED", False)
 
 
 async def test_register_then_get_profile(client):

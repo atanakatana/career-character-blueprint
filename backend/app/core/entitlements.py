@@ -1,8 +1,10 @@
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models.payment import Payment
+from app.models.user import User
+from app.services.checkout import counted_providers
 
 # The Habit Tracker is a Blueprint + Tracker (tier2) perk — see the pricing
 # copy in frontend/src/components/landing/PricingSection.tsx. tier1 ("Solo
@@ -10,8 +12,12 @@ from app.models.payment import Payment
 HABIT_TRACKER_TIER = "tier2"
 
 
-async def get_paid_tier(db: AsyncSession, email: str) -> str | None:
-    """Highest tier this email has a *paid* Payment for, or None.
+async def get_paid_tier(db: AsyncSession, user: User) -> str | None:
+    """Highest tier this account has a *paid* Payment for, or None.
+
+    A payment counts when it is bound to the account through its claim link.
+    Rows paid before claim links existed (claim_required=False) still count by
+    email address. Test purchases count only under PAYMENT_PROVIDER=dummy.
 
     tier2 is a superset of tier1's entitlements, so if a customer somehow
     has both (e.g. bought tier1, later upgraded), tier2 wins.
@@ -28,8 +34,12 @@ async def get_paid_tier(db: AsyncSession, email: str) -> str | None:
 
     result = await db.execute(
         select(Payment.tier).where(
-            Payment.email == email.lower().strip(),
             Payment.status == "paid",
+            Payment.provider.in_(counted_providers()),
+            or_(
+                Payment.claimed_user_id == user.id,
+                and_(Payment.claim_required.is_(False), Payment.email == user.email.lower().strip()),
+            ),
         )
     )
     tiers = {row[0] for row in result.all()}
@@ -40,5 +50,5 @@ async def get_paid_tier(db: AsyncSession, email: str) -> str | None:
     return None
 
 
-async def has_habit_tracker_access(db: AsyncSession, email: str) -> bool:
-    return await get_paid_tier(db, email) == HABIT_TRACKER_TIER
+async def has_habit_tracker_access(db: AsyncSession, user: User) -> bool:
+    return await get_paid_tier(db, user) == HABIT_TRACKER_TIER

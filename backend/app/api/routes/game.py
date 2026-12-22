@@ -41,7 +41,7 @@ async def _state(db: AsyncSession, tracker, user: User) -> dict:
 # ── Access / state ───────────────────────────────────────────────────────────
 @router.get("/access", summary="Does this account have Pro (tier2) access? Never 403s.")
 async def access(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> dict:
-    tier = await get_paid_tier(db, user.email)
+    tier = await get_paid_tier(db, user)
     return {"pro": tier == "tier2", "tier": tier}
 
 

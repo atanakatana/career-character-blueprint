@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { usePaymentsEnabled } from '@/lib/entry'
+import { usePaymentsEnabled, useTestCheckout } from '@/lib/entry'
+import { errorText, startCheckout } from '@/lib/payments'
+import { useAccountEmail } from '@/lib/useAccountEmail'
 import { Gem, Shield, Crown, Check, Lock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { TiltCard, MagneticButton } from '@/components/ui/motion'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { fadeUp, staggerContainer, staggerItem, VIEWPORT, EASE_OUT_EXPO } from '@/lib/motion'
-import { config } from '@/lib/config'
 
 interface Tier {
   id: string | null           // null = not purchasable yet (Legend)
@@ -85,6 +86,8 @@ export function PricingSection() {
   const [email, setEmail]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [error, setError]       = useState('')
+  const testMode = useTestCheckout()
+  useAccountEmail(setEmail)
 
   const selectedTier = TIERS.find((t) => t.id === selected)
 
@@ -94,19 +97,9 @@ export function PricingSection() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('Please enter a valid email address.'); return }
     setError(''); setLoading(true)
     try {
-      const res = await fetch(`${config.api.baseUrl}/api/payments/create`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), tier: selected }),
-      })
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error((data as { detail?: string }).detail ?? `Error ${res.status}`)
-      }
-      const data = (await res.json()) as { payment_url: string }
-      window.location.href = data.payment_url
+      window.location.href = await startCheckout(email, selected)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+      setError(errorText(err, 'Something went wrong. Please try again.'))
       setLoading(false)
     }
   }
@@ -188,7 +181,7 @@ export function PricingSection() {
                   </span>
                 </MagneticButton>
                 <p className="mt-3 text-center font-body font-semibold text-label leading-relaxed text-pixel-muted">
-                  Secure payment via Mayar.id · All major Indonesian methods
+                  {testMode ? 'Test checkout · no money is charged' : 'Secure payment via Mayar.id · All major Indonesian methods'}
                 </p>
               </div>
             </motion.div>

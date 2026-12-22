@@ -11,6 +11,7 @@ from app.core.security import hash_password, verify_password, create_access_toke
 from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.auth import RegisterRequest, LoginRequest, AuthResponse, UserProfile
+from app.services.checkout import bind_to_account, find_claim
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 logger = logging.getLogger(__name__)
@@ -37,12 +38,28 @@ async def register(
             detail="An account with this email already exists. Try logging in instead.",
         )
 
+    # Payment comes first: while payments are on, an account is created from a
+    # confirmed purchase, and that purchase is bound to the new account.
+    payment = None
+    if settings.PAYMENTS_ENABLED:
+        if not data.claim_token:
+            raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="payment_required")
+        # Row lock: two registrations cannot redeem the same link.
+        payment = await find_claim(db, data.claim_token, lock=True)
+        if payment is None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="invalid_claim")
+        if payment.email != email:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="claim_email_mismatch")
+
     user = User(
         email=email,
         password_hash=hash_password(data.password),
         nickname=data.nickname,
     )
     db.add(user)
+    if payment is not None:
+        await db.flush()  # assigns user.id
+        bind_to_account(payment, user)
     await db.commit()
     await db.refresh(user)
 

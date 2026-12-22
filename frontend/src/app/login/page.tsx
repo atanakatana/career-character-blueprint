@@ -9,6 +9,7 @@ import { PixelButton } from '@/components/ui/PixelButton'
 import { loginUser } from '@/lib/api'
 import { setToken } from '@/lib/auth'
 import { safeNext, useNextParam } from '@/lib/entry'
+import { pendingClaim } from '@/lib/payments'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -31,7 +32,11 @@ export default function LoginPage() {
     try {
       const auth = await loginUser({ email: email.trim(), password })
       setToken(auth.access_token)
-      router.push(safeNext(new URLSearchParams(window.location.search).get('next')))
+      // A purchase waiting to be added takes priority over the dashboard.
+      router.push(safeNext(
+        new URLSearchParams(window.location.search).get('next'),
+        pendingClaim() ? '/register' : '/dashboard',
+      ))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Please try again.')
       setLoading(false)

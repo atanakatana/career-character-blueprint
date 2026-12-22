@@ -119,8 +119,8 @@ docker compose exec backend alembic upgrade head
 
 ## 5. Pro access
 
-`get_pro_user` (`app/core/dependencies.py`) wraps the existing `has_habit_tracker_access` (paid `tier2` Payment for the
-account's email). Every `/api/game` endpoint except `/access` depends on it → **403 `upgrade_required`**. The frontend
+`get_pro_user` (`app/core/dependencies.py`) wraps the existing `has_habit_tracker_access` (a paid `tier2` Payment
+claimed by the account; rows paid before claim links existed still match by email). Every `/api/game` endpoint except `/access` depends on it → **403 `upgrade_required`**. The frontend
 shows `UpgradeScreen` on that response; it is not trusted for authorisation.
 `DEV_UNLOCK_HABIT_TRACKER=true` (dev only, existing flag) still bypasses the payment lookup.
 
@@ -128,9 +128,12 @@ shows `UpgradeScreen` on that response; it is not trusted for authorisation.
 
 `career.py` finds the latest *completed* `Submission` for the account's email and its `Report`, then:
 - shows the real `character_title`, MBTI type and Human Design type from the submission (no new interpretation);
-- turns `action_plan`, each recommendation's `first_action`, and `required_skills` into "DARI BLUEPRINT" quests
+- reads both stored report shapes. Current (v3) reports supply `career_arenas` (best fit first, with
+  `skills_to_develop`) and `daily_quests`; older reports supply `career_recommendations` (with `required_skills`)
+  and `action_plan`;
+- turns the daily quests or action plan, each career's `first_action`, and its skills into "DARI BLUEPRINT" quests
   (2 per day, deterministic rotation; category chosen by a plain keyword table);
-- flags skill-tree branches whose keywords match the report's required skills.
+- flags skill-tree branches whose keywords match those skills.
 Without a Blueprint everything still works; those extras are simply absent. Onboarding suggests the report's careers as goals.
 
 ## 7. API (`/api/game`, JSON, Bearer JWT)

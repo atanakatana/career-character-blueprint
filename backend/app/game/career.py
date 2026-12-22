@@ -4,8 +4,8 @@ Blueprint (by email, the same key the Pro entitlement already uses).
 
 Nothing here interprets MBTI or Human Design. It only reads what the existing
 report pipeline already produced for this person (career recommendations,
-required skills, first actions, the action plan) and turns *that text* into
-quests and skill-branch suggestions. With no Blueprint on file every function
+skills, first actions, daily quests or the action plan) and turns *that text*
+into quests and skill-branch suggestions. With no Blueprint on file every function
 degrades to "nothing extra" and the game works unchanged.
 """
 from __future__ import annotations
@@ -54,6 +54,37 @@ def _qid(text: str) -> str:
     return hashlib.sha1(text.encode()).hexdigest()[:10]
 
 
+def _minutes(estimate: str, default: int = 25) -> int:
+    """First number in an estimate such as "20 MENIT", kept within 5-120."""
+    found = re.search(r"\d+", estimate)
+    return max(5, min(int(found.group()), 120)) if found else default
+
+
+def _careers(data: dict) -> list[dict]:
+    """Career paths from either stored report shape.
+
+    v3 (what the pipeline writes today) has `career_arenas`: the best fit is
+    listed first, and the skills are the ones still to develop. Older reports
+    have `career_recommendations` with `required_skills`.
+    """
+    if "career_arenas" in data:
+        recs = sorted((a for a in data["career_arenas"] or [] if isinstance(a, dict)),
+                      key=lambda a: not a.get("is_best_fit"))
+        skills_key = "skills_to_develop"
+    else:
+        recs = data.get("career_recommendations") or []
+        skills_key = "required_skills"
+    careers = []
+    for rec in recs[:MAX_CAREERS]:
+        if isinstance(rec, dict) and rec.get("career_name"):
+            careers.append({
+                "name": str(rec["career_name"]),
+                "skills": [str(x) for x in (rec.get(skills_key) or [])][:8],
+                "first_action": str(rec.get("first_action") or ""),
+            })
+    return careers
+
+
 async def load_profile(db: AsyncSession, email: str) -> dict | None:
     """Latest completed Blueprint for this email, or None."""
     row = (await db.execute(
@@ -67,20 +98,18 @@ async def load_profile(db: AsyncSession, email: str) -> dict | None:
         return None
     submission, report = row
     data = report.report_data or {}
-    careers = []
-    for rec in (data.get("career_recommendations") or [])[:MAX_CAREERS]:
-        if isinstance(rec, dict) and rec.get("career_name"):
-            careers.append({
-                "name": str(rec["career_name"]),
-                "skills": [str(s) for s in (rec.get("required_skills") or [])][:8],
-                "first_action": str(rec.get("first_action") or ""),
-            })
     return {
         "character_title": report.character_title,
         "mbti_type": submission.mbti_type,
         "hd_type": submission.hd_type,
-        "careers": careers,
+        "careers": _careers(data),
         "action_plan": [str(a) for a in (data.get("action_plan") or [])][:8],
+        "daily_quests": [
+            {"name": str(q["name"]), "description": str(q["description"]),
+             "minutes": _minutes(str(q.get("time_estimate") or ""))}
+            for q in (data.get("daily_quests") or [])
+            if isinstance(q, dict) and q.get("name") and q.get("description")
+        ][:5],
     }
 
 
@@ -137,6 +166,9 @@ def quest_specs(profile: dict | None) -> list[QuestSpec]:
 
     for step in profile["action_plan"]:
         add("Langkah Blueprint: " + _short(step, 50), step, 25, step)
+    for quest in profile.get("daily_quests", []):
+        add("Quest Blueprint: " + _short(quest["name"], 50), quest["description"], quest["minutes"],
+            quest["name"] + " " + quest["description"])
     for career in profile["careers"]:
         if career["first_action"]:
             add(f"Langkah pertama: {_short(career['name'], 50)}", career["first_action"], 30, career["first_action"])

@@ -10,7 +10,6 @@ Key endpoints used:
 """
 import logging
 from datetime import datetime, timezone, timedelta
-from urllib.parse import quote
 
 import httpx
 
@@ -65,24 +64,11 @@ async def create_payment_link(
         { "mayar_product_id": str, "payment_url": str, "amount": int }
 
     Raises:
-        MayarError if the API call fails.
+        MayarError if the key is missing or the API call fails.
         ValueError if the tier is invalid.
     """
     if not settings.MAYAR_API_KEY:
-        # Dry-run mode for local development — see api/routes/payments.py's
-        # /payments/dev-mock-confirm, which this mock page calls instead of
-        # a real Mayar checkout.
-        logger.warning("[Mayar] MAYAR_API_KEY not set — returning mock payment link")
-        tier_cfg = TIER_CONFIG.get(tier, TIER_CONFIG["tier1"])
-        mock_url = (
-            f"{settings.FRONTEND_BASE_URL}/dev-mock-payment"
-            f"?order={order_id}&email={quote(email)}&tier={tier}&amount={tier_cfg['amount']}"
-        )
-        return {
-            "mayar_product_id": f"mock-{order_id[:8]}",
-            "payment_url":      mock_url,
-            "amount":           tier_cfg["amount"],
-        }
+        raise MayarError("MAYAR_API_KEY is not configured")
 
     tier_cfg = TIER_CONFIG.get(tier)
     if not tier_cfg:
@@ -92,11 +78,8 @@ async def create_payment_link(
     short_id   = order_id.replace("-", "")[:8].upper()
     product_name = f"CCB-{short_id}"
 
-    # Redirect URL back to our form, email pre-filled
-    redirect_url = (
-        f"{settings.FRONTEND_BASE_URL}/create"
-        f"?email={quote(email)}&ref={order_id}"
-    )
+    # Mayar sends the buyer back here. Only the order reference goes in the URL.
+    redirect_url = f"{settings.FRONTEND_BASE_URL}/checkout/done?ref={order_id}"
 
     # 24-hour expiry
     expires_at = (

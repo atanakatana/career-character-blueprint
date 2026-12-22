@@ -6,8 +6,9 @@ import Link            from 'next/link'
 import { motion }      from 'framer-motion'
 import { PixelPanel }  from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
-import { config }      from '@/lib/config'
-import { usePaymentsEnabled } from '@/lib/entry'
+import { usePaymentsEnabled, useTestCheckout } from '@/lib/entry'
+import { errorText, startCheckout } from '@/lib/payments'
+import { useAccountEmail } from '@/lib/useAccountEmail'
 
 // ── Tier definitions ──────────────────────────────────────────────────────────
 
@@ -60,12 +61,14 @@ const TIERS = [
 export default function PricingPage() {
   const router   = useRouter()
   const payments = usePaymentsEnabled()
+  const testMode = useTestCheckout()
   // Demo phase: there is nothing to buy, so old bookmarks and links land on the home page.
   useEffect(() => { if (payments === false) router.replace('/') }, [payments, router])
   const [selectedTier, setSelectedTier]   = useState<string | null>(null)
   const [email,        setEmail]          = useState('')
   const [loading,      setLoading]        = useState(false)
   const [error,        setError]          = useState('')
+  useAccountEmail(setEmail)
 
   const handleProceed = async (tierId: string) => {
     if (!email.trim()) { setError('Please enter your email address.'); return }
@@ -77,23 +80,9 @@ export default function PricingPage() {
     setLoading(true)
 
     try {
-      const res = await fetch(`${config.api.baseUrl}/api/payments/create`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ email: email.trim(), tier: tierId }),
-      })
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error((data as { detail?: string }).detail ?? `Error ${res.status}`)
-      }
-
-      const data = await res.json() as { payment_url: string }
-
-      // Redirect to Mayar.id checkout
-      window.location.href = data.payment_url
+      window.location.href = await startCheckout(email, tierId)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+      setError(errorText(err, 'Something went wrong. Please try again.'))
       setLoading(false)
     }
   }
@@ -234,7 +223,9 @@ export default function PricingPage() {
               </PixelButton>
 
               <p className="font-press text-xs text-pixel-muted text-center leading-relaxed">
-                Secure payment via Mayar.id · All major Indonesian payment methods accepted
+                {testMode
+                  ? 'Test checkout · no money is charged'
+                  : 'Secure payment via Mayar.id · All major Indonesian payment methods accepted'}
               </p>
             </div>
           </PixelPanel>
@@ -243,8 +234,8 @@ export default function PricingPage() {
         {/* FAQ */}
         <div className="mt-12 max-w-lg mx-auto space-y-4">
           {[
-            { q: 'What happens after I pay?', a: 'You\'ll be redirected back here to fill in your personality data. Your blueprint is ready within 24 hours, sent to the email you provided.' },
-            { q: 'Can I fill the form later?', a: 'Yes. After payment is confirmed you can access the form anytime using the same email you paid with.' },
+            { q: 'What happens after I pay?', a: 'You create your account from a one-time link, then fill in your personality data. Your blueprint is sent to the email you paid with.' },
+            { q: 'Can I fill the form later?', a: 'Yes. Log in any time and start your blueprint from the dashboard.' },
             { q: 'What is the Habit Tracker?', a: 'Tier 2 gives you a personal RPG-style dashboard where your daily quests become completable tasks, you earn EXP, and track progress toward your career goals.' },
           ].map((item, i) => (
             <div key={i} className="border border-pixel-border bg-pixel-panel px-4 py-3">

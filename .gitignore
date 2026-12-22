@@ -65,3 +65,7 @@ ssl/
 
 # ─── ASSETS AND DOCS ─────────────────────
 ReLuma/
+
+# ENV YO
+.env.example
+.env.production

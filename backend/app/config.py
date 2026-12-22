@@ -1,5 +1,6 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Optional
+from typing import Literal, Optional
 
 
 class Settings(BaseSettings):
@@ -55,6 +56,15 @@ class Settings(BaseSettings):
     # until payments are intentionally off.
     PAYMENTS_ENABLED: bool = True
 
+    # Which checkout is used when payments are on. 'dummy' is a test checkout for
+    # user testing: no money moves and anyone can "pay". It is refused when
+    # ENVIRONMENT=production. Dummy purchases grant nothing under 'mayar'.
+    PAYMENT_PROVIDER: Literal["mayar", "dummy"] = "mayar"
+    # Dummy provider only: also show the account link on the checkout page, so
+    # testers don't need email delivery. While on, a tester can claim any email
+    # address that has no account yet.
+    DUMMY_CLAIM_LINK_ON_SCREEN: bool = True
+
     # ── Mayar.id Payment Gateway ────────────────────────────────────────────
     MAYAR_API_KEY:    Optional[str] = None
     MAYAR_PRODUCTION: bool          = False  # False = sandbox (api.mayar.club)
@@ -76,6 +86,12 @@ class Settings(BaseSettings):
         "http://localhost:80",
         "http://localhost",
     ]
+
+    @model_validator(mode="after")
+    def _no_dummy_payments_in_production(self) -> "Settings":
+        if self.ENVIRONMENT.lower() == "production" and self.PAYMENT_PROVIDER == "dummy":
+            raise ValueError("PAYMENT_PROVIDER=dummy is not allowed when ENVIRONMENT=production")
+        return self
 
 
 settings = Settings()

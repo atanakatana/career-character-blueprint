@@ -11,6 +11,7 @@ import { PixelButton, buttonVariants } from '@/components/ui/PixelButton'
 import { cn }                   from '@/lib/utils'
 import { config }               from '@/lib/config'
 import { getMe }                from '@/lib/api'
+import { getToken }             from '@/lib/auth'
 import { useLoggedIn, usePaymentsEnabled } from '@/lib/entry'
 
 type GateState = 'checking' | 'email-needed' | 'polling' | 'verified' | 'not-paid'
@@ -123,7 +124,7 @@ function PaidCreate() {
     return res.json() as Promise<PaymentStatus>
   }, [])
 
-  // On mount: read email from URL params (set by Mayar redirect) and auto-verify
+  // On mount: verify the email from the URL (older payment links) or from the signed-in account
   useEffect(() => {
     const urlEmail = params.get('email')
 
@@ -157,9 +158,25 @@ function PaidCreate() {
       }, 3000)
 
       return () => clearInterval(interval)
-    } else {
-      setGateState('email-needed')
     }
+
+    // Signed in: check the account's own email, no need to type it again.
+    if (!getToken()) {
+      setGateState('email-needed')
+      return
+    }
+    let alive = true
+    getMe()
+      .then(async (me) => {
+        const status = await checkPayment(me.email)
+        if (!alive) return
+        if (!status.has_valid_payment) { setGateState('email-needed'); return }
+        setEmail(me.email)
+        setTier(status.tier ?? null)
+        setGateState('verified')
+      })
+      .catch(() => { if (alive) setGateState('email-needed') })
+    return () => { alive = false }
   }, [params, checkPayment])
 
   const handleVerify = async () => {
