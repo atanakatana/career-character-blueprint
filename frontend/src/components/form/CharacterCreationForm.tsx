@@ -26,11 +26,19 @@ import { FORM_STEPS } from '@/lib/constants'
 
 const STEP_LABELS = FORM_STEPS.map(s => s.label)
 
-export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string }) {
+interface Props {
+  /** Signed-in account: fills in the nickname (still editable) and locks the email, which ties the report to it. */
+  account?: { email: string; nickname: string }
+  /** Verified email of a visitor who is not signed in; stays editable. */
+  prefillEmail?: string
+}
+
+export function CharacterCreationForm({ account, prefillEmail }: Props) {
   const router = useRouter()
   const [formData, setFormData] = useState<FormState>({
     ...INITIAL_FORM_STATE,
-    ...(prefillEmail ? { email: prefillEmail } : {}),
+    email:    account?.email ?? prefillEmail ?? '',
+    nickname: account?.nickname ?? '',
   })
 
   const [step,         setStep]         = useState(1)
@@ -114,7 +122,7 @@ export function CharacterCreationForm({ prefillEmail }: { prefillEmail?: string 
   const stepProps = { data: formData, errors, onChange: handleChange }
 
   const stepContent: Record<number, React.ReactNode> = {
-    1: <Step1_Identity   {...stepProps} />,
+    1: <Step1_Identity   {...stepProps} emailLocked={!!account} />,
     2: <Step2_MBTI       {...stepProps} />,
     3: <Step3_HumanDesign {...stepProps} />,
     4: <Step4_Career     {...stepProps} />,

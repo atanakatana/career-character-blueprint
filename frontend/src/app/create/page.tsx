@@ -13,6 +13,7 @@ import { config }               from '@/lib/config'
 import { getMe }                from '@/lib/api'
 import { getToken }             from '@/lib/auth'
 import { useLoggedIn, usePaymentsEnabled } from '@/lib/entry'
+import type { UserProfile }     from '@/lib/types'
 
 type GateState = 'checking' | 'email-needed' | 'polling' | 'verified' | 'not-paid'
 
@@ -46,17 +47,17 @@ function CreateFlow() {
 /** Demo phase: sign in (or sign up), then answer the questions. The report is tied to the account's email. */
 function DemoCreate() {
   const loggedIn = useLoggedIn()
-  const [email, setEmail] = useState<string | null>(null)
+  const [account, setAccount] = useState<UserProfile | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (loggedIn !== true) return
     let alive = true
-    getMe().then((me) => { if (alive) setEmail(me.email) }).catch(() => { if (alive) setFailed(true) })
+    getMe().then((me) => { if (alive) setAccount(me) }).catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
   }, [loggedIn])
 
-  if (loggedIn === null || (loggedIn && !email && !failed)) return <GateLayout><LoadingGate label="Getting ready…" /></GateLayout>
+  if (loggedIn === null || (loggedIn && !account && !failed)) return <GateLayout><LoadingGate label="Getting ready…" /></GateLayout>
 
   if (loggedIn === false) {
     return (
@@ -80,7 +81,7 @@ function DemoCreate() {
     )
   }
 
-  if (failed || !email) {
+  if (failed || !account) {
     return (
       <GateLayout>
         <PixelPanel>
@@ -97,9 +98,9 @@ function DemoCreate() {
     <PixelLayout>
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-12">
         <p className="mb-6 font-body font-semibold text-label text-pixel-muted">
-          Signed in as <span className="text-pixel-text">{email}</span> · free during the demo
+          Signed in as <span className="text-pixel-text">{account.email}</span> · free during the demo
         </p>
-        <CharacterCreationForm prefillEmail={email} />
+        <CharacterCreationForm account={account} />
       </div>
     </PixelLayout>
   )
@@ -110,6 +111,8 @@ function PaidCreate() {
 
   const [gateState,    setGateState]   = useState<GateState>('checking')
   const [email,        setEmail]       = useState('')
+  // Set only when the signed-in account's own email is the one that paid; that email is then locked in the form.
+  const [account,      setAccount]     = useState<UserProfile | null>(null)
   const [inputEmail,   setInputEmail]  = useState('')
   const [tier,         setTier]        = useState<string | null>(null)
   const [error,        setError]       = useState('')
@@ -172,6 +175,7 @@ function PaidCreate() {
         if (!alive) return
         if (!status.has_valid_payment) { setGateState('email-needed'); return }
         setEmail(me.email)
+        setAccount(me)
         setTier(status.tier ?? null)
         setGateState('verified')
       })
@@ -243,7 +247,7 @@ function PaidCreate() {
             </p>
           </div>
         </div>
-        <CharacterCreationForm prefillEmail={email} />
+        <CharacterCreationForm account={account ?? undefined} prefillEmail={email} />
       </div>
     </PixelLayout>
   )

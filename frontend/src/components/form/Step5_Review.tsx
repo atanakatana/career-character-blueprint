@@ -66,7 +66,7 @@ export function Step5_Review({ data, isSubmitting, submitError, onSubmit, onGoTo
 
       {/* Submit error */}
       {submitError && (
-        <div className="border border-pixel-error bg-pixel-error/10 p-3">
+        <div role="alert" className="border border-pixel-error bg-pixel-error/10 p-3">
           <p className="font-body font-semibold text-label text-pixel-error">
             ✕ {submitError}
           </p>
