@@ -47,7 +47,7 @@ const CHIP_TONE = {
 }
 
 export function RewardShop() {
-  const { setState, toast } = useGame()
+  const { setState, toast, toastAchievements } = useGame()
   const shop = useAsync<ShopView>(() => gameApi.shop())
   const history = useAsync(() => gameApi.purchases())
   const [tab, setTab] = useState<Tab>('weapon')
@@ -56,7 +56,7 @@ export function RewardShop() {
 
   const buy = async (id: string, name: string) => {
     setBusy(id); setMsg('')
-    try { const r = await gameApi.buy(id); shop.setData(r.shop); setState(r.state); toast(`${name} dibeli`); void history.reload() }
+    try { const r = await gameApi.buy(id); shop.setData(r.shop); setState(r.state); toast(`${name} dibeli`); toastAchievements(r.achievements); void history.reload() }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal membeli.') }
     finally { setBusy('') }
   }

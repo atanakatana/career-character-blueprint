@@ -1,9 +1,11 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
+import { ACHIEVEMENT_GOLD } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
+import { useGame } from './GameProvider'
 import { GameButton, GamePanel, SectionTitle } from './ui'
 
 /** Collapsed, the list shows the first few (server order): 3 on phones, 6 from `sm` up. */
@@ -11,7 +13,17 @@ const SHOW_PHONE = 3
 const SHOW_WIDE = 6
 
 export function AchievementsList() {
+  const { state } = useGame()
   const a = useAsync(() => gameApi.achievements())
+  // Forging on this same page can unlock one: reload so the list agrees with the notification.
+  const { reload } = a
+  const unlockedOnServer = state.progress.achievements_unlocked
+  const lastUnlocked = useRef(unlockedOnServer)
+  useEffect(() => {
+    if (lastUnlocked.current === unlockedOnServer) return
+    lastUnlocked.current = unlockedOnServer
+    void reload()
+  }, [unlockedOnServer, reload])
   const [expanded, setExpanded] = useState(false)
   const sectionRef = useRef<HTMLElement>(null)
   const items = a.data?.items ?? []
@@ -37,7 +49,10 @@ export function AchievementsList() {
               {i.glyph}
             </span>
             <div className="min-w-0 flex-1">
-              <p className={cn('font-body text-[15px] font-bold', i.unlocked ? 'text-white' : 'text-lq-meta')}>{i.name}</p>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className={cn('min-w-0 font-body text-[15px] font-bold', i.unlocked ? 'text-white' : 'text-lq-meta')}>{i.name}</p>
+                <p className="flex-none font-body text-xs font-bold tabular-nums text-pixel-gold"><span className="sr-only">Hadiah: </span>+{ACHIEVEMENT_GOLD} gold</p>
+              </div>
               <p className="mt-0.5 font-body text-xs leading-relaxed text-lq-body">{i.desc}</p>
               {i.unlocked ? (
                 <p className="mt-1.5 font-body text-xs font-bold uppercase tracking-wide text-pixel-green">✓ Terbuka</p>

@@ -7,7 +7,7 @@ import { gameApi } from '@/lib/game/api'
 import { useAsync } from '@/lib/game/useAsync'
 import { SLOT_LABEL, fmt } from '@/lib/game/ui'
 import { cn } from '@/lib/utils'
-import type { InventoryView, ShopItem } from '@/lib/game/types'
+import type { AchievementRef, InventoryView, ShopItem } from '@/lib/game/types'
 import { GameButton, GamePanel, SectionTitle } from './ui'
 
 const SLOTS = ['weapon', 'armor', 'boots', 'helm', 'pet'] as const
@@ -15,14 +15,14 @@ const SLOT_GLYPH: Record<(typeof SLOTS)[number], string> = { weapon: '⚔', armo
 
 /** Equipped slots + the full inventory grid with equip / unequip / forge. */
 export function CharacterEquipment() {
-  const { setState, toast } = useGame()
+  const { setState, toast, toastAchievements } = useGame()
   const inv = useAsync<InventoryView>(() => gameApi.inventory())
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState('')
 
-  const act = async (id: string, fn: () => Promise<{ inventory: InventoryView; state: Parameters<typeof setState>[0] }>, ok: string) => {
+  const act = async (id: string, fn: () => Promise<{ inventory: InventoryView; state: Parameters<typeof setState>[0]; achievements?: AchievementRef[] }>, ok: string) => {
     setBusy(id); setMsg('')
-    try { const r = await fn(); inv.setData(r.inventory); setState(r.state); toast(ok) }
+    try { const r = await fn(); inv.setData(r.inventory); setState(r.state); toast(ok); toastAchievements(r.achievements) }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal.') }
     finally { setBusy(null) }
   }

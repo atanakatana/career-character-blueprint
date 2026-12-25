@@ -117,7 +117,7 @@ const MOTES = [[8, 34], [17, 58], [27, 22], [38, 47], [49, 30], [58, 62], [67, 1
  * boss hit row, floating damage), decided with Alex. The "BOSS TUMBANG" box stays Ata's (no Mk42 victory modal).
  */
 export function BossArena() {
-  const { content, setState, state, toast } = useGame()
+  const { content, setState, state, toast, toastAchievements } = useGame()
   const boss = useAsync<BossView>(() => gameApi.boss())
   const hist = useAsync(() => gameApi.bossHistory())
   const [busy, setBusy] = useState(false)
@@ -168,6 +168,7 @@ export function BossArena() {
       toast(r.just_defeated && r.reward
         ? `Boss tumbang! +${fmt(r.reward.gold)} gold, +${fmt(r.reward.career_xp)} career XP`
         : `Serangan Pamungkas: ${fmt(r.damage ?? 0)} damage`)
+      toastAchievements(r.achievements)
       void hist.reload()
     } catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal menyerang.') }
     finally { setBusy(false) }

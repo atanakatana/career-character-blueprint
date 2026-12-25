@@ -14,6 +14,9 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   easy: 'Mudah', normal: 'Sedang', hard: 'Sulit', epic: 'Epik',
 }
 
+/** One-time gold per achievement. Copy of the server's ACHIEVEMENT_GOLD (backend game/content.py), which the API does not send yet. */
+export const ACHIEVEMENT_GOLD = 25
+
 export const RARITY_META: Record<Rarity, { label: string; color: string }> = {
   common:    { label: 'Umum',      color: '#9AA5B8' },
   uncommon:  { label: 'Baik',      color: '#5CE27A' },

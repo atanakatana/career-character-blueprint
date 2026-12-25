@@ -2,7 +2,7 @@
 
 import { Modal } from './Modal'
 import { CharacterSprite } from './CharacterSprite'
-import { CATEGORY_META, fmt } from '@/lib/game/ui'
+import { ACHIEVEMENT_GOLD, CATEGORY_META, fmt } from '@/lib/game/ui'
 import { useGame } from './GameProvider'
 import { GameButton, Kicker } from './ui'
 
@@ -65,7 +65,7 @@ export function RewardModal() {
           <li className="border-2 border-pixel-blue bg-lq-inner px-3.5 py-2.5">☠ <b>Boss tumbang!</b> +{fmt(r.boss.reward.gold)} gold · +{fmt(r.boss.reward.career_xp)} career XP</li>
         )}
         {r.achievements.map((a) => (
-          <li key={a.id} className="border-2 border-pixel-blue bg-lq-inner px-3.5 py-2.5">{a.glyph} Pencapaian: <b>{a.name}</b> (+{25} gold)</li>
+          <li key={a.id} className="border-2 border-pixel-blue bg-lq-inner px-3.5 py-2.5">{a.glyph} Pencapaian: <b>{a.name}</b> (+{ACHIEVEMENT_GOLD} gold)</li>
         ))}
       </ul>
 

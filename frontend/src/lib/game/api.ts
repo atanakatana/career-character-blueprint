@@ -1,7 +1,7 @@
 import { config } from '../config'
 import { authedFetch } from '../auth'
 import type {
-  Achievement, Agenda, Analytics, Board, BossHistoryItem, BossView, CalEvent, CalendarMonth, CharacterInput,
+  Achievement, AchievementRef, Agenda, Analytics, Board, BossHistoryItem, BossView, CalEvent, CalendarMonth, CharacterInput,
   CompanionView, CompleteResult, GameContent, GameState, Habit, HabitInput, HistoryItem, InventoryView, Job,
   JobsView, JournalEntry, Purchase, ShopView, SkillTreeView, TimelineItem,
 } from './types'
@@ -60,17 +60,17 @@ export const gameApi = {
 
   boss: () => call<BossView>('/boss'),
   bossHistory: () => call<{ items: BossHistoryItem[] }>('/boss/history'),
-  ultimate: () => call<{ hit: boolean; damage?: number; just_defeated: boolean; reward: { gold: number; career_xp: number } | null; boss_view: BossView; state: GameState }>('/boss/ultimate', json('POST')),
+  ultimate: () => call<{ hit: boolean; damage?: number; just_defeated: boolean; reward: { gold: number; career_xp: number } | null; boss_view: BossView; state: GameState; achievements: AchievementRef[] }>('/boss/ultimate', json('POST')),
 
   skills: () => call<SkillTreeView>('/skills'),
-  unlockSkill: (id: string) => call<{ tree: SkillTreeView; state: GameState }>(`/skills/${id}/unlock`, json('POST')),
+  unlockSkill: (id: string) => call<{ tree: SkillTreeView; state: GameState; achievements: AchievementRef[] }>(`/skills/${id}/unlock`, json('POST')),
 
   shop: () => call<ShopView>('/shop'),
-  buy: (id: string) => call<{ shop: ShopView; state: GameState }>(`/shop/${id}/buy`, json('POST')),
+  buy: (id: string) => call<{ shop: ShopView; state: GameState; achievements: AchievementRef[] }>(`/shop/${id}/buy`, json('POST')),
   inventory: () => call<InventoryView>('/inventory'),
   equip: (id: string) => call<{ inventory: InventoryView; state: GameState }>(`/inventory/${id}/equip`, json('POST')),
   unequip: (id: string) => call<{ inventory: InventoryView; state: GameState }>(`/inventory/${id}/unequip`, json('POST')),
-  forge: (id: string) => call<{ forge_level: number; cost: number; inventory: InventoryView; state: GameState }>(`/inventory/${id}/forge`, json('POST')),
+  forge: (id: string) => call<{ forge_level: number; cost: number; inventory: InventoryView; state: GameState; achievements: AchievementRef[] }>(`/inventory/${id}/forge`, json('POST')),
   purchases: () => call<{ items: Purchase[] }>('/purchases'),
 
   companion: () => call<CompanionView>('/companion'),

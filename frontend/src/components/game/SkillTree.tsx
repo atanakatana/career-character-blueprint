@@ -26,7 +26,7 @@ const ACTION: Record<SkillNode['state'], (n: SkillNode) => string> = {
 }
 
 export function SkillTree() {
-  const { setState, state, toast } = useGame()
+  const { setState, state, toast, toastAchievements } = useGame()
   const tree = useAsync<SkillTreeView>(() => gameApi.skills())
   const [busy, setBusy] = useState('')
   const [msg, setMsg] = useState('')
@@ -34,7 +34,7 @@ export function SkillTree() {
 
   const unlock = async (n: SkillNode) => {
     setBusy(n.id); setMsg('')
-    try { const r = await gameApi.unlockSkill(n.id); tree.setData(r.tree); setState(r.state); toast(`${n.name} terbuka`) }
+    try { const r = await gameApi.unlockSkill(n.id); tree.setData(r.tree); setState(r.state); toast(`${n.name} terbuka`); toastAchievements(r.achievements) }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Gagal membuka skill.') }
     finally { setBusy('') }
   }
