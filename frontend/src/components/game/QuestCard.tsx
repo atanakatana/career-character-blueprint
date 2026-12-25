@@ -13,6 +13,9 @@ const SOURCE_TAG: Record<Quest['source'], string | null> = {
 export function QuestCard({ quest, onOpen }: { quest: Quest; onOpen: (q: Quest) => void }) {
   const cat = CATEGORY_META[quest.category]
   const tag = SOURCE_TAG[quest.source]
+  // Once claimed, show what the server actually paid out (a Critical doubles it), not the estimate.
+  const paid = quest.completed ? quest.completion : null
+  const { xp, gold } = paid ?? quest
   return (
     <li className={cn('flex min-w-0 gap-3 border-2 bg-pixel-panel p-4 shadow-[4px_4px_0_#090e17] sm:gap-[15px] sm:p-5',
       quest.completed ? 'border-[#345C4B]' : 'border-pixel-border')}>
@@ -36,8 +39,8 @@ export function QuestCard({ quest, onOpen }: { quest: Quest; onOpen: (q: Quest) 
         <p className="line-clamp-2 font-body text-[13px] leading-[1.7] text-lq-body">{quest.description}</p>
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
-          <span className="font-body text-[13px] text-lq-body" aria-label={`${quest.xp} XP dan ${quest.gold} gold`}>
-            <b className="font-bold text-pixel-gold">+{quest.xp} XP</b> · {quest.gold} gold
+          <span className="font-body text-[13px] text-lq-body" aria-label={`${paid ? 'Hadiah didapat: ' : ''}${paid?.crit ? 'Critical, ' : ''}${xp} XP dan ${gold} gold`}>
+            <b className="font-bold text-pixel-gold">{paid?.crit ? '✦ Critical! ' : ''}+{xp} XP</b> · {gold} gold
           </span>
           {quest.completed
             ? <span className="font-body text-sm font-bold text-pixel-green" role="status">✓ Selesai</span>
