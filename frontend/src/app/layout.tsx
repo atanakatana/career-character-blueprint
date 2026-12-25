@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Pixelify_Sans, Press_Start_2P, VT323, Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
 // ─── PIXEL FONTS ────────────────────────────────────────────────────────────
@@ -8,6 +9,17 @@ const pixelifySans = Pixelify_Sans({
   variable: '--font-pixelify',
   weight: ['400', '500', '600', '700'],
   display: 'swap',
+})
+
+// Digits for Pixelify Sans, whose own 5 reads as S or 8. Comes first in `font-pixel` (tailwind.config.ts) and covers
+// 0-9 only, so letters still come from Pixelify. No fallback face: it would cover the letters too.
+const pixelDigits = localFont({
+  src: './fonts/pixel-digits.woff2', // built by fonts/build_pixel_digits.py
+  variable: '--font-pixel-digits',
+  weight: '400 700',
+  display: 'swap',
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0030-0039' }],
 })
 
 const pressStart2P = Press_Start_2P({
@@ -93,6 +105,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`
+        ${pixelDigits.variable}
         ${pixelifySans.variable}
         ${pressStart2P.variable}
         ${vt323.variable}
