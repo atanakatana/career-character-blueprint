@@ -89,6 +89,8 @@ export const gameApi = {
   agenda: (day: string) => call<Agenda>(`/calendar/agenda/${day}`),
   createEvent: (e: Partial<CalEvent> & { title: string; date: string }) =>
     call<{ event: CalEvent }>('/calendar/events', json('POST', e)),
+  updateEvent: (id: string, e: Partial<Omit<CalEvent, 'id' | 'done'>>) =>
+    call<{ event: CalEvent }>(`/calendar/events/${id}`, json('PATCH', e)),
   toggleEvent: (id: string) => call<{ event: CalEvent }>(`/calendar/events/${id}/toggle`, json('POST')),
   deleteEvent: (id: string) => call<{ ok: boolean }>(`/calendar/events/${id}`, json('DELETE')),
 
