@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePaymentsEnabled, useTestCheckout } from '@/lib/entry'
-import { errorText, startCheckout } from '@/lib/payments'
+import { errorText, planName, startCheckout } from '@/lib/payments'
 import { useAccountEmail } from '@/lib/useAccountEmail'
 import { Gem, Shield, Crown, Check, Lock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -14,7 +14,7 @@ import { fadeUp, staggerContainer, staggerItem, VIEWPORT, EASE_OUT_EXPO } from '
 interface Tier {
   id: string | null           // null = not purchasable yet (Legend)
   rarity: string
-  className: string
+  name: string
   Icon: LucideIcon
   price: string
   tagline: string
@@ -30,7 +30,7 @@ interface Tier {
 
 const TIERS: Tier[] = [
   {
-    id: 'tier1', rarity: 'COMMON', className: 'Explorer', Icon: Gem, price: 'Rp 149.000',
+    id: 'tier1', rarity: 'COMMON', name: planName('tier1'), Icon: Gem, price: 'Rp 149.000',
     tagline: 'Solo Quest', accent: 'text-pixel-green', border: 'border-pixel-green',
     gradient: 'conic-gradient(from 0deg, transparent 55%, #5CE27A, transparent 85%)',
     glow: 'rgba(92,226,122,0.16)',
@@ -43,15 +43,15 @@ const TIERS: Tier[] = [
       'Personalised decision protocol',
       'Delivered to your email in 24 hours',
     ],
-    locked: ['Habit tracker access', 'User account'],
+    locked: ['Habit tracker access'],
   },
   {
-    id: 'tier2', rarity: 'RARE', className: 'Adventurer', Icon: Shield, price: 'Rp 299.000',
+    id: 'tier2', rarity: 'RARE', name: planName('tier2'), Icon: Shield, price: 'Rp 299.000',
     tagline: 'Full Campaign', accent: 'text-pixel-blue', border: 'border-pixel-blue',
     gradient: 'conic-gradient(from 0deg, transparent 50%, #4DA6FF, #F5C542, transparent 85%)',
     glow: 'rgba(77,166,255,0.18)', popular: true,
     features: [
-      'Everything in Explorer',
+      `Everything in ${planName('tier1')}`,
       'RPG habit tracker dashboard',
       'Daily quest completion system (EXP)',
       'Career goal progress tracking',
@@ -61,12 +61,12 @@ const TIERS: Tier[] = [
     ],
   },
   {
-    id: null, rarity: 'LEGENDARY', className: 'Legend', Icon: Crown, price: 'Coming Soon',
+    id: null, rarity: 'LEGENDARY', name: 'Legend', Icon: Crown, price: 'Coming Soon',
     tagline: 'Guild Ascension', accent: 'text-pixel-gold', border: 'border-pixel-gold',
     gradient: 'conic-gradient(from 0deg, transparent 45%, #F5C542, #FFE9A8, #F5C542, transparent 90%)',
     glow: 'rgba(245,197,66,0.2)', comingSoon: true,
     features: [
-      'Everything in Adventurer',
+      `Everything in ${planName('tier2')}`,
       '1:1 career strategist session',
       'Quarterly blueprint recalibration',
       'Private guild community',
@@ -89,7 +89,8 @@ export function PricingSection() {
   const testMode = useTestCheckout()
   useAccountEmail(setEmail)
 
-  const selectedTier = TIERS.find((t) => t.id === selected)
+  // Legend's id is null too, so without the check it would open the checkout before anything is picked.
+  const selectedTier = selected ? TIERS.find((t) => t.id === selected) : undefined
 
   const handleProceed = async () => {
     if (!selected) return
@@ -128,12 +129,12 @@ export function PricingSection() {
           initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-8%' }}
         >
           {TIERS.map((t) => (
-            <motion.div key={t.className} variants={staggerItem} className={t.popular && !reduced ? 'md:-mt-4 md:mb-4' : ''}>
+            <motion.div key={t.name} variants={staggerItem} className={t.popular && !reduced ? 'md:-mt-4 md:mb-4' : ''}>
               <TiltCard max={t.popular ? 12 : 9} spotlightColor={t.glow} className="h-full">
                 <PricingCard
                   tier={t}
                   reduced={reduced}
-                  active={selected === t.id}
+                  active={t.id !== null && selected === t.id}
                   onSelect={() => {
                     if (t.comingSoon || !t.id) return
                     setSelected(selected === t.id ? null : t.id)
@@ -157,7 +158,7 @@ export function PricingSection() {
             >
               <div className="pixel-panel p-5">
                 <p className="mb-4 text-center font-body font-semibold text-label text-pixel-gold">
-                  ▶ CHECKOUT · {selectedTier.className.toUpperCase()} — {selectedTier.price}
+                  ▶ CHECKOUT · {selectedTier.name.toUpperCase()} — {selectedTier.price}
                 </p>
                 <label htmlFor="pricing-email" className="mb-2 block font-body font-semibold text-label text-pixel-muted">EMAIL ADDRESS</label>
                 <input
@@ -199,9 +200,10 @@ function PricingCard({ tier, active, onSelect, reduced }: {
     <div className="group relative h-full">
       {/* rotating gradient border for the popular / legendary cards */}
       {!reduced && (
-        <div className="pointer-events-none absolute -inset-[2px] overflow-hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        <div className="pointer-events-none absolute -inset-[2px] overflow-hidden opacity-0 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100"
              style={{ opacity: active ? 1 : undefined }} aria-hidden>
-          <div className="fx-spin-slow absolute left-1/2 top-1/2 h-[200%] w-[200%] -translate-x-1/2 -translate-y-1/2"
+          {/* Centred with negative offsets, not translate: the spin keyframes own `transform`. */}
+          <div className="fx-spin-slow absolute -left-1/2 -top-1/2 h-[200%] w-[200%]"
                style={{ background: tier.gradient }} />
         </div>
       )}
@@ -216,8 +218,13 @@ function PricingCard({ tier, active, onSelect, reduced }: {
           ${active ? tier.border : 'border-pixel-border'} ${tier.comingSoon ? 'cursor-default' : ''}`}
         style={{ boxShadow: '4px 4px 0 rgba(0,0,0,0.7)' }}
       >
-        {/* shimmer */}
-        {!reduced && <span className="fx-shimmer" aria-hidden />}
+        {/* shimmer, clipped to this card: the card itself can't be overflow-hidden (the ribbon sticks out),
+            and an unclipped shimmer starts 120% to the left, over the previous card, stealing its hover and clicks */}
+        {!reduced && (
+          <span className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+            <span className="fx-shimmer" />
+          </span>
+        )}
 
         {/* popular / rarity ribbon */}
         {tier.popular && (
@@ -235,7 +242,7 @@ function PricingCard({ tier, active, onSelect, reduced }: {
           </div>
         </div>
 
-        <h3 className={`mt-3 font-pixel text-2xl ${tier.accent}`}>{tier.className}</h3>
+        <h3 className={`mt-3 font-pixel text-2xl ${tier.accent}`}>{tier.name}</h3>
         <p className="font-body font-semibold text-label text-pixel-muted">{tier.tagline}</p>
 
         <p className="mt-4 font-pixel text-3xl text-pixel-text">{tier.price}</p>
@@ -265,7 +272,7 @@ function PricingCard({ tier, active, onSelect, reduced }: {
             </div>
           ) : (
             <div className={`flex items-center justify-center border-2 py-3 font-body font-semibold text-label transition-colors
-              ${active ? `${tier.border} ${tier.accent} bg-pixel-bg` : 'border-pixel-border text-pixel-muted group-hover:border-pixel-gold group-hover:text-pixel-gold'}`}>
+              ${active ? `${tier.border} ${tier.accent} bg-pixel-bg` : 'border-pixel-border text-pixel-muted [@media(hover:hover)]:group-hover:border-pixel-gold [@media(hover:hover)]:group-hover:text-pixel-gold'}`}>
               {active ? '◆ SELECTED' : '▶ SELECT'}
             </div>
           )}

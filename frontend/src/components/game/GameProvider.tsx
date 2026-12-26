@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { gameApi } from '@/lib/game/api'
-import type { CompleteResult, GameContent, GameState } from '@/lib/game/types'
+import { ACHIEVEMENT_GOLD, fmt } from '@/lib/game/ui'
+import type { AchievementRef, CompleteResult, GameContent, GameState } from '@/lib/game/types'
 
 export interface Toast { id: number; text: string; kind: 'success' | 'error' }
 
@@ -18,6 +19,8 @@ interface GameCtx {
   dismissReward: () => void
   /** Short, non-blocking confirmation (announced politely, auto-dismissed by <ToastHost/>). */
   toast: (text: string, kind?: Toast['kind']) => void
+  /** Announce achievements unlocked outside a quest claim (the claim has its own popup). No-op when there are none. */
+  toastAchievements: (list?: AchievementRef[]) => void
   toasts: Toast[]
   dismissToast: (id: number) => void
 }
@@ -45,12 +48,16 @@ export function GameProvider({ initial, content, children }: { initial: GameStat
   const toast = useCallback((text: string, kind: Toast['kind'] = 'success') => {
     setToasts((t) => [...t.slice(-2), { id: nextId.current++, text, kind }])   // keep at most 3
   }, [])
+  const toastAchievements = useCallback((list: AchievementRef[] = []) => {
+    // One toast for all of them: the stack only holds 3, and the action's own confirmation should stay visible.
+    if (list.length) toast(`★ Pencapaian: ${list.map((a) => a.name).join(', ')} (+${fmt(ACHIEVEMENT_GOLD * list.length)} gold)`)
+  }, [toast])
   const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), [])
 
   const value = useMemo<GameCtx>(() => ({
     state, content, setState, refresh, celebrate, reward, dismissReward: () => setReward(null),
-    toast, toasts, dismissToast,
-  }), [state, content, refresh, celebrate, reward, toast, toasts, dismissToast])
+    toast, toastAchievements, toasts, dismissToast,
+  }), [state, content, refresh, celebrate, reward, toast, toastAchievements, toasts, dismissToast])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

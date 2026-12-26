@@ -7,14 +7,22 @@ import type { SubmissionFormData, SubmissionResponse, RegisterPayload, LoginPayl
 export async function createSubmission(
   data: SubmissionFormData,
 ): Promise<SubmissionResponse> {
-  const res = await fetch(`${config.api.baseUrl}/api/submissions`, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify(data),
-  })
+  let res: Response
+  try {
+    res = await fetch(`${config.api.baseUrl}/api/submissions`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(data),
+    })
+  } catch {
+    // No readable response: offline, server down, or a 500 without CORS headers (the browser only says "Failed to fetch").
+    throw new Error("We couldn't get a response from the server. Your answers are still here. Check your connection and try again in a moment.")
+  }
 
   if (!res.ok) {
-    let detail = 'Submission failed. Please try again.'
+    let detail = res.status >= 500
+      ? 'Something went wrong on our side. Your answers are still here. Please try again in a moment.'
+      : 'Submission failed. Please try again.'
     try {
       const body = await res.json()
       if (typeof body.detail === 'string') detail = body.detail

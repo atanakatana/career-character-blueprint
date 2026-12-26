@@ -10,6 +10,11 @@ const BG    = '#10141F'
 const PANEL = '#1A2035'
 const MUTED = '#6B7280'
 
+/** Drawn, not the "◆" character: the image renderer has no font with it and shows an empty box. */
+function Diamond() {
+  return <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 0L16 8L8 16L0 8Z" fill={GOLD} /></svg>
+}
+
 export default function OGImage() {
   return new ImageResponse(
     <div
@@ -59,11 +64,11 @@ export default function OGImage() {
           padding:       '10px 28px',
         }}
       >
-        <span style={{ color: GOLD, fontSize: 18, fontWeight: 900 }}>◆</span>
-        <span style={{ color: GOLD, fontSize: 18, fontWeight: 900, letterSpacing: 4 }}>
+        <Diamond />
+        <span style={{ color: GOLD, fontSize: 18, fontWeight: 900, letterSpacing: 4, marginRight: -4 /* the last letter's spacing */ }}>
           CHARACTER CAREER BLUEPRINT
         </span>
-        <span style={{ color: GOLD, fontSize: 18, fontWeight: 900 }}>◆</span>
+        <Diamond />
       </div>
 
       {/* Main headline */}

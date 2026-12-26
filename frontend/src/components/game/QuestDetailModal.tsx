@@ -2,10 +2,9 @@
 
 import { useState } from 'react'
 import { Modal } from './Modal'
-import { PixelButton } from '@/components/ui/PixelButton'
-import { PixelTextarea } from '@/components/ui/PixelTextarea'
 import { CATEGORY_META, DIFFICULTY_LABEL } from '@/lib/game/ui'
 import type { Quest } from '@/lib/game/types'
+import { GameButton, GameTextarea, Kicker } from './ui'
 
 const MIN = 15
 
@@ -29,30 +28,31 @@ export function QuestDetailModal({ quest, onClose, onSubmit }: {
 
   return (
     <Modal title={`Quest: ${quest.title}`} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-5">
         <div>
-          <p className="font-body font-semibold text-label" style={{ color: cat.color }}>{cat.glyph} {cat.label.toUpperCase()}</p>
-          <h2 className="font-pixel text-lg text-pixel-text mt-1">{quest.title}</h2>
-          <p className="font-body font-semibold text-label text-pixel-muted mt-1">
-            {DIFFICULTY_LABEL[quest.difficulty].toUpperCase()}{quest.minutes ? ` · ± ${quest.minutes} MENIT` : ''} · +{quest.xp} XP · ◆{quest.gold} gold
+          <Kicker className="tracking-[1.4px]"><span style={{ color: cat.color }}>{cat.glyph} {cat.label}</span></Kicker>
+          <h2 className="mt-1.5 font-pixel text-[26px] font-semibold leading-tight text-white sm:text-[30px]">{quest.title}</h2>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-body text-[13px] text-lq-body">
+            <span>{DIFFICULTY_LABEL[quest.difficulty]}{quest.minutes ? ` · ± ${quest.minutes} menit` : ''}</span>
+            <span><b className="font-bold text-pixel-gold">+{quest.xp} XP</b> · {quest.gold} gold</span>
           </p>
         </div>
 
-        <section aria-label="Instruksi" className="pixel-panel-subtle p-3">
-          <p className="font-body font-semibold text-label text-pixel-muted mb-1">INSTRUKSI</p>
-          <p className="font-body text-sm text-pixel-text whitespace-pre-wrap">{quest.description}</p>
+        <section aria-label="Instruksi" className="border-2 border-pixel-border border-l-4 border-l-pixel-gold bg-lq-inner px-4 py-3">
+          <p className="mb-1 font-body text-xs font-bold uppercase tracking-[1.4px] text-lq-label">Instruksi</p>
+          <p className="whitespace-pre-wrap font-body text-sm leading-relaxed text-pixel-text">{quest.description}</p>
         </section>
 
-        <PixelTextarea
+        <GameTextarea
           label="Bukti: apa yang benar-benar kamu kerjakan?" rows={4} value={evidence} maxLength={600} maxCount={600}
           onChange={(e) => setEvidence(e.target.value)}
           hint={`Tulis minimal ${MIN} karakter dengan kata-katamu sendiri. Kerjakan dulu di dunia nyata, baru klaim hadiahnya.`}
           error={error || undefined}
         />
 
-        <div className="flex gap-3 justify-end">
-          <PixelButton type="button" variant="ghost" onClick={onClose}>Batal</PixelButton>
-          <PixelButton type="submit" variant="primary" disabled={short || busy}>{busy ? 'Mengklaim…' : 'Klaim Hadiah'}</PixelButton>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <GameButton type="button" variant="ghost" onClick={onClose}>Batal</GameButton>
+          <GameButton type="submit" variant="primary" disabled={short || busy}>{busy ? 'Mengklaim…' : 'Klaim Hadiah'}</GameButton>
         </div>
       </form>
     </Modal>
