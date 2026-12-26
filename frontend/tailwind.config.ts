@@ -40,7 +40,7 @@ const config: Config = {
       // ── FONTS ───────────────────────────────────────────────────────────
       // CSS variables injected by next/font in layout.tsx
       fontFamily: {
-        pixel:  ['var(--font-pixel-digits)', 'var(--font-pixelify)', 'sans-serif'], // digits first: see layout.tsx,
+        pixel:  ['var(--font-pixel-glyphs)', 'var(--font-pixelify)', 'sans-serif'], // fixed glyphs first: see layout.tsx,
         press:  ['var(--font-press)',    'monospace'],
         vt:     ['var(--font-vt)',       'monospace'],
         body:   ['var(--font-inter)',    'sans-serif'],

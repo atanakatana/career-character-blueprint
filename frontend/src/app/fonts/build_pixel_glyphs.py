@@ -1,8 +1,9 @@
-"""Builds pixel-digits.woff2: the digits 0-9 used in place of Pixelify Sans's own (its 5 reads as S or 8).
+"""Builds pixel-glyphs.woff2: the characters used in place of Pixelify Sans's own hard-to-read ones
+(its 5 reads as S or 8, its B as G and its C as O).
 
 Drawn from scratch on Pixelify's 5x7 grid, with its pixel size, widths and line metrics at every weight, so text
-keeps its size and position. To change a digit, edit DIGITS and run (needs `pip install fonttools brotli`):
-    python build_pixel_digits.py pixel-digits.woff2
+keeps its size and position. To change or add one, edit GLYPHS (and the unicode-range in layout.tsx) and run (needs `pip install fonttools brotli`):
+    python build_pixel_glyphs.py pixel-glyphs.woff2
 """
 import sys
 
@@ -11,7 +12,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables._g_l_y_f import flagOverlapSimple
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
-DIGITS = {
+GLYPHS = {
     "zero":  [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
     "one":   [".#.", "##.", ".#.", ".#.", ".#.", ".#.", "###"],
     "two":   [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
@@ -22,6 +23,8 @@ DIGITS = {
     "seven": ["#####", "....#", "...#.", "..#..", "..#..", "..#..", "..#.."],
     "eight": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
     "nine":  [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."],
+    "B":     ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    "C":     [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
 }
 
 # Measured from Pixelify Sans: left/bottom edge of each column/row, pixel size, and advance by glyph width.
@@ -49,7 +52,7 @@ def boxes(rows, m):
 def build(path):
     empty = TTGlyphPen(None).glyph()
     glyphs, metrics, variations = {".notdef": empty}, {".notdef": (586, 0)}, {".notdef": []}
-    for name, rows in DIGITS.items():
+    for name, rows in GLYPHS.items():
         light, bold, width = boxes(rows, LIGHT), boxes(rows, BOLD), len(rows[0])
         pen = TTGlyphPen(None)
         for box in light:
@@ -66,11 +69,11 @@ def build(path):
 
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
-    fb.setupCharacterMap({ord("0") + i: name for i, name in enumerate(DIGITS)})
+    fb.setupCharacterMap({ord(char): name for char, name in zip("0123456789BC", GLYPHS)})
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=920, descent=-280)
-    fb.setupNameTable({"familyName": "Relumma Pixel Digits", "styleName": "Regular"})
+    fb.setupNameTable({"familyName": "Relumma Pixel Glyphs", "styleName": "Regular"})
     fb.setupOS2(sTypoAscender=920, sTypoDescender=-280, sTypoLineGap=0, usWinAscent=920, usWinDescent=280, sCapHeight=700)
     fb.setupPost()
     fb.setupFvar([("wght", 400, 400, 700, "Weight")], [])

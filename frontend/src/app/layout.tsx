@@ -11,15 +11,15 @@ const pixelifySans = Pixelify_Sans({
   display: 'swap',
 })
 
-// Digits for Pixelify Sans, whose own 5 reads as S or 8. Comes first in `font-pixel` (tailwind.config.ts) and covers
-// 0-9 only, so letters still come from Pixelify. No fallback face: it would cover the letters too.
-const pixelDigits = localFont({
-  src: './fonts/pixel-digits.woff2', // built by fonts/build_pixel_digits.py
-  variable: '--font-pixel-digits',
+// Clearer 0-9, B and C for Pixelify Sans, whose own 5 reads as S or 8, B as G and C as O. Comes first in `font-pixel`
+// (tailwind.config.ts); every other character still comes from Pixelify. No fallback face: it would cover those too.
+const pixelGlyphs = localFont({
+  src: './fonts/pixel-glyphs.woff2', // built by fonts/build_pixel_glyphs.py
+  variable: '--font-pixel-glyphs',
   weight: '400 700',
   display: 'swap',
   adjustFontFallback: false,
-  declarations: [{ prop: 'unicode-range', value: 'U+0030-0039' }],
+  declarations: [{ prop: 'unicode-range', value: 'U+0030-0039, U+0042-0043' }],
 })
 
 const pressStart2P = Press_Start_2P({
@@ -105,7 +105,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`
-        ${pixelDigits.variable}
+        ${pixelGlyphs.variable}
         ${pixelifySans.variable}
         ${pressStart2P.variable}
         ${vt323.variable}
