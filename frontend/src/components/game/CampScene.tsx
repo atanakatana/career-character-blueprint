@@ -4,9 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { cn } from '@/lib/utils'
-import { CAMP_ART, CAMP_SCENE, CART_ART, PORO_PORTRAIT, clamp, insideWalkArea } from '@/lib/game/world'
+import { CAMP_ART, CAMP_PLACES, CAMP_SCENE, CART_ART, PORO_PORTRAIT, clamp, dayPhase, insideWalkArea, npcSpot, walkPath, type DayPhase, type Spot } from '@/lib/game/world'
 import type { Look } from '@/lib/game/lpc'
 import type { World, WorldNpc } from '@/lib/game/types'
+import { CampLight, SPRITE_LIGHT } from './CampLight'
 import { CharacterSprite, preloadCharacterSprite, type SpritePose } from './CharacterSprite'
 import { Modal } from './Modal'
 import { PoroSprite } from './PoroSprite'
@@ -22,8 +23,11 @@ type Facing = 'down' | 'right' | 'left'
 
 /** Mk42 plays the walk strip at 100 ms a frame (reluma-world.js camp click handler). */
 const WALK_FRAME_MS = 100
-/** Every walk takes 1.2 s, as in Mk42 (reluma-world.css .r-camphero transition: left/top 1.2s linear). */
-const WALK_MS = 1200
+/** Steady walking speed: the island is much wider than Mk42's camp, where every walk took 1.2 s. */
+const WALK_MS_PER_PERCENT = 42
+const PHASE_LABEL: Record<DayPhase, string> = { pagi: 'Pagi', siang: 'Siang', senja: 'Senja', malam: 'Malam' }
+/** Below this map width the names of the board and the gate would cover people, so only the pictures are shown. */
+const PLACE_LABEL_MIN = 560
 
 /**
  * Which way the hero faces for a move of (dx, dy) in rendered pixels. Like Mk42 the longer axis decides
@@ -47,18 +51,28 @@ export function facingFor(dx: number, dy: number, last: Facing): Facing {
  *
  * reskin-v2: Mk42 frame (panel bars, buttons) and a real walk (T-10): the 9-frame LPC walk plays while the hero
  * moves, then the hero stops facing the way they walked. Reduced motion moves instantly with no walk frames.
+ *
+ * The map is the island of Tantus's Mk45 prototype. Its light follows the time of day on the player's own clock
+ * (CampLight), the hero walks around the campfire, and the quest board and boss gate are links to those pages.
  */
-export function CampScene({ world, hero, heroName }: { world: World; hero: Look; heroName: string | null }) {
+export function CampScene({ world, hero, heroName, timezone }: { world: World; hero: Look; heroName: string | null; timezone: string }) {
   const reduced = usePrefersReducedMotion()
   const mapRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLDivElement>(null)
   const stopTimer = useRef<ReturnType<typeof setTimeout>>()
   const [width, setWidth] = useState(640)
-  const [pos, setPos] = useState(CAMP_SCENE.heroStart)
+  const [pos, setPos] = useState<Spot>(CAMP_SCENE.heroStart)
+  const [phase, setPhase] = useState<DayPhase>(() => dayPhase(timezone))
   const [move, setMove] = useState({ facing: 'down' as Facing, walking: false, ms: 0 })
   const [zoom, setZoom] = useState(false)
   const [talking, setTalking] = useState<WorldNpc | null>(null)
+
+  useEffect(() => {
+    setPhase(dayPhase(timezone))
+    const every = setInterval(() => setPhase(dayPhase(timezone)), 60_000)
+    return () => clearInterval(every)
+  }, [timezone])
 
   // Sprite sizes follow the map's rendered width (clamped like the original design: bigger on wide maps, never tiny).
   useEffect(() => {
@@ -68,10 +82,10 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const heroPx = clamp(width * 0.105, 52, 104)
-  const npcPx = clamp(width * 0.08, 44, 78)
-  const poroPx = clamp(width * 0.065, 36, 64)
-  const cartPx = clamp(width * 0.1, 58, 100)
+  const heroPx = clamp(width * 0.092, 50, 92)
+  const npcPx = clamp(width * 0.072, 42, 70)
+  const poroPx = clamp(width * 0.056, 34, 56)
+  const cartPx = clamp(width * 0.075, 40, 84)
 
   // Compose the walk poses before the first tap, so the hero never pauses on the old pose.
   const heroSig = JSON.stringify(hero)
@@ -82,8 +96,24 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
   }, [heroSig, reduced])
   useEffect(() => () => clearTimeout(stopTimer.current), [])
 
+  /** Walks the remaining points one after the other; each leg has its own direction and length. */
+  const follow = useCallback((from: Spot, path: Spot[], last: Facing) => {
+    const [to, ...rest] = path
+    const map = mapRef.current
+    if (!to || !map) return
+    const dx = to.x - from.x, dy = (to.y - from.y) * (map.offsetHeight / map.offsetWidth) // both in % of the width
+    const facing = facingFor(dx, dy, last)
+    const ms = Math.max(250, Math.round(Math.hypot(dx, dy) * WALK_MS_PER_PERCENT))
+    setPos(to)
+    setMove({ facing, walking: true, ms })
+    stopTimer.current = setTimeout(() => {
+      if (rest.length) follow(to, rest, facing)
+      else setMove((m) => ({ ...m, walking: false }))
+    }, ms)
+  }, [])
+
   const walk = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return
+    if ((e.target as HTMLElement).closest('button, a')) return
     const map = e.currentTarget
     const r = map.getBoundingClientRect()
     const x = ((e.clientX - r.left) / r.width) * 100
@@ -91,16 +121,17 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
     if (!insideWalkArea(x, y)) return
     // Measure from where the hero is drawn right now (mid-walk the CSS transition is still on its way).
     const h = heroRef.current
-    const fromX = h ? parseFloat(getComputedStyle(h).left) : (pos.x / 100) * r.width
-    const fromY = h ? parseFloat(getComputedStyle(h).top) : (pos.y / 100) * r.height
-    const dx = e.clientX - r.left - fromX, dy = e.clientY - r.top - fromY
+    const from = h
+      ? { x: (parseFloat(getComputedStyle(h).left) / r.width) * 100, y: (parseFloat(getComputedStyle(h).top) / r.height) * 100 }
+      : pos
     clearTimeout(stopTimer.current)
-    const facing = facingFor(dx, dy, move.facing)
-    setPos({ x, y })
-    if (reduced) { setMove({ facing, walking: false, ms: 0 }); return }
-    setMove({ facing, walking: true, ms: WALK_MS })
-    stopTimer.current = setTimeout(() => setMove((m) => ({ ...m, walking: false })), WALK_MS)
-  }, [pos.x, pos.y, move.facing, reduced])
+    if (reduced) {
+      setPos({ x, y })
+      setMove({ facing: facingFor((x - from.x) * r.width, (y - from.y) * r.height, move.facing), walking: false, ms: 0 })
+      return
+    }
+    follow(from, walkPath(from, { x, y }), move.facing)
+  }, [pos, move.facing, reduced, follow])
 
   // Zooming in recentres the scrolling viewport on the hero.
   useEffect(() => {
@@ -116,6 +147,7 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
     ? (move.facing === 'down' ? 'walk-down' : 'walk-right')
     : (move.facing === 'down' ? 'front' : 'idle-right')
   const people = world.npcs.length + 1 // + the player
+  const lit = { filter: SPRITE_LIGHT[phase] }
 
   return (
     <GamePanel as="section" padding="none" aria-label={world.stage.name} className="overflow-hidden">
@@ -130,13 +162,16 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
       </div>
 
       <div ref={scrollRef} className={cn('touch-pan-x touch-pan-y overflow-auto', zoom && 'h-[clamp(350px,43vw,min(580px,calc(100dvh-260px)))]')}>
+        {/* isolate: things on the map are stacked by their y (up to ~90), which must stay below dialogs and the bars. */}
         <div ref={mapRef} role="group" aria-label="Camp di pulau hutan melayang"
           onClick={walk}
-          className={cn('relative aspect-[3/2] select-none bg-cover bg-center', zoom ? 'w-[130%] min-w-[760px] max-w-none' : 'w-full')}
+          className={cn('relative isolate aspect-[3/2] select-none bg-cover bg-center', zoom ? 'w-[130%] min-w-[760px] max-w-none' : 'w-full')}
           style={{ backgroundImage: `url(${CAMP_ART})`, imageRendering: 'pixelated' }}>
 
+          <CampLight phase={phase} />
+
           {/* Fire sparks: decorative, off for reduced motion. */}
-          <div aria-hidden="true" className="pointer-events-none absolute" style={{ left: `${CAMP_SCENE.embers.x}%`, top: `${CAMP_SCENE.embers.y}%`, width: '2%', height: '3%', zIndex: 2 }}>
+          <div aria-hidden="true" className="pointer-events-none absolute" style={{ left: `${CAMP_SCENE.fire.x - 1}%`, top: `${CAMP_SCENE.fire.y - 5}%`, width: '2%', height: '3%', zIndex: 50 }}>
             {[0, 40, 20].map((left, i) => (
               <i key={i} className="absolute bottom-0 block h-[3px] w-[3px] bg-[#ffe49a] opacity-0 shadow-[0_0_8px_#efa240] motion-safe:animate-camp-ember"
                 style={{ left: `${left + 20}%`, animationDelay: `${i * 1.35}s` }} />
@@ -146,14 +181,27 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={CART_ART} alt="" aria-hidden="true" draggable={false}
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: `${CAMP_SCENE.cart.x}%`, top: `${CAMP_SCENE.cart.y}%`, width: cartPx, zIndex: 46, imageRendering: 'pixelated' }} />
+            style={{ left: `${CAMP_SCENE.cart.x}%`, top: `${CAMP_SCENE.cart.y}%`, width: cartPx, zIndex: 46, imageRendering: 'pixelated', ...lit }} />
 
-          {world.npcs.map((n) => (
+          {CAMP_PLACES.map((p) => (
+            <Link key={p.id} href={p.href} aria-label={p.label}
+              className="group absolute flex min-h-11 min-w-11 -translate-x-1/2 -translate-y-full flex-col items-center justify-end no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pixel-gold"
+              style={{ left: `${p.x}%`, top: `${p.y}%`, zIndex: Math.round(p.y) }}>
+              {width >= PLACE_LABEL_MIN && (
+                <span className="mb-1 whitespace-nowrap border border-pixel-gold-dark bg-[#0c192eea] px-2 py-0.5 font-body text-xs font-semibold text-pixel-gold group-hover:border-pixel-gold group-hover:text-white">{p.label}</span>
+              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.art} alt="" draggable={false} className="max-w-none group-hover:brightness-110"
+                style={{ width: Math.max(p.minPx, (p.width / 100) * width), imageRendering: 'pixelated', ...lit }} />
+            </Link>
+          ))}
+
+          {world.npcs.map((n) => ({ n, at: npcSpot(n) })).map(({ n, at }) => (
             <button key={n.id} type="button" onClick={() => setTalking(n)}
               aria-label={`Bicara dengan ${n.name}, ${n.role}`}
               className="absolute flex min-w-11 -translate-x-1/2 -translate-y-[85%] cursor-pointer flex-col items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pixel-gold"
-              style={{ left: `${n.x}%`, top: `${n.y}%`, zIndex: Math.round(n.y) + 1 }}>
-              {n.kind === 'cast' ? <PoroSprite size={poroPx} /> : <NpcSprite npc={n} size={npcPx} />}
+              style={{ left: `${at.x}%`, top: `${at.y}%`, zIndex: Math.round(at.y) + 1 }}>
+              <span className="block" style={lit}>{n.kind === 'cast' ? <PoroSprite size={poroPx} /> : <NpcSprite npc={n} size={npcPx} />}</span>
               <span className="mt-0.5 whitespace-nowrap border border-[#83939e60] bg-[#0c192eea] px-2 py-0.5 font-body text-xs font-semibold text-white">{n.name}</span>
             </button>
           ))}
@@ -167,7 +215,7 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
             {/* Left is the right-facing art mirrored; the name tag below stays readable. The companion sits outside
                 the mirror, at the hero's lower right like Mk42, at 42 % (Mk42's camp CSS blew it up to hero size). */}
             <WithCompanion pet={hero.equipped?.pet}>
-              <div style={move.facing === 'left' ? { transform: 'scaleX(-1)' } : undefined}>
+              <div style={{ ...lit, transform: move.facing === 'left' ? 'scaleX(-1)' : undefined }}>
                 <CharacterSprite look={hero} size={heroPx} pose={pose} frameMs={move.walking ? WALK_FRAME_MS : 500}
                   label={`Karakter ${heroName ?? ''}`.trim()} />
               </div>
@@ -178,7 +226,7 @@ export function CampScene({ world, hero, heroName }: { world: World; hero: Look;
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t-2 border-pixel-border bg-lq-inner px-4 py-2.5 font-body text-xs text-lq-body">
-        <span className="inline-flex items-center gap-2"><i className="block h-[5px] w-[5px] bg-pixel-green" aria-hidden="true" />{people} penghuni di camp</span>
+        <span className="inline-flex items-center gap-2"><i className="block h-[5px] w-[5px] bg-pixel-green" aria-hidden="true" />{people} penghuni di camp · {PHASE_LABEL[phase]}, mengikuti jammu</span>
         <span>Sentuh tanah untuk berjalan · pilih NPC untuk bicara</span>
       </div>
 

@@ -14,7 +14,8 @@ interface Credit { file: string; notes?: string; authors?: string[]; licenses?: 
  * Mk42's own credits page (reluma-world.js "Reluma World Mk38", reluma-mk42.js logo card), the provenance
  * files next to the assets (camp-hd-mk38.json, cast/README.md, bosses/README.md), and docs/GAMIFICATION.md §8.
  * Ata's camp files (public/game/world) were compared with Mk42's: cart.png is byte-identical, poro-sheet.png
- * pixel-identical, camp.webp and poro-portrait.webp the same images re-compressed. Where no source is recorded
+ * pixel-identical, camp.webp (no longer shown) and poro-portrait.webp the same images re-compressed. camp-island.webp,
+ * camp-board.png and camp-gate.png come from the Mk45 prototype; its code comments name the generators. Where no source is recorded
  * (arena backgrounds, Poro's cart, the older boss/companion/weapon art) the entry says so instead of guessing.
  */
 const linkButton = cn(gameButtonVariants({ variant: 'ghost', size: 'sm' }), 'no-underline')
@@ -22,7 +23,8 @@ const linkButton = cn(gameButtonVariants({ variant: 'ghost', size: 'sm' }), 'no-
 const OTHER: { title: string; text: string }[] = [
   { title: 'Logo lentera LifeQuest', text: 'Oleh ReLuma: aset proyek, pertama kali dipakai di prototipe Mk41. Dipakai di header situs dan di LifeQuest.' },
   { title: 'Enam boss mingguan (sprite 96px)', text: 'Karakter orisinal buatan OpenAI ImageGen untuk prototipe LifeQuest Reluma (Mk35), bukan komponen LPC.' },
-  { title: 'Camp: latar dan Poro', text: 'Latar camp (Mk38), sprite dan potret Poro (Mk34): OpenAI ImageGen, dari prototipe LifeQuest Reluma. Poro bukan komponen LPC.' },
+  { title: 'Camp: Poro', text: 'Sprite dan potret Poro (Mk34): OpenAI ImageGen, dari prototipe LifeQuest Reluma. Poro bukan komponen LPC.' },
+  { title: 'Camp: pulau, papan quest, dan gerbang boss', text: 'Dari prototipe LifeQuest Reluma Mk45. Menurut catatan di prototipe itu, gambar pulau dibuat dengan Gemini serta papan dan gerbang dengan ChatGPT; lisensinya belum tercatat di sini.' },
   { title: 'Latar arena boss dan gerobak Poro', text: 'Dari prototipe LifeQuest Reluma Mk42; sumber dan lisensi aslinya belum tercatat di prototipe itu.' },
   { title: 'Sprite boss lama, companion, dan ikon senjata', text: 'Dari prototipe LifeQuest Reluma; sumber dan lisensi aslinya belum tercatat di prototipe itu (lihat docs/GAMIFICATION.md).' },
   { title: 'Karakter hadap kanan & ikon zirah/sepatu/helm', text: 'Disusun dari lapisan LPC yang sama dengan di bawah; penulis dan lisensinya tercantum di daftar LPC.' },

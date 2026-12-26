@@ -33,7 +33,7 @@ export default function CampPage() {
       <div className="grid items-start gap-5 min-[1360px]:grid-cols-[minmax(0,1fr)_300px]">
         {/* Map height ≤ window minus the bars: width = that × 3/2 (plus the panel's bars, ~92 px). */}
         <div className="mx-auto w-full max-w-[max(320px,calc((100dvh-330px)*1.5))]">
-          <CampScene world={w} heroName={c.name}
+          <CampScene world={w} heroName={c.name} timezone={state.timezone}
             hero={{ gender: c.gender, hairStyle: c.hair_style, hairColor: c.hair_color, skinTone: c.skin_tone, equipped: state.equipped }} />
         </div>
 
