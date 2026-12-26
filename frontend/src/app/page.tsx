@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Discover Your Career Character Blueprint',
     description:
-      'A 10-section personalized career codex built from your MBTI type, Human Design, and AI synthesis.',
+      'A 7-section personalized career codex built from your MBTI type, Human Design, and AI synthesis.',
     type: 'website',
   },
 }

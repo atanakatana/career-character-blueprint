@@ -75,7 +75,7 @@ export default function ThankYouPage() {
                 </p>
                 <p className="font-body text-sm text-pixel-muted leading-relaxed">
                   Our team is synthesising your MBTI type, Human Design configuration, 
-                  and career context into a 10-section personalised blueprint.
+                  and career context into a 7-section personalised blueprint.
                 </p>
               </div>
             </div>

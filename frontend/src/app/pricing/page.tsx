@@ -7,7 +7,7 @@ import { motion }      from 'framer-motion'
 import { PixelPanel }  from '@/components/ui/PixelPanel'
 import { PixelButton } from '@/components/ui/PixelButton'
 import { usePaymentsEnabled, useTestCheckout } from '@/lib/entry'
-import { errorText, startCheckout } from '@/lib/payments'
+import { errorText, planName, startCheckout } from '@/lib/payments'
 import { useAccountEmail } from '@/lib/useAccountEmail'
 
 // ── Tier definitions ──────────────────────────────────────────────────────────
@@ -15,7 +15,7 @@ import { useAccountEmail } from '@/lib/useAccountEmail'
 const TIERS = [
   {
     id:       'tier1',
-    label:    'CAREER BLUEPRINT',
+    label:    planName('tier1').toUpperCase(),
     subtitle: 'Solo Quest',
     price:    'Rp 149.000',
     color:    'border-pixel-gold',
@@ -32,18 +32,17 @@ const TIERS = [
     ],
     notIncluded: [
       'Habit tracker access',
-      'User account',
     ],
   },
   {
     id:       'tier2',
-    label:    'BLUEPRINT + TRACKER',
+    label:    planName('tier2').toUpperCase(),
     subtitle: 'Full Campaign',
     price:    'Rp 299.000',
     color:    'border-pixel-blue',
     badge:    'bg-pixel-blue text-white',
     features: [
-      'Everything in Career Blueprint',
+      `Everything in ${planName('tier1')}`,
       'RPG habit tracker dashboard',
       'Daily quest completion system (EXP)',
       'Career goal progress tracking',

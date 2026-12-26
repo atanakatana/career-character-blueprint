@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePaymentsEnabled, useTestCheckout } from '@/lib/entry'
-import { errorText, startCheckout } from '@/lib/payments'
+import { errorText, planName, startCheckout } from '@/lib/payments'
 import { useAccountEmail } from '@/lib/useAccountEmail'
 import { Gem, Shield, Crown, Check, Lock } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -14,7 +14,7 @@ import { fadeUp, staggerContainer, staggerItem, VIEWPORT, EASE_OUT_EXPO } from '
 interface Tier {
   id: string | null           // null = not purchasable yet (Legend)
   rarity: string
-  className: string
+  name: string
   Icon: LucideIcon
   price: string
   tagline: string
@@ -30,7 +30,7 @@ interface Tier {
 
 const TIERS: Tier[] = [
   {
-    id: 'tier1', rarity: 'COMMON', className: 'Explorer', Icon: Gem, price: 'Rp 149.000',
+    id: 'tier1', rarity: 'COMMON', name: planName('tier1'), Icon: Gem, price: 'Rp 149.000',
     tagline: 'Solo Quest', accent: 'text-pixel-green', border: 'border-pixel-green',
     gradient: 'conic-gradient(from 0deg, transparent 55%, #5CE27A, transparent 85%)',
     glow: 'rgba(92,226,122,0.16)',
@@ -43,15 +43,15 @@ const TIERS: Tier[] = [
       'Personalised decision protocol',
       'Delivered to your email in 24 hours',
     ],
-    locked: ['Habit tracker access', 'User account'],
+    locked: ['Habit tracker access'],
   },
   {
-    id: 'tier2', rarity: 'RARE', className: 'Adventurer', Icon: Shield, price: 'Rp 299.000',
+    id: 'tier2', rarity: 'RARE', name: planName('tier2'), Icon: Shield, price: 'Rp 299.000',
     tagline: 'Full Campaign', accent: 'text-pixel-blue', border: 'border-pixel-blue',
     gradient: 'conic-gradient(from 0deg, transparent 50%, #4DA6FF, #F5C542, transparent 85%)',
     glow: 'rgba(77,166,255,0.18)', popular: true,
     features: [
-      'Everything in Explorer',
+      `Everything in ${planName('tier1')}`,
       'RPG habit tracker dashboard',
       'Daily quest completion system (EXP)',
       'Career goal progress tracking',
@@ -61,12 +61,12 @@ const TIERS: Tier[] = [
     ],
   },
   {
-    id: null, rarity: 'LEGENDARY', className: 'Legend', Icon: Crown, price: 'Coming Soon',
+    id: null, rarity: 'LEGENDARY', name: 'Legend', Icon: Crown, price: 'Coming Soon',
     tagline: 'Guild Ascension', accent: 'text-pixel-gold', border: 'border-pixel-gold',
     gradient: 'conic-gradient(from 0deg, transparent 45%, #F5C542, #FFE9A8, #F5C542, transparent 90%)',
     glow: 'rgba(245,197,66,0.2)', comingSoon: true,
     features: [
-      'Everything in Adventurer',
+      `Everything in ${planName('tier2')}`,
       '1:1 career strategist session',
       'Quarterly blueprint recalibration',
       'Private guild community',
@@ -89,7 +89,8 @@ export function PricingSection() {
   const testMode = useTestCheckout()
   useAccountEmail(setEmail)
 
-  const selectedTier = TIERS.find((t) => t.id === selected)
+  // Legend's id is null too, so without the check it would open the checkout before anything is picked.
+  const selectedTier = selected ? TIERS.find((t) => t.id === selected) : undefined
 
   const handleProceed = async () => {
     if (!selected) return
@@ -128,7 +129,7 @@ export function PricingSection() {
           initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-8%' }}
         >
           {TIERS.map((t) => (
-            <motion.div key={t.className} variants={staggerItem} className={t.popular && !reduced ? 'md:-mt-4 md:mb-4' : ''}>
+            <motion.div key={t.name} variants={staggerItem} className={t.popular && !reduced ? 'md:-mt-4 md:mb-4' : ''}>
               <TiltCard max={t.popular ? 12 : 9} spotlightColor={t.glow} className="h-full">
                 <PricingCard
                   tier={t}
@@ -157,7 +158,7 @@ export function PricingSection() {
             >
               <div className="pixel-panel p-5">
                 <p className="mb-4 text-center font-body font-semibold text-label text-pixel-gold">
-                  ▶ CHECKOUT · {selectedTier.className.toUpperCase()} — {selectedTier.price}
+                  ▶ CHECKOUT · {selectedTier.name.toUpperCase()} — {selectedTier.price}
                 </p>
                 <label htmlFor="pricing-email" className="mb-2 block font-body font-semibold text-label text-pixel-muted">EMAIL ADDRESS</label>
                 <input
@@ -241,7 +242,7 @@ function PricingCard({ tier, active, onSelect, reduced }: {
           </div>
         </div>
 
-        <h3 className={`mt-3 font-pixel text-2xl ${tier.accent}`}>{tier.className}</h3>
+        <h3 className={`mt-3 font-pixel text-2xl ${tier.accent}`}>{tier.name}</h3>
         <p className="font-body font-semibold text-label text-pixel-muted">{tier.tagline}</p>
 
         <p className="mt-4 font-pixel text-3xl text-pixel-text">{tier.price}</p>
