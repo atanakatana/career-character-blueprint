@@ -88,7 +88,7 @@ export function CampfireBackdrop() {
     if (!canvas || !g) return
     const heat = new Uint8Array(FIRE_W * FIRE_H)
     for (let i = 0; i < 40; i++) burn(heat)
-    let scene: HTMLCanvasElement, w = 0, h = 0, horizon = 0, fx = 0, fy = 0, strength = 1, moon = false, raf = 0, last = 0
+    let scene: HTMLCanvasElement, w = 0, h = 0, horizon = 0, fx = 0, fy = 0, strength = 1, moon = false, stars = 70, raf = 0, last = 0
 
     const measure = () => {
       const vw = window.innerWidth, vh = window.innerHeight, px = vw >= 1024 ? 4 : 3, gutter = gutterRight(vw)
@@ -100,6 +100,8 @@ export function CampfireBackdrop() {
       fy = h - Math.round((vw >= 1024 ? 44 : 104) / px) // clear of the phone tab bar
       strength = beside ? 0.9 : vw >= 1024 ? 0.35 : 0.25
       moon = beside
+      // On phones the text runs the full width, so stars would sit on it: few and faint there.
+      stars = vw >= 1024 ? 70 : 24
       scene = drawScene(w, h, horizon)
     }
 
@@ -107,9 +109,10 @@ export function CampfireBackdrop() {
       g.globalAlpha = 1
       g.drawImage(scene, 0, 0)
       g.fillStyle = '#f5e6c8'
-      for (let i = 0; i < 70; i++) {
-        g.globalAlpha = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.0012 + i * 1.7))
-        const size = i % 9 === 0 ? 2 : 1
+      const faint = stars < 70
+      for (let i = 0; i < stars; i++) {
+        g.globalAlpha = (0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.0012 + i * 1.7))) * (faint ? 0.5 : 1)
+        const size = !faint && i % 9 === 0 ? 2 : 1
         g.fillRect(Math.floor(spread(i, 1) * w), Math.floor(spread(i, 2) * horizon * 0.8), size, size)
       }
       // Crescent moon: rows of [offset, length]. Without the empty strip it would only peek out behind the cards.
