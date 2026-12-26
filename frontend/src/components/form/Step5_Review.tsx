@@ -127,7 +127,7 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
       <span className="font-body font-semibold text-label text-pixel-muted min-w-[80px] flex-shrink-0 mt-0.5">
         {label}
       </span>
-      <span className="font-body text-sm text-pixel-text break-all">{value || '—'}</span>
+      <span className="font-body text-sm text-pixel-text min-w-0 [overflow-wrap:anywhere]">{value || '—'}</span>
     </div>
   )
 }
