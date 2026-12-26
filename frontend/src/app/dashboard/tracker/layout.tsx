@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { GameProvider } from '@/components/game/GameProvider'
 import { Onboarding } from '@/components/game/Onboarding'
+import { CampfireBackdrop } from '@/components/game/shell/CampfireBackdrop'
 import { TrackerShell } from '@/components/game/shell/TrackerShell'
 import { UpgradeScreen } from '@/components/game/UpgradeScreen'
 import Link from 'next/link'
@@ -17,7 +18,8 @@ type Phase = { kind: 'loading' } | { kind: 'upgrade' } | { kind: 'error'; messag
 
 /** The tracker UI is Indonesian while the document is declared `en`: mark it so screen readers pick the right voice. */
 export default function TrackerLayout({ children }: { children: React.ReactNode }) {
-  return <div lang="id"><TrackerGate>{children}</TrackerGate></div>
+  // isolate: the backdrop has a negative z-index and must stay above the dashboard wrapper's own background.
+  return <div lang="id" className="isolate"><CampfireBackdrop /><TrackerGate>{children}</TrackerGate></div>
 }
 
 function TrackerGate({ children }: { children: React.ReactNode }) {

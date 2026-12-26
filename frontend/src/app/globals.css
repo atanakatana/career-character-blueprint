@@ -452,6 +452,9 @@ html { scroll-behavior: smooth; }
   animation: lq-twinkle 5s ease-in-out infinite;
 }
 @keyframes lq-twinkle { 50% { opacity: 0.28; } }
+/* Tracker pages draw a night camp instead (CampfireBackdrop.tsx); the report page keeps the background above. */
+[data-campfire] ~ .lq-app::before,
+[data-campfire] ~ .lq-app::after { content: none; }
 
 /* Pixelify Sans ships "fi"/"fl" ligatures that render like a capital A ("fitur" → "Atur").
    Scoped to tracker pages (incl. their modals); the rest of the site is untouched. */
